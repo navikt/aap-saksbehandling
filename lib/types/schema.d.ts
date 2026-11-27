@@ -1178,6 +1178,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/{referanse}/grunnlag/soknad-utenlandsopphold': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}/grunnlag/meldeplikt-overstyring': {
     parameters: {
       query?: never;
@@ -7945,11 +7983,16 @@ export interface components {
       vurdering?: string | null;
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SøknadUtenlandsoppholdLøsning': {
+      begrunnelse: string;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
       behovstype: '4401';
+      nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'GODKJENT' | 'UNDERKJENT';
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.TjenestepensjonRefusjonskravLøsning': {
       /**
@@ -7985,6 +8028,19 @@ export interface components {
        * @enum {string}
        */
       behovstype: '5019';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
     };
     /**
      * @deprecated
@@ -16613,6 +16669,35 @@ export interface components {
       utbetalingsdato: string;
       /** @enum {string} */
       utbetalingsperiodeType: 'ENDRET' | 'NY' | 'UENDRET';
+    };
+    'no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse': {
+      begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
+      harTilgangTilÅSaksbehandle: boolean;
+      nyeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      vedtatteBegrunnelser: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'][];
+      vedtatteGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      vedtatteUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse': {
+      begrunnelse: string;
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'GODKJENT' | 'UNDERKJENT';
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
     'no.nav.aap.verdityper.dokument.JournalpostId': {
       identifikator: string;
