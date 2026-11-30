@@ -179,6 +179,13 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
+  it('viser tidligere opphold før årsak er valgt i en manuell behandling', () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
+
+    expect(screen.getByRole('radio', { name: 'Registrer et nytt opphold' })).not.toBeChecked();
+    expect(screen.getByRole('region', { name: 'Tidligere opphold' })).toBeVisible();
+  });
+
   it('sender sletting av det vedtatte oppholdet og den endrede versjonen ved endring', async () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
 

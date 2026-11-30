@@ -4,6 +4,7 @@ import { ExternalLinkIcon } from '@navikt/aksel-icons';
 import { ExpansionCard, HStack, Link, Radio, VStack } from '@navikt/ds-react';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
+import { Veiledning } from 'components/veiledning/Veiledning';
 import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilkårskortmedformogmellomlagring/VilkårskortMedFormOgMellomlagring';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
@@ -168,6 +169,17 @@ export const VurderSøknadUtenlandsopphold = ({
           </Link>
         </HStack>
 
+        {vedtatte.length > 0 && (
+          <ExpansionCard size="small" aria-label="Tidligere opphold">
+            <ExpansionCard.Header>
+              <ExpansionCard.Title size="small">Tidligere opphold</ExpansionCard.Title>
+            </ExpansionCard.Header>
+            <ExpansionCard.Content>
+              <VedtatteUtenlandsopphold rader={vedtatte} />
+            </ExpansionCard.Content>
+          </ExpansionCard>
+        )}
+
         {grunnlag.kanEndreVedtatte && (
           <RadioGroupWrapper
             name="årsak"
@@ -193,22 +205,24 @@ export const VurderSøknadUtenlandsopphold = ({
 
         {visUtfall && (
           <>
-            {vedtatte.length > 0 && (
-              <ExpansionCard size="small" aria-label="Tidligere opphold">
-                <ExpansionCard.Header>
-                  <ExpansionCard.Title size="small">Tidligere opphold</ExpansionCard.Title>
-                </ExpansionCard.Header>
-                <ExpansionCard.Content>
-                  <VedtatteUtenlandsopphold rader={vedtatte} />
-                </ExpansionCard.Content>
-              </ExpansionCard>
-            )}
-
             <RadioGroupWrapper
               name="utfall"
               control={form.control}
               label="Er oppholdet godkjent?"
-              description="Oppholdet må ikke overskride 4 uker (28 dager) per kalenderår og ikke være til hinder for avtalt aktivitet."
+              description={
+                <Veiledning
+                  defaultOpen={false}
+                  tekst={
+                    <ul>
+                      <li>Har brukeren søkt om utenlandsopphold?</li>
+                      <li>Har brukeren søkt om utenlandsoppholdet på forhånd?</li>
+                      <li>Er perioden brukeren søker om innenfor perioden på fire uker per kalenderår (28 dager)?</li>
+                      <li>Er oppholdet forenlig med gjennomføringen av den fastsatte aktiviteten?</li>
+                      <li>Hindrer oppholdet Arbeids- og velferdsetatens oppfølging og kontroll?</li>
+                    </ul>
+                  }
+                />
+              }
               rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
               readOnly={formReadOnly}
             >
