@@ -33,11 +33,11 @@ const grunnlag: Under18Grunnlag = {
 const samtykkespørsmål = 'Er samtykket vedlagt og signert av foreldre med foreldreansvar?';
 
 function visUnder18(
-  situasjon: NonNullable<Under18Grunnlag['aldersgrunnlag']>['aldersgruppe'],
+  aldersgruppe: NonNullable<Under18Grunnlag['aldersgrunnlag']>['aldersgruppe'],
   testGrunnlag = grunnlag,
   readOnly = false,
-  aktivtSteg: StegType = situasjon === 'SAMTYKKE' ? 'AVKLAR_UNDER18_SAMTYKKE' : 'AVKLAR_UNDER18',
-  steg: 'AVKLAR_UNDER18' | 'AVKLAR_UNDER18_SAMTYKKE' = situasjon === 'SAMTYKKE'
+  aktivtSteg: StegType = aldersgruppe === 'SAMTYKKE' ? 'AVKLAR_UNDER18_SAMTYKKE' : 'AVKLAR_UNDER18',
+  steg: 'AVKLAR_UNDER18' | 'AVKLAR_UNDER18_SAMTYKKE' = aldersgruppe === 'SAMTYKKE'
     ? 'AVKLAR_UNDER18_SAMTYKKE'
     : 'AVKLAR_UNDER18'
 ) {
@@ -53,7 +53,7 @@ function visUnder18(
       behandlingsreferanse={testGrunnlag.behandling.referanse}
       behandlingsVersjon={testGrunnlag.behandling.versjon}
       grunnlag={testGrunnlag}
-      situasjon={situasjon}
+      aldersgruppe={aldersgruppe}
       steg={steg}
       readOnly={readOnly}
     />

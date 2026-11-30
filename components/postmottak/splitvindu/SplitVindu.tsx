@@ -21,27 +21,26 @@ export const SplitVindu = ({
   dokumenter,
   visAlleJournalposter = false,
 }: Props) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [erUtvidet, settErUtvidet] = useState<boolean>(false);
 
   return (
-    <HGrid columns={isExpanded ? '1fr 2fr' : '1fr 1fr'} gap={'space-16'} className={styles.splitVindu}>
+    <HGrid columns={erUtvidet ? '1fr 2fr' : '1fr 1fr'} gap={'space-16'} className={styles.splitVindu}>
       {children}
       {visAlleJournalposter ? (
         <JournalpostDokumentvisning
           key={behandlingsreferanse}
           behandlingsreferanse={behandlingsreferanse}
-          isExpanded={isExpanded}
-          setIsExpandedAction={setIsExpanded}
+          erUtvidet={erUtvidet}
+          settErUtvidetAction={settErUtvidet}
           journalpostId={journalpostId}
           dokumenter={dokumenter}
         />
       ) : (
         <Dokumentvisning
-          key={behandlingsreferanse}
-          journalpostId={String(journalpostId)}
+          journalpostId={journalpostId}
           dokumenter={dokumenter}
-          isExpanded={isExpanded}
-          setIsExpandedAction={setIsExpanded}
+          isExpanded={erUtvidet}
+          setIsExpandedAction={settErUtvidet}
         />
       )}
     </HGrid>

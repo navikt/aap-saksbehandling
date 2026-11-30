@@ -5,22 +5,22 @@ import { Alert } from 'components/alert/Alert';
 import { usePostmottakJournalposter } from 'hooks/postmottak/JournalposterHook';
 import { Dokument, JournalpostOversikt } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
-import { Dokumentvisning } from './Dokumentvisning';
+import { Under18Dokumentvisning } from './Under18Dokumentvisning';
 
 interface Props {
   behandlingsreferanse: string;
   journalpostId: number;
   dokumenter: Dokument[];
-  isExpanded: boolean;
-  setIsExpandedAction: (isExpanded: boolean) => void;
+  erUtvidet: boolean;
+  settErUtvidetAction: (erUtvidet: boolean) => void;
 }
 
 export const JournalpostDokumentvisning = ({
   behandlingsreferanse,
   journalpostId,
   dokumenter,
-  isExpanded,
-  setIsExpandedAction,
+  erUtvidet,
+  settErUtvidetAction,
 }: Props) => {
   const { journalposter, finnesNesteSide, isLoading, isValidating, error, lastFlere, prøvIgjen } =
     usePostmottakJournalposter(behandlingsreferanse);
@@ -57,11 +57,11 @@ export const JournalpostDokumentvisning = ({
           Last flere journalposter
         </Button>
       )}
-      <Dokumentvisning
+      <Under18Dokumentvisning
         journalpostId={String(journalpostId)}
         dokumenter={alleDokumenter}
-        isExpanded={isExpanded}
-        setIsExpandedAction={setIsExpandedAction}
+        erUtvidet={erUtvidet}
+        settErUtvidetAction={settErUtvidetAction}
       />
     </VStack>
   );

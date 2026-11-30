@@ -23,7 +23,7 @@ interface Props {
   behandlingsreferanse: string;
   behandlingsVersjon: number;
   grunnlag: Under18Grunnlag;
-  situasjon: NonNullable<Under18Grunnlag['aldersgrunnlag']>['aldersgruppe'];
+  aldersgruppe: NonNullable<Under18Grunnlag['aldersgrunnlag']>['aldersgruppe'];
   steg: 'AVKLAR_UNDER18' | 'AVKLAR_UNDER18_SAMTYKKE';
   readOnly: boolean;
 }
@@ -32,12 +32,12 @@ export function Under18Avklaring({
   behandlingsreferanse,
   behandlingsVersjon,
   grunnlag,
-  situasjon,
+  aldersgruppe,
   steg,
   readOnly,
 }: Props) {
   const samtykke = steg === 'AVKLAR_UNDER18_SAMTYKKE';
-  const opprinneligForUng = situasjon === 'FOR_UNG';
+  const opprinneligForUng = aldersgruppe === 'FOR_UNG';
   const { visningModus, formReadOnly, visningActions } = usePostmottakVilkårskortVisning(readOnly, steg);
   const tidligere = grunnlag.samtykkevurdering?.samtykkeJournalpostIder ?? [];
   const journalposter = [...new Set([...grunnlag.søknader.map(({ journalpostId }) => journalpostId), ...tidligere])];
@@ -77,7 +77,7 @@ export function Under18Avklaring({
         ),
         rules: {
           validate: (value, data) =>
-            (!samtykke && (data.aldersvurdering === JaEllerNei.Nei || situasjon !== 'FYLT_18')) ||
+            (!samtykke && (data.aldersvurdering === JaEllerNei.Nei || aldersgruppe !== 'FYLT_18')) ||
             !!value ||
             'Velg ja eller nei.',
         },
@@ -95,7 +95,7 @@ export function Under18Avklaring({
     { readOnly: formReadOnly }
   );
   const forUng = form.watch('aldersvurdering') === JaEllerNei.Nei;
-  const kunAlderssvar = !samtykke && !forUng && situasjon !== 'FYLT_18';
+  const kunAlderssvar = !samtykke && !forUng && aldersgruppe !== 'FYLT_18';
   const svar = form.watch('svar');
   const { løsBehovOgGåTilNesteSteg, isLoading, status, løsBehovOgGåTilNesteStegError } =
     usePostmottakLøsBehovOgGåTilNesteSteg<Under18Løsning>(steg);

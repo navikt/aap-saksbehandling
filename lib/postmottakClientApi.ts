@@ -36,8 +36,14 @@ export function postmottakAlleBehandlinger(ident: string) {
   return clientFetch<FinnBehandlingerRespons>(`/postmottak/api/post/alle-behandlinger`, 'POST', { ident: ident });
 }
 
-export async function postmottakHentDokumentClient(
-  journalpostId: string | number,
+export async function postmottakHentDokumentClient(journalpostId: number, dokumentInfoId: string): Promise<Blob> {
+  return fetch(`/postmottak/api/post/dokumenter/${journalpostId}/${dokumentInfoId}`, { method: 'GET' }).then((res) =>
+    res.blob()
+  );
+}
+
+export async function postmottakHentUnder18DokumentClient(
+  journalpostId: string,
   dokumentInfoId: string,
   signal?: AbortSignal
 ): Promise<Blob> {
@@ -51,9 +57,9 @@ export async function postmottakHentDokumentClient(
   return res.blob();
 }
 
-export function postmottakHentJournalposterClient(behandlingsreferanse: string, etter?: string) {
+export function postmottakHentJournalposterClient(behandlingsreferanse: string, sluttpeker?: string) {
   const query = new URLSearchParams();
-  if (etter) query.set('etter', etter);
+  if (sluttpeker) query.set('etter', sluttpeker);
   return clientFetch<JournalposterRespons>(
     `/postmottak/api/post/${behandlingsreferanse}/journalposter?${query}`,
     'GET'

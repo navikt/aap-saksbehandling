@@ -225,7 +225,7 @@ export const DigitaliserSøknad = ({ grunnlag, registrertDato, readOnly, submit,
   };
 
   return (
-    <VilkårsKort heading={'Søknad'}>
+    <VilkårsKort overskrift={'Søknad'}>
       <FormProvider {...form}>
         <form onSubmit={handleSubmit}>
           <VStack gap={'space-24'}>

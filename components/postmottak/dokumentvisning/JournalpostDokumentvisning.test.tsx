@@ -4,13 +4,18 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SWRConfig } from 'swr';
-import { postmottakHentDokumentClient, postmottakHentJournalposterClient } from 'lib/postmottakClientApi';
+import {
+  postmottakHentDokumentClient,
+  postmottakHentUnder18DokumentClient,
+  postmottakHentJournalposterClient,
+} from 'lib/postmottakClientApi';
 import { JournalpostOversikt, JournalposterRespons } from 'lib/types/postmottakTypes';
 import { SplitVindu } from 'components/postmottak/splitvindu/SplitVindu';
 
 vi.unmock('swr');
 vi.mock('lib/postmottakClientApi', () => ({
   postmottakHentDokumentClient: vi.fn(),
+  postmottakHentUnder18DokumentClient: vi.fn(),
   postmottakHentJournalposterClient: vi.fn(),
 }));
 
@@ -56,6 +61,7 @@ beforeEach(() => {
     }
   );
   vi.mocked(postmottakHentDokumentClient).mockResolvedValue(new Blob(['pdf']));
+  vi.mocked(postmottakHentUnder18DokumentClient).mockResolvedValue(new Blob(['pdf']));
   vi.mocked(postmottakHentJournalposterClient).mockResolvedValue(
     svar({ journalposter: [journalpost], finnesNesteSide: false })
   );
@@ -70,11 +76,11 @@ it('starter med behandlingens dokument og bruker riktig journalpost ved bytte, o
   const user = userEvent.setup();
   visDokumenter();
   await screen.findByTitle('Dokumentvisning');
-  expect(postmottakHentDokumentClient).toHaveBeenLastCalledWith('11', 'felles-id', expect.any(AbortSignal));
+  expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('11', 'felles-id', expect.any(AbortSignal));
   await user.click(await screen.findByRole('tab', { name: /Signert samtykke.*22/ }));
 
   await waitFor(() =>
-    expect(postmottakHentDokumentClient).toHaveBeenLastCalledWith('22', 'felles-id', expect.any(AbortSignal))
+    expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('22', 'felles-id', expect.any(AbortSignal))
   );
   expect(screen.getByRole('tab', { name: /Signert samtykke.*22/ })).toHaveAttribute('aria-selected', 'true');
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -86,12 +92,12 @@ it('henter ikke dokumenter som backend sier ikke kan forhåndsvises', async () =
   visDokumenter();
   await user.click(await screen.findByRole('tab', { name: /Signert samtykke.*22/ }));
   await screen.findByTitle('Dokumentvisning');
-  const kallFørBytte = vi.mocked(postmottakHentDokumentClient).mock.calls.length;
+  const kallFørBytte = vi.mocked(postmottakHentUnder18DokumentClient).mock.calls.length;
   await user.click(screen.getByRole('tab', { name: /Vedlegg uten arkivvariant.*22/ }));
 
   expect(screen.getByText('Dette dokumentet kan ikke forhåndsvises.')).toBeVisible();
   expect(screen.queryByTitle('Dokumentvisning')).not.toBeInTheDocument();
-  expect(postmottakHentDokumentClient).toHaveBeenCalledTimes(kallFørBytte);
+  expect(postmottakHentUnder18DokumentClient).toHaveBeenCalledTimes(kallFørBytte);
 });
 
 it('følger sluttpeker også etter en tom side og unngår duplikater', async () => {
@@ -126,7 +132,7 @@ it('viser listefeil og lar saksbehandler prøve igjen uten å miste behandlingen
 
 it('viser dokumentfeil i stedet for en ødelagt PDF og støtter nytt forsøk', async () => {
   const user = userEvent.setup();
-  vi.mocked(postmottakHentDokumentClient).mockRejectedValueOnce(new Error('HTTP 403'));
+  vi.mocked(postmottakHentUnder18DokumentClient).mockRejectedValueOnce(new Error('HTTP 403'));
   visDokumenter();
   expect(await screen.findByText('Kunne ikke hente dokumentet.')).toBeVisible();
   expect(screen.queryByTitle('Dokumentvisning')).not.toBeInTheDocument();
@@ -140,7 +146,7 @@ it('ignorerer et sent dokumentsvar etter at saksbehandler har byttet journalpost
   let fullfør: (blob: Blob) => void = () => {
     throw new Error('Dokumentkallet har ikke startet');
   };
-  vi.mocked(postmottakHentDokumentClient).mockImplementationOnce(
+  vi.mocked(postmottakHentUnder18DokumentClient).mockImplementationOnce(
     () =>
       new Promise<Blob>((resolve) => {
         fullfør = resolve;
@@ -161,5 +167,8 @@ it('beholder bare behandlingens dokumenter og henter ikke journalpostlisten for 
   expect(screen.getAllByRole('tab')).toHaveLength(1);
   expect(screen.getByRole('tab', { name: 'Søknad' })).toHaveAttribute('aria-selected', 'true');
   expect(postmottakHentJournalposterClient).not.toHaveBeenCalled();
+  expect(postmottakHentDokumentClient).toHaveBeenCalledExactlyOnceWith(11, 'felles-id');
+  expect(postmottakHentUnder18DokumentClient).not.toHaveBeenCalled();
+  expect(screen.queryByText('Henter dokument …')).not.toBeInTheDocument();
   expect(screen.queryByText('Kunne ikke hente journalpostlisten.')).not.toBeInTheDocument();
 });

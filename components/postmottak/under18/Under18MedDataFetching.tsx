@@ -18,13 +18,13 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
     return <ApiException apiResponses={[flyt, grunnlag]} />;
   }
 
-  const situasjon = grunnlag.data.aldersgrunnlag?.aldersgruppe;
+  const aldersgruppe = grunnlag.data.aldersgrunnlag?.aldersgruppe;
   const steg = flyt.data.flyt.find(({ stegGruppe }) => stegGruppe === 'UNDER18')?.steg ?? [];
   const aktivStegIndex = steg.findIndex(({ stegType }) => stegType === flyt.data.aktivtSteg);
   const readOnly = flyt.data.visning.readOnly || flyt.data.behandlingVersjon !== grunnlag.data.behandling.versjon;
   return (
     <VStack gap="space-16">
-      {situasjon &&
+      {aldersgruppe &&
         steg.map(
           ({ stegType, avklaringsbehov }, index) =>
             (stegType === 'AVKLAR_UNDER18' || stegType === 'AVKLAR_UNDER18_SAMTYKKE') && (
@@ -33,7 +33,7 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
                 behandlingsreferanse={behandlingsreferanse}
                 behandlingsVersjon={flyt.data.behandlingVersjon}
                 grunnlag={grunnlag.data}
-                situasjon={situasjon}
+                aldersgruppe={aldersgruppe}
                 steg={stegType}
                 readOnly={readOnly || (index > aktivStegIndex && avklaringsbehov.length === 0)}
               />

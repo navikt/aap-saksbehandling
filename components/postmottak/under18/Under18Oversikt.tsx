@@ -37,12 +37,15 @@ function fremdrift(behandling: Under18Grunnlag['behandling']) {
 }
 
 export function Under18Oversikt({ grunnlag }: { grunnlag: Under18Grunnlag }) {
-  const henlagt = grunnlag.behandling.status === 'AVSLUTTET' && grunnlag.søknadsavklaring?.søkerVilFortsette === false;
+  const erSøknadenHenlagt =
+    grunnlag.behandling.status === 'AVSLUTTET' && grunnlag.søknadsavklaring?.søkerVilFortsette === false;
   return (
     <div className={styles.arbeidsflate}>
-      <VilkårsKort heading="Under 18 år" titleSize="small">
+      <VilkårsKort overskrift="Under 18 år" tittelStørrelse="small">
         <VStack gap="space-16">
-          <BodyShort size="small">{henlagt ? 'Søknaden er henlagt' : fremdrift(grunnlag.behandling)}</BodyShort>
+          <BodyShort size="small">
+            {erSøknadenHenlagt ? 'Søknaden er henlagt' : fremdrift(grunnlag.behandling)}
+          </BodyShort>
           {grunnlag.saksnummer && <BodyShort size="small">Kelvin-sak: {grunnlag.saksnummer}</BodyShort>}
           {grunnlag.søknader.length > 0 && (
             <details open className={styles.søknader}>

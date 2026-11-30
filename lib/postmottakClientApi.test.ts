@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { clientFetch } from 'lib/clientApi';
-import { postmottakHentDokumentClient, postmottakHentJournalposterClient } from './postmottakClientApi';
+import { postmottakHentUnder18DokumentClient, postmottakHentJournalposterClient } from './postmottakClientApi';
 
 vi.mock('lib/clientApi', () => ({ clientFetch: vi.fn() }));
 
@@ -19,7 +19,7 @@ it('bevarer SAF-sluttpekere med spesialtegn i queryparameteren', () => {
 it('avviser HTTP-feil fra dokumenthentingen i stedet for å returnere dem som PDF', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Ingen tilgang', { status: 403 })));
 
-  await expect(postmottakHentDokumentClient('22', 'dokument')).rejects.toThrow('HTTP 403');
+  await expect(postmottakHentUnder18DokumentClient('22', 'dokument')).rejects.toThrow('HTTP 403');
 });
 
 it('henter valgt journalpost og dokument og videresender avbruddssignalet', async () => {
@@ -27,7 +27,7 @@ it('henter valgt journalpost og dokument og videresender avbruddssignalet', asyn
   vi.stubGlobal('fetch', fetch);
   const controller = new AbortController();
 
-  const blob = await postmottakHentDokumentClient('22', 'dokument', controller.signal);
+  const blob = await postmottakHentUnder18DokumentClient('22', 'dokument', controller.signal);
 
   expect(fetch).toHaveBeenCalledWith('/postmottak/api/post/dokumenter/22/dokument', {
     method: 'GET',
