@@ -437,7 +437,7 @@ export interface paths {
       parameters: {
         query?: {
           /** @description Antall journalposter, fra 1 til 100. Standard er 20. */
-          foerste?: number;
+          antall?: number;
           /** @description Sluttpeker fra forrige side i SAF. */
           etter?: string;
         };
@@ -2008,7 +2008,7 @@ export interface components {
     };
     'no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostDokumentDto': {
       dokumentInfoId: string;
-      kanForhaandsvises: boolean;
+      kanForhåndsvises: boolean;
       tittel?: string | null;
     };
     'no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostOversiktDto': {
@@ -2254,7 +2254,6 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
-        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2282,7 +2281,6 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
-        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2347,7 +2345,6 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
-        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2480,9 +2477,9 @@ export interface components {
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning': {
       behovstype: string;
       fylt17ÅrOg9Måneder?: boolean | null;
-      /** @enum {string|null} */
-      situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
-      søkerVilFortsette?: boolean | null;
+      /** @enum {string} */
+      situasjon: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18';
+      søkerVilFortsette: boolean;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklaringsbehovLøsning':
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarOverleveringLøsning']
@@ -2632,7 +2629,6 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
-        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
