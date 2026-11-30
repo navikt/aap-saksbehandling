@@ -2159,6 +2159,8 @@ export interface components {
     'no.nav.aap.postmottak.api.faktagrunnlag.tema.AvklarTemaGrunnlagDto': {
       dokumenter: string[];
       journalpostMetadata: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.tema.JournalpostMetadata'];
+      /** @enum {string|null} */
+      under18VedBekreftetAap?: 'LEGG_TIL' | 'OPPRETT' | null;
       vurdering?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.tema.AvklarTemaVurderingDto'];
     };
     'no.nav.aap.postmottak.api.faktagrunnlag.tema.AvklarTemaVurderingDto': {
