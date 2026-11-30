@@ -426,6 +426,49 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/{referanse}/journalposter': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: {
+          /** @description Antall journalposter, fra 1 til 100. Standard er 20. */
+          antall?: number;
+          /** @description Sluttpeker fra forrige side i SAF. */
+          etter?: string;
+        };
+        header?: never;
+        path: {
+          /** @description Behandlingsreferanse. Listen omfatter bare personens AAP-journalposter. */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalposterRespons'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}/grunnlag/avklarTemaVurdering': {
     parameters: {
       query?: never;
@@ -1919,6 +1962,27 @@ export interface components {
        */
       registrertDato?: string | null;
       søker?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.dokument.DokumentIdent'];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostDokumentDto': {
+      dokumentInfoId: string;
+      kanForhåndsvises: boolean;
+      tittel?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostOversiktDto': {
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      dato: string;
+      dokumenter: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostDokumentDto'][];
+      journalpostId: string;
+      tema: string;
+      tittel?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalposterRespons': {
+      finnesNesteSide: boolean;
+      journalposter: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.dokument.JournalpostOversiktDto'][];
+      sluttpeker?: string | null;
     };
     'no.nav.aap.postmottak.api.faktagrunnlag.overlevering.OverleveringGrunnlagDto': {
       vurdering?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.overlevering.OverleveringVurderingDto'];
