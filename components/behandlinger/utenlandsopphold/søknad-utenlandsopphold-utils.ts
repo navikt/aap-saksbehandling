@@ -128,7 +128,6 @@ export function validerEndringer(form: SøknadUtenlandsoppholdForm): string | un
   }
 }
 
-/** 🔴 Gjør skjemaet om til det backend forventer. Endringer blir sletting av originalen pluss ny versjon. */
 export function tilInnsending(form: SøknadUtenlandsoppholdForm): Innsending {
   if (erEndring(form)) {
     const beholdte = aktiveEndringer(form);
@@ -224,10 +223,6 @@ export function mapGrunnlagTilForm(grunnlag: SøknadUtenlandsoppholdGrunnlag): S
   };
 }
 
-/**
- * Backend lagrer ikke hvilket nytt opphold som erstatter hvilket slettet. Sortert på fom parres de i rekkefølge,
- * og slettede opphold uten erstatning vises som slettet.
- */
 function endringerFraGrunnlag(grunnlag: SøknadUtenlandsoppholdGrunnlag): EndringFelt[] {
   const slettede = vedtatteOppholdSortert(grunnlag.slettedeGodkjente, grunnlag.slettedeUnderkjente);
   const nye = vedtatteOppholdSortert(grunnlag.nyeGodkjente, grunnlag.nyeUnderkjente);
