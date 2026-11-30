@@ -1,11 +1,15 @@
 import { userEvent } from '@testing-library/user-event';
-import { render, screen } from 'lib/test/CustomRender';
+import { render, screen, within } from 'lib/test/CustomRender';
 import { SøknadUtenlandsoppholdGrunnlag } from 'lib/types/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import createFetchMock from 'vitest-fetch-mock';
 import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
 
-import { antallDagerIKalenderår } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
+import {
+  antallDagerIKalenderår,
+  mapGrunnlagTilForm,
+  tilInnsending,
+} from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 import { VurderSøknadUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VurderSøknadUtenlandsopphold';
 
 const user = userEvent.setup();
@@ -14,11 +18,14 @@ fetchMock.enableMocks();
 
 const tomtGrunnlag: SøknadUtenlandsoppholdGrunnlag = {
   harTilgangTilÅSaksbehandle: true,
+  kanEndreVedtatte: false,
   vedtatteGodkjente: [],
   vedtatteUnderkjente: [],
   vedtatteBegrunnelser: [],
   nyeGodkjente: [],
   nyeUnderkjente: [],
+  slettedeGodkjente: [],
+  slettedeUnderkjente: [],
 };
 
 const grunnlagMedVedtattOpphold: SøknadUtenlandsoppholdGrunnlag = {
@@ -26,7 +33,12 @@ const grunnlagMedVedtattOpphold: SøknadUtenlandsoppholdGrunnlag = {
   vedtatteGodkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-20', vurderingerMeta: {} }],
 };
 
-async function velgUtfall(utfall: 'Ja, godkjent' | 'Nei, ikke godkjent' | 'Delvis godkjent') {
+const manuellMedVedtattOpphold: SøknadUtenlandsoppholdGrunnlag = {
+  ...grunnlagMedVedtattOpphold,
+  kanEndreVedtatte: true,
+};
+
+async function velgUtfall(utfall: 'Ja, godkjent' | 'Nei, ikke godkjent' | 'Delvis godkjent' | 'Ingen endring') {
   await user.click(screen.getByRole('radio', { name: utfall }));
 }
 
@@ -41,6 +53,11 @@ async function leggTilOpphold(knapp: string, land: string, fom: string, tom: str
 
 const leggTilGodkjentOpphold = (land: string, fom: string, tom: string) =>
   leggTilOpphold('Legg til godkjent opphold', land, fom, tom);
+
+async function endreVedtattOpphold() {
+  await user.click(screen.getByRole('radio', { name: 'Endre på eksisterende opphold' }));
+  await user.click(screen.getByRole('checkbox', { name: /^Endre opphold i Spania/ }));
+}
 
 describe('Vurder søknad om AAP under opphold i utlandet', () => {
   let capturedRequest: unknown = null;
@@ -150,6 +167,106 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     ).toBeVisible();
     expect(capturedRequest).toBeNull();
   });
+
+  it('viser tidligere opphold uten mulighet til å endre dem i en behandling fra søknad', async () => {
+    render(
+      <VurderSøknadUtenlandsopphold grunnlag={grunnlagMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />
+    );
+
+    expect(screen.queryByRole('radio', { name: 'Endre på eksisterende opphold' })).not.toBeInTheDocument();
+    await user.click(within(screen.getByRole('region', { name: 'Tidligere opphold' })).getByRole('button'));
+    expect(screen.getByRole('cell', { name: 'Spania' })).toBeVisible();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('sender sletting av det vedtatte oppholdet og den endrede versjonen ved endring', async () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
+
+    await endreVedtattOpphold();
+    expect(screen.queryByRole('radio', { name: 'Ja, godkjent' })).not.toBeInTheDocument();
+    const tom = screen.getByRole('textbox', { name: 'Til og med' });
+    await user.clear(tom);
+    await user.type(tom, '15.03.2026');
+    await user.click(screen.getByRole('radio', { name: 'Ikke godkjent' }));
+    await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Feil dato');
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(capturedRequest).toMatchObject({
+      behov: {
+        utfall: 'ENDRET',
+        nyeGodkjente: [],
+        nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15' }],
+        slettede: ['2026-03-01'],
+        begrunnelse: 'Feil dato',
+      },
+    });
+  });
+
+  it('sender bare sletting når et vedtatt opphold slettes', async () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
+
+    await endreVedtattOpphold();
+    await user.click(screen.getByRole('checkbox', { name: 'Slett oppholdet' }));
+    expect(screen.queryByRole('textbox', { name: 'Til og med' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Reiste ikke');
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(capturedRequest).toMatchObject({
+      behov: { utfall: 'ENDRET', nyeGodkjente: [], nyeUnderkjente: [], slettede: ['2026-03-01'] },
+    });
+  });
+
+  it('krever at minst ett tidligere opphold velges ved endring', async () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
+
+    await user.click(screen.getByRole('radio', { name: 'Endre på eksisterende opphold' }));
+    await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endring');
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect((await screen.findAllByText('Du må velge minst ett tidligere opphold som skal endres'))[0]).toBeVisible();
+    expect(capturedRequest).toBeNull();
+  });
+
+  it('krever årsak i en manuell behandling', async () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
+
+    expect(screen.queryByRole('radio', { name: 'Ja, godkjent' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect((await screen.findAllByText('Du må velge årsak'))[0]).toBeVisible();
+    expect(capturedRequest).toBeNull();
+  });
+
+  it('krever minst ett opphold ved godkjenning', async () => {
+    render(<VurderSøknadUtenlandsopphold grunnlag={tomtGrunnlag} behandlingVersjon={0} readOnly={false} />);
+
+    await velgUtfall('Ja, godkjent');
+    await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Begrunnelse');
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect((await screen.findAllByText('Du må registrere minst ett godkjent opphold'))[0]).toBeVisible();
+    expect(capturedRequest).toBeNull();
+  });
+
+  it('sender ingen endring uten opphold', async () => {
+    render(
+      <VurderSøknadUtenlandsopphold grunnlag={grunnlagMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />
+    );
+
+    await velgUtfall('Ingen endring');
+    await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Ingenting å endre');
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(capturedRequest).toMatchObject({
+      behov: {
+        utfall: 'INGEN_ENDRING',
+        nyeGodkjente: [],
+        nyeUnderkjente: [],
+        slettede: [],
+        begrunnelse: 'Ingenting å endre',
+      },
+    });
+  });
 });
 
 describe('antallDagerIKalenderår', () => {
@@ -158,5 +275,34 @@ describe('antallDagerIKalenderår', () => {
 
     expect(antallDagerIKalenderår([overNyttår], 2026)).toBe(12);
     expect(antallDagerIKalenderår([overNyttår], 2027)).toBe(5);
+  });
+});
+
+describe('mapGrunnlagTilForm', () => {
+  it('gjenskaper en lagret endring slik at den sendes inn likt', () => {
+    const lagretEndring: SøknadUtenlandsoppholdGrunnlag = {
+      ...tomtGrunnlag,
+      kanEndreVedtatte: true,
+      begrunnelse: { begrunnelse: 'Endring', utfall: 'ENDRET', vurderingerMeta: {} },
+      nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15', vurderingerMeta: {} }],
+      slettedeGodkjente: [
+        { land: 'ESP', fom: '2026-03-01', tom: '2026-03-20', vurderingerMeta: {} },
+        { land: 'BRA', fom: '2026-11-01', tom: '2026-11-05', vurderingerMeta: {} },
+      ],
+    };
+
+    const form = mapGrunnlagTilForm(lagretEndring);
+
+    expect(form.årsak).toBe('ENDRE');
+    expect(form.endringer.map(({ opprinneligFom, slett }) => ({ opprinneligFom, slett }))).toEqual([
+      { opprinneligFom: '2026-03-01', slett: false },
+      { opprinneligFom: '2026-11-01', slett: true },
+    ]);
+    expect(tilInnsending(form)).toEqual({
+      utfall: 'ENDRET',
+      nyeGodkjente: [],
+      nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15' }],
+      slettede: ['2026-03-01', '2026-11-01'],
+    });
   });
 });

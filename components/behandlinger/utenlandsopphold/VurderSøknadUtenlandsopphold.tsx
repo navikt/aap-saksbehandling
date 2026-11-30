@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { HStack, Link, Radio, VStack } from '@navikt/ds-react';
+import { ExpansionCard, HStack, Link, Radio, VStack } from '@navikt/ds-react';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
 import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilkårskortmedformogmellomlagring/VilkårskortMedFormOgMellomlagring';
@@ -16,17 +16,20 @@ import { SubmitEvent } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { DagerGodkjentPerKalenderår } from 'components/behandlinger/utenlandsopphold/DagerGodkjentPerKalenderår';
+import { EndreVedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/EndreVedtatteUtenlandsopphold';
 import {
-  aktiveOpphold,
   harGodkjente,
   harUnderkjente,
-  mapFeltTilDto,
   mapGrunnlagTilForm,
+  medStandardverdier,
+  OppholdFelt,
   Periode,
   SøknadUtenlandsoppholdForm,
+  tilInnsending,
   tilPeriode,
   tilPeriodeFraBackend,
   validerUtfall,
+  vedtatteOppholdSortert,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 import { UtenlandsoppholdListe } from 'components/behandlinger/utenlandsopphold/UtenlandsoppholdListe';
 import { VedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VedtatteUtenlandsopphold';
@@ -59,7 +62,7 @@ export const VurderSøknadUtenlandsopphold = ({
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
   const defaultValues: SøknadUtenlandsoppholdForm = initialMellomlagretVurdering
-    ? JSON.parse(initialMellomlagretVurdering.data)
+    ? medStandardverdier(JSON.parse(initialMellomlagretVurdering.data))
     : mapGrunnlagTilForm(grunnlag);
 
   const form = useForm<SøknadUtenlandsoppholdForm>({ defaultValues });
@@ -70,27 +73,46 @@ export const VurderSøknadUtenlandsopphold = ({
     form
   );
 
-  const vedtatteGodkjente = grunnlag.vedtatteGodkjente.map(tilPeriodeFraBackend);
-  const vedtattePerioder = [...vedtatteGodkjente, ...grunnlag.vedtatteUnderkjente.map(tilPeriodeFraBackend)];
+  const vedtatte = vedtatteOppholdSortert(grunnlag.vedtatteGodkjente, grunnlag.vedtatteUnderkjente);
+  const vedtattePerioder = vedtatte.map(({ opphold }) => tilPeriodeFraBackend(opphold));
+  const vedtatteGodkjentePerioder = grunnlag.vedtatteGodkjente.map(tilPeriodeFraBackend);
 
-  const gyldigePerioder = (felter: SøknadUtenlandsoppholdForm['godkjente'] = []): Periode[] =>
+  const gyldigePerioder = (felter: OppholdFelt[] = []): Periode[] =>
     felter.map(tilPeriode).filter((periode) => periode !== undefined);
+  const årsak = form.watch('årsak');
   const utfall = form.watch('utfall');
-  const nyeGodkjente = harGodkjente(utfall) ? gyldigePerioder(form.watch('godkjente')) : [];
-  const nyeUnderkjente = harUnderkjente(utfall) ? gyldigePerioder(form.watch('underkjente')) : [];
+  const endre = årsak === 'ENDRE';
+  const visUtfall = !grunnlag.kanEndreVedtatte || årsak === 'NYTT';
+  const visGodkjente = visUtfall && harGodkjente(utfall);
+  const visUnderkjente = visUtfall && harUnderkjente(utfall);
+  const nyeGodkjente = visGodkjente ? gyldigePerioder(form.watch('godkjente')) : [];
+  const nyeUnderkjente = visUnderkjente ? gyldigePerioder(form.watch('underkjente')) : [];
+
+  const endringer = endre ? (form.watch('endringer') ?? []) : [];
+  const valgteFom = endringer.map((endring) => endring.opprinneligFom);
+  const beholdteEndringer = endringer.filter((endring) => !endring.slett);
+  const godkjenteEtterEndring = [
+    ...vedtatte
+      .filter(({ opphold, godkjent }) => godkjent && !valgteFom.includes(opphold.fom))
+      .map(({ opphold }) => tilPeriodeFraBackend(opphold)),
+    ...gyldigePerioder(beholdteEndringer.filter((endring) => endring.resultat === 'GODKJENT')),
+  ];
+  const endredePerioder = [
+    ...vedtatte
+      .filter(({ opphold }) => valgteFom.includes(opphold.fom))
+      .map(({ opphold }) => tilPeriodeFraBackend(opphold)),
+    ...gyldigePerioder(beholdteEndringer),
+  ];
 
   const handleSubmit = (event: SubmitEvent) => {
     form.handleSubmit((data) => {
-      const { godkjente, underkjente } = aktiveOpphold(data);
       løsAvklaringsbehov(
         {
           behandlingVersjon,
           referanse: behandlingsreferanse,
           behov: {
             behovstype: Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE,
-            utfall: data.utfall!,
-            nyeGodkjente: godkjente.map(mapFeltTilDto),
-            nyeUnderkjente: underkjente.map(mapFeltTilDto),
+            ...tilInnsending(data),
             begrunnelse: data.begrunnelse,
           },
         },
@@ -102,6 +124,17 @@ export const VurderSøknadUtenlandsopphold = ({
       );
     })(event);
   };
+
+  const begrunnelse = (
+    <TextAreaWrapper
+      name="begrunnelse"
+      control={form.control}
+      label={endre ? 'Begrunnelse' : 'Individuell begrunnelse'}
+      description={endre || utfall === 'INGEN_ENDRING' ? undefined : 'Skriv en begrunnelse til brevet'}
+      rules={{ required: 'Du må skrive en begrunnelse' }}
+      readOnly={formReadOnly}
+    />
+  );
 
   return (
     <VilkårskortMedFormOgMellomlagring
@@ -118,7 +151,11 @@ export const VurderSøknadUtenlandsopphold = ({
       visningModus={visningModus}
       visningActions={visningActions}
       formReset={() =>
-        form.reset(mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : mapGrunnlagTilForm(grunnlag))
+        form.reset(
+          mellomlagretVurdering
+            ? medStandardverdier(JSON.parse(mellomlagretVurdering.data))
+            : mapGrunnlagTilForm(grunnlag)
+        )
       }
     >
       <VStack gap="space-24">
@@ -131,53 +168,83 @@ export const VurderSøknadUtenlandsopphold = ({
           </Link>
         </HStack>
 
-        <VedtatteUtenlandsopphold godkjente={grunnlag.vedtatteGodkjente} underkjente={grunnlag.vedtatteUnderkjente} />
-
-        <RadioGroupWrapper
-          name="utfall"
-          control={form.control}
-          label="Er oppholdet godkjent?"
-          description="Oppholdet må ikke overskride 4 uker (28 dager) per kalenderår og ikke være til hinder for avtalt aktivitet."
-          rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
-          readOnly={formReadOnly}
-        >
-          <Radio value="GODKJENT">Ja, godkjent</Radio>
-          <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
-          <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
-        </RadioGroupWrapper>
-
-        {harGodkjente(utfall) && (
-          <UtenlandsoppholdListe
-            form={form}
-            liste="godkjente"
-            vedtattePerioder={vedtattePerioder}
+        {grunnlag.kanEndreVedtatte && (
+          <RadioGroupWrapper
+            name="årsak"
+            control={form.control}
+            label="Hva er årsaken til opprettelsen?"
+            rules={{ required: 'Du må velge årsak' }}
             readOnly={formReadOnly}
-          />
-        )}
-        {harUnderkjente(utfall) && (
-          <UtenlandsoppholdListe
-            form={form}
-            liste="underkjente"
-            vedtattePerioder={vedtattePerioder}
-            readOnly={formReadOnly}
-          />
+          >
+            <Radio value="NYTT">Registrer et nytt opphold</Radio>
+            <Radio value="ENDRE">Endre på eksisterende opphold</Radio>
+          </RadioGroupWrapper>
         )}
 
-        {utfall && (
-          <DagerGodkjentPerKalenderår
-            godkjentePerioder={[...vedtatteGodkjente, ...nyeGodkjente]}
-            nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
-          />
+        {endre && (
+          <>
+            {begrunnelse}
+            <EndreVedtatteUtenlandsopphold form={form} vedtatte={vedtatte} readOnly={formReadOnly} />
+            {endringer.length > 0 && (
+              <DagerGodkjentPerKalenderår godkjentePerioder={godkjenteEtterEndring} nyePerioder={endredePerioder} />
+            )}
+          </>
         )}
 
-        <TextAreaWrapper
-          name="begrunnelse"
-          control={form.control}
-          label="Individuell begrunnelse"
-          description="Skriv en begrunnelse til brevet"
-          rules={{ required: 'Du må skrive en begrunnelse' }}
-          readOnly={formReadOnly}
-        />
+        {visUtfall && (
+          <>
+            {vedtatte.length > 0 && (
+              <ExpansionCard size="small" aria-label="Tidligere opphold">
+                <ExpansionCard.Header>
+                  <ExpansionCard.Title size="small">Tidligere opphold</ExpansionCard.Title>
+                </ExpansionCard.Header>
+                <ExpansionCard.Content>
+                  <VedtatteUtenlandsopphold rader={vedtatte} />
+                </ExpansionCard.Content>
+              </ExpansionCard>
+            )}
+
+            <RadioGroupWrapper
+              name="utfall"
+              control={form.control}
+              label="Er oppholdet godkjent?"
+              description="Oppholdet må ikke overskride 4 uker (28 dager) per kalenderår og ikke være til hinder for avtalt aktivitet."
+              rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
+              readOnly={formReadOnly}
+            >
+              <Radio value="GODKJENT">Ja, godkjent</Radio>
+              <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
+              <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
+              <Radio value="INGEN_ENDRING">Ingen endring</Radio>
+            </RadioGroupWrapper>
+
+            {visGodkjente && (
+              <UtenlandsoppholdListe
+                form={form}
+                liste="godkjente"
+                vedtattePerioder={vedtattePerioder}
+                readOnly={formReadOnly}
+              />
+            )}
+            {visUnderkjente && (
+              <UtenlandsoppholdListe
+                form={form}
+                liste="underkjente"
+                vedtattePerioder={vedtattePerioder}
+                readOnly={formReadOnly}
+              />
+            )}
+
+            {utfall && (
+              <DagerGodkjentPerKalenderår
+                godkjentePerioder={[...vedtatteGodkjentePerioder, ...nyeGodkjente]}
+                nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
+              />
+            )}
+
+            {begrunnelse}
+          </>
+        )}
       </VStack>
     </VilkårskortMedFormOgMellomlagring>
   );

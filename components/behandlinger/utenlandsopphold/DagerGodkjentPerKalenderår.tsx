@@ -11,9 +11,9 @@ import {
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 
 type Props = {
-  /** Vedtatte og nye godkjente opphold. */
+  /** Vedtatte opphold som beholdes, og nye godkjente opphold. */
   godkjentePerioder: Periode[];
-  /** Nye opphold i denne behandlingen. Bestemmer hvilke kalenderår som vises. */
+  /** Opphold som er lagt til eller fjernet i denne behandlingen. Bestemmer hvilke kalenderår som vises. */
   nyePerioder: Periode[];
 };
 

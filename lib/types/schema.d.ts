@@ -7991,8 +7991,9 @@ export interface components {
       behovstype: '4401';
       nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
       nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      slettede?: string[];
       /** @enum {string} */
-      utfall: 'DELVIS_GODKJENT' | 'GODKJENT' | 'UNDERKJENT';
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'INGEN_ENDRING' | 'UNDERKJENT';
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.TjenestepensjonRefusjonskravLøsning': {
       /**
@@ -16673,8 +16674,11 @@ export interface components {
     'no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse': {
       begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
       harTilgangTilÅSaksbehandle: boolean;
+      kanEndreVedtatte: boolean;
       nyeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       nyeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       vedtatteBegrunnelser: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'][];
       vedtatteGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       vedtatteUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
@@ -16682,7 +16686,7 @@ export interface components {
     'no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse': {
       begrunnelse: string;
       /** @enum {string} */
-      utfall: 'DELVIS_GODKJENT' | 'GODKJENT' | 'UNDERKJENT';
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'INGEN_ENDRING' | 'UNDERKJENT';
       vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
     'no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse': {

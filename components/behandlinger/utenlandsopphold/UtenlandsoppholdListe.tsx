@@ -11,6 +11,7 @@ import { useFieldArray, UseFormReturn } from 'react-hook-form';
 import {
   aktiveOpphold,
   antallDager,
+  Oppholdsliste,
   overlapper,
   Periode,
   SøknadUtenlandsoppholdForm,
@@ -19,16 +20,15 @@ import {
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 
-type Liste = 'godkjente' | 'underkjente';
-
 type Props = {
   form: UseFormReturn<SøknadUtenlandsoppholdForm>;
-  liste: Liste;
+  liste: Oppholdsliste;
+  /** Vedtatte opphold som ikke fjernes i denne behandlingen. */
   vedtattePerioder: Periode[];
   readOnly: boolean;
 };
 
-const tekster: Record<Liste, { tittel: string; tomListe: string; leggTil: string }> = {
+const tekster: Record<Oppholdsliste, { tittel: string; tomListe: string; leggTil: string }> = {
   godkjente: {
     tittel: 'Registrer godkjent utenlandsopphold',
     tomListe: 'Ingen godkjente opphold er registrert.',
@@ -49,11 +49,9 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
   const finnOverlapp = (index: number): Periode | undefined => {
     const denne = tilPeriode(getValues(`${liste}.${index}`));
     if (!denne) return undefined;
-    const { godkjente, underkjente } = aktiveOpphold(getValues());
-    const andreNye = [
-      ...godkjente.filter((_, i) => !(liste === 'godkjente' && i === index)),
-      ...underkjente.filter((_, i) => !(liste === 'underkjente' && i === index)),
-    ]
+    const aktive = aktiveOpphold(getValues());
+    const andreNye = (Object.keys(aktive) as Oppholdsliste[])
+      .flatMap((navn) => aktive[navn].filter((_, i) => !(navn === liste && i === index)))
       .map(tilPeriode)
       .filter((periode) => periode !== undefined);
     return [...vedtattePerioder, ...andreNye].find((annen) => overlapper(denne, annen));

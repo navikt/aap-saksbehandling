@@ -1,62 +1,88 @@
 'use client';
 
-import { Heading, Table, Tag, VStack } from '@navikt/ds-react';
-import { UtenlandsoppholdResponse } from 'lib/types/types';
+import { Checkbox, Table, Tag } from '@navikt/ds-react';
 import { getLandNavn } from 'lib/utils/countries';
 
 import {
   antallDager,
   tilPeriodeFraBackend,
+  VedtattOpphold,
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 
+export const landnavn = (land: string) => getLandNavn(land)?.label ?? land;
+
 type Props = {
-  godkjente: UtenlandsoppholdResponse[];
-  underkjente: UtenlandsoppholdResponse[];
+  rader: VedtattOpphold[];
+  /** Med valg vises en avkrysningsboks per opphold. `valgte` er `fom` på de valgte oppholdene. */
+  valg?: {
+    valgte: string[];
+    onVelg: (rad: VedtattOpphold, valgt: boolean) => void;
+    onVelgAlle: (valgt: boolean) => void;
+    readOnly: boolean;
+  };
 };
 
-export const VedtatteUtenlandsopphold = ({ godkjente, underkjente }: Props) => {
-  const rader = [
-    ...godkjente.map((opphold) => ({ opphold, godkjent: true })),
-    ...underkjente.map((opphold) => ({ opphold, godkjent: false })),
-  ].sort((a, b) => a.opphold.fom.localeCompare(b.opphold.fom));
-
-  if (rader.length === 0) {
-    return null;
-  }
+export const VedtatteUtenlandsopphold = ({ rader, valg }: Props) => {
+  const antallValgte = valg ? rader.filter((rad) => valg.valgte.includes(rad.opphold.fom)).length : 0;
 
   return (
-    <VStack gap="space-8">
-      <Heading level="3" size="xsmall">
-        Tidligere vurderte opphold
-      </Heading>
-      <Table size="small">
-        <Table.Header>
-          <Table.Row>
-            <Table.HeaderCell scope="col">Land</Table.HeaderCell>
-            <Table.HeaderCell scope="col">Periode</Table.HeaderCell>
-            <Table.HeaderCell scope="col">Dager</Table.HeaderCell>
-            <Table.HeaderCell scope="col">Resultat</Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {rader.map(({ opphold, godkjent }) => {
-            const periode = tilPeriodeFraBackend(opphold);
-            return (
-              <Table.Row key={`${opphold.fom}-${opphold.land}`}>
-                <Table.DataCell>{getLandNavn(opphold.land)?.label ?? opphold.land}</Table.DataCell>
-                <Table.DataCell>{visPeriode(periode)}</Table.DataCell>
-                <Table.DataCell>{antallDager(periode)}</Table.DataCell>
+    <Table size="small">
+      <Table.Header>
+        <Table.Row>
+          {valg && (
+            <Table.DataCell>
+              <Checkbox
+                size="small"
+                hideLabel
+                checked={antallValgte === rader.length}
+                indeterminate={antallValgte > 0 && antallValgte < rader.length}
+                onChange={(event) => valg.onVelgAlle(event.target.checked)}
+                readOnly={valg.readOnly}
+              >
+                Velg alle opphold
+              </Checkbox>
+            </Table.DataCell>
+          )}
+          <Table.HeaderCell scope="col">Land</Table.HeaderCell>
+          <Table.HeaderCell scope="col">Periode</Table.HeaderCell>
+          <Table.HeaderCell scope="col">Antall dager</Table.HeaderCell>
+          <Table.HeaderCell scope="col">Utfall</Table.HeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {rader.map((rad) => {
+          const { opphold, godkjent } = rad;
+          const periode = tilPeriodeFraBackend(opphold);
+          const land = landnavn(opphold.land);
+          const valgt = valg?.valgte.includes(opphold.fom) ?? false;
+          return (
+            <Table.Row key={`${opphold.fom}-${opphold.land}`} selected={valgt}>
+              {valg && (
                 <Table.DataCell>
-                  <Tag size="xsmall" variant="moderate" data-color={godkjent ? 'success' : 'danger'}>
-                    {godkjent ? 'Godkjent' : 'Ikke godkjent'}
-                  </Tag>
+                  <Checkbox
+                    size="small"
+                    hideLabel
+                    checked={valgt}
+                    onChange={(event) => valg.onVelg(rad, event.target.checked)}
+                    readOnly={valg.readOnly}
+                  >
+                    {`Endre opphold i ${land} ${visPeriode(periode)}`}
+                  </Checkbox>
                 </Table.DataCell>
-              </Table.Row>
-            );
-          })}
-        </Table.Body>
-      </Table>
-    </VStack>
+              )}
+              <Table.DataCell>{land}</Table.DataCell>
+              <Table.DataCell>{visPeriode(periode)}</Table.DataCell>
+              <Table.DataCell>{antallDager(periode)} dager</Table.DataCell>
+              <Table.DataCell>
+                <Tag size="xsmall" variant="moderate" data-color={godkjent ? 'success' : 'danger'}>
+                  {godkjent ? 'Godkjent' : 'Ikke godkjent'}
+                </Tag>
+              </Table.DataCell>
+            </Table.Row>
+          );
+        })}
+      </Table.Body>
+    </Table>
   );
 };
