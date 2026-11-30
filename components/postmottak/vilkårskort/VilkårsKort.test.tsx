@@ -5,7 +5,7 @@ import { VilkårsKort } from './VilkårsKort';
 describe('VilkRskort', () => {
   it('skal vise overskrift', () => {
     render(
-      <VilkårsKort heading={'Dette er en overskrift'}>
+      <VilkårsKort overskrift={'Dette er en overskrift'}>
         <span>Dette er innhold</span>
       </VilkårsKort>
     );
@@ -14,7 +14,7 @@ describe('VilkRskort', () => {
 
   it('skal vise innhold', async () => {
     render(
-      <VilkårsKort heading={'Dette er en overskrift'}>
+      <VilkårsKort overskrift={'Dette er en overskrift'}>
         <span>Dette er innhold</span>
       </VilkårsKort>
     );

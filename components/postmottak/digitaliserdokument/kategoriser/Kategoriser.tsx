@@ -78,7 +78,7 @@ export const Kategoriser = ({
   form.watch((value) => value.kategori && onKategoriChange(value.kategori));
 
   return (
-    <VilkårsKort heading={'Kategoriser'}>
+    <VilkårsKort overskrift={'Kategoriser'}>
       <form onSubmit={form.handleSubmit((data) => submit(data.kategori, null, null))}>
         <ServerSentEventStatusAlert status={status} />
         <LøsBehovOgGåTilNesteStegStatusAlert løsBehovOgGåTilNesteStegError={løsBehovOgGåTilNesteStegError} />

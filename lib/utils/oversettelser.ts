@@ -102,7 +102,7 @@ const behovskodeMap = {
   '1338': 'Digitaliser dokument',
   '1339': 'Avklar tema',
   '1340': 'Avklar saksnummer',
-  '1341': 'Endre tema',
+  '1341': 'Avklar overlevering',
   '1342': 'Vent på Gosys',
   '1343': 'Avklar fordeling',
   '1344': 'Avklar søknad for bruker under 18 år',
@@ -395,6 +395,8 @@ export function mapTypeBehandlingTilTekst(typeBehandling: TypeBehandling | Postm
       return 'Opphold i utlandet';
     case 'DokumentHåndtering':
       return 'Dokumenthåndtering';
+    case 'Under18':
+      return 'Søknad fra person under 18 år';
     default:
       return typeBehandling;
   }

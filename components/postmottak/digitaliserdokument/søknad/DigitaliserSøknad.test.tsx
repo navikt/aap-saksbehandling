@@ -6,7 +6,7 @@ import { render, screen, within } from 'lib/test/CustomRender';
 
 const grunnlag: DigitaliseringsGrunnlag = {
   erPapir: false,
-  journalpostMetadata: { erPapir: false, harStrukturertData: false, kategori: 'SØKNAD' },
+  journalpostMetadata: { erPapir: false, harStrukturertData: true, kategori: 'SØKNAD' },
   klagebehandlinger: [],
   vurdering: {
     kategori: 'SØKNAD',

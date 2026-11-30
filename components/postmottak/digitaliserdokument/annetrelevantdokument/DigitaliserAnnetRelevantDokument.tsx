@@ -104,7 +104,7 @@ export const DigitaliserAnnetRelevantDokument = ({ grunnlag, readOnly, submit, i
   };
 
   return (
-    <VilkårsKort heading={'Annet relevant dokument'}>
+    <VilkårsKort overskrift={'Annet relevant dokument'}>
       <form onSubmit={handleSubmit}>
         <VStack gap={'space-24'}>
           <FormField form={form} formField={formFields.underkategori} />

@@ -9,6 +9,8 @@ function stegGruppeNavnTilLabel(stegGruppeNavn: FlytGruppe['stegGruppe']) {
   switch (stegGruppeNavn) {
     case 'AVKLAR_FORDELING':
       return 'Avklar fordeling';
+    case 'UNDER18':
+      return 'Søknad fra person under 18 år';
     case 'AVKLAR_TEMA':
       return 'Avklar tema';
     case 'AVKLAR_SAK':
@@ -31,8 +33,6 @@ function stegGruppeNavnTilLabel(stegGruppeNavn: FlytGruppe['stegGruppe']) {
       return 'Iverksettes';
     case 'SETT_FAGSAK':
       return 'Sett fagsak';
-    case 'UNDER18':
-      return 'Under 18 år';
   }
   exhaustiveCheck(stegGruppeNavn);
 }
