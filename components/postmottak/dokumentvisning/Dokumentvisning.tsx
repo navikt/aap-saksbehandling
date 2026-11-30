@@ -11,7 +11,7 @@ import { postmottakHentDokumentClient } from 'lib/postmottakClientApi';
 
 interface Props {
   journalpostId: string;
-  dokumenter: (Dokument & { journalpostId?: string; kanForhaandsvises?: boolean; beskrivelse?: string })[];
+  dokumenter: (Dokument & { journalpostId?: string; kanForhåndsvises?: boolean; beskrivelse?: string })[];
   setIsExpandedAction: (isExpanded: boolean) => void;
   isExpanded: boolean;
 }
@@ -71,7 +71,7 @@ export const Dokumentvisning = ({ journalpostId, dokumenter, setIsExpandedAction
       </HStack>
       {!aktivtDokument ? (
         <BodyShort>Journalposten har ingen dokumenter som kan vises.</BodyShort>
-      ) : aktivtDokument.kanForhaandsvises === false ? (
+      ) : aktivtDokument.kanForhåndsvises === false ? (
         <Alert variant="info">Dette dokumentet kan ikke forhåndsvises.</Alert>
       ) : (
         <DokumentForhåndsvisning

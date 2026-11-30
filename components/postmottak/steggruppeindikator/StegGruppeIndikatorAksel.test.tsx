@@ -17,6 +17,9 @@ describe('StegGruppeIndikatorAksel', () => {
 
     render(<StegGruppeIndikatorAksel behandlingsreferanse="123" stegGrupper={[gruppe]} flytRespons={flyt} />);
 
-    expect(screen.getByRole('link', { name: 'Under 18 år' })).toHaveAttribute('href', '/postmottak/123/UNDER18');
+    expect(screen.getByRole('link', { name: 'Søknad fra person under 18 år' })).toHaveAttribute(
+      'href',
+      '/postmottak/123/UNDER18'
+    );
   });
 });

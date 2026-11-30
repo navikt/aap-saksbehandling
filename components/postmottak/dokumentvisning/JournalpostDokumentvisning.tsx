@@ -29,7 +29,7 @@ export const JournalpostDokumentvisning = ({
     journalpostId: String(journalpostId),
     tema: 'AAP',
     dato: '',
-    dokumenter: dokumenter.map((dokument) => ({ ...dokument, kanForhaandsvises: true })),
+    dokumenter: dokumenter.map((dokument) => ({ ...dokument, kanForhåndsvises: true })),
   };
   journalposterEtterId.set(behandlingensJournalpost.journalpostId, behandlingensJournalpost);
   journalposter.forEach((journalpost) => journalposterEtterId.set(journalpost.journalpostId, journalpost));

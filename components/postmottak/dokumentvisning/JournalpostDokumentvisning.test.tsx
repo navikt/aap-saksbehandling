@@ -22,8 +22,8 @@ const journalpost: JournalpostOversikt = {
   tema: 'AAP',
   dato: '2026-11-27T10:00:00',
   dokumenter: [
-    { dokumentInfoId: 'felles-id', tittel: 'Signert samtykke', kanForhaandsvises: true },
-    { dokumentInfoId: 'uten-forhandsvisning', tittel: 'Vedlegg uten arkivvariant', kanForhaandsvises: false },
+    { dokumentInfoId: 'felles-id', tittel: 'Signert samtykke', kanForhåndsvises: true },
+    { dokumentInfoId: 'uten-forhandsvisning', tittel: 'Vedlegg uten arkivvariant', kanForhåndsvises: false },
   ],
 };
 
