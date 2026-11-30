@@ -46,7 +46,7 @@ export function Under18Avklaring({
       aldersvurdering: {
         type: 'radio',
         label: 'Er brukeren over 17 år og 9 måneder?',
-        defaultValue: getJaNeiEllerUndefined(!opprinneligForUng),
+        defaultValue: getJaNeiEllerUndefined(grunnlag.søknadsavklaring?.fylt17ÅrOg9Måneder ?? !opprinneligForUng),
         options: JaEllerNeiOptions,
         rules: { required: 'Velg ja eller nei.' },
       },
