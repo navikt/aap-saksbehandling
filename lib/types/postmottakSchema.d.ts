@@ -622,6 +622,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/{referanse}/grunnlag/under18': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18Grunnlag'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}/grunnlag/overlevering': {
     parameters: {
       query?: never;
@@ -1657,12 +1695,17 @@ export interface components {
     };
     'no.nav.aap.postmottak.SimulerJournalpostHendelseRequest': {
       fnr?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fødselsdato?: string | null;
       hendelsesType: string;
       /** Format: int64 */
       journalpostId: number;
       journalpostStatus: string;
       /** @enum {string} */
-      scenario: 'DIGITAL_SØKNAD' | 'LEGEERKLÆRING' | 'PAPIRSØKNAD' | 'UTENLANDSK_ORGNR';
+      scenario: 'ANNET_RELEVANT_DOKUMENT' | 'DIGITAL_SØKNAD' | 'LEGEERKLÆRING' | 'PAPIRSØKNAD' | 'UTENLANDSK_ORGNR';
       tema: string;
       temaGammelt?: string | null;
     };
@@ -2126,6 +2169,56 @@ export interface components {
       brevkode?: string | null;
       journalfoerendeEnhet?: string | null;
     };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18BehandlingDto': {
+      /** @enum {string} */
+      aktivtSteg:
+        | 'AVKLAR_FORDELING'
+        | 'AVKLAR_FORDELING_VIDERESEND'
+        | 'AVKLAR_SAK'
+        | 'AVKLAR_TEMA'
+        | 'AVKLAR_UNDER18'
+        | 'AVKLAR_UNDER18_SAMTYKKE'
+        | 'DIGITALISER_DOKUMENT'
+        | 'ENDELIG_JOURNALFØRING'
+        | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
+        | 'OPPRETT_UNDER18_SAK'
+        | 'OVERLEVER_TIL_FAGSYSTEM'
+        | 'SETT_FAGSAK'
+        | 'START_BEHANDLING'
+        | 'UDEFINERT'
+        | 'VIDERESEND';
+      prosesseringFeilet: boolean;
+      /** Format: uuid */
+      referanse: string;
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'IVERKSETTES' | 'OPPRETTET' | 'UTREDES';
+      vent: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18VentDto'][];
+      /** Format: int64 */
+      versjon: number;
+      åpneBehov: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'][];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18Grunnlag': {
+      aldersgrunnlag?: components['schemas']['no.nav.aap.postmottak.under18.Under18Aldersgrunnlag'];
+      behandling: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18BehandlingDto'];
+      saksnummer?: string | null;
+      samtykkevurdering?: components['schemas']['no.nav.aap.postmottak.under18.Under18SamtykkeVurdering'];
+      søknader: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18SøknadDto'][];
+      søknadsavklaring?: components['schemas']['no.nav.aap.postmottak.under18.Under18Søknadsavklaring'];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18SøknadDto': {
+      dokumentbehandling?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18BehandlingDto'];
+      journalpostId: components['schemas']['no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId'];
+      tilknyttetJournalpostId?: components['schemas']['no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId'];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18VentDto': {
+      definisjon: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'];
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      frist?: string | null;
+    };
     'no.nav.aap.postmottak.api.flyt.AvklaringsbehovDTO': {
       definisjon: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'];
       endringer: components['schemas']['no.nav.aap.postmottak.api.flyt.EndringDTO'][];
@@ -2159,6 +2252,7 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2186,6 +2280,7 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2250,6 +2345,7 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2381,9 +2477,10 @@ export interface components {
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning': {
       behovstype: string;
-      /** @enum {string} */
-      situasjon: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18';
-      søkerVilFortsette: boolean;
+      fylt17ÅrOg9Måneder?: boolean | null;
+      /** @enum {string|null} */
+      situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
+      søkerVilFortsette?: boolean | null;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklaringsbehovLøsning':
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarOverleveringLøsning']
@@ -2533,6 +2630,7 @@ export interface components {
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
         | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
@@ -2545,6 +2643,25 @@ export interface components {
     };
     /** Format: int64 */
     'no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId': number;
+    'no.nav.aap.postmottak.under18.Under18Aldersgrunnlag': {
+      /** @enum {string} */
+      aldersgruppe: 'FOR_UNG' | 'FYLT_18' | 'SAMTYKKE';
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fødselsdato: string;
+    };
+    'no.nav.aap.postmottak.under18.Under18SamtykkeVurdering': {
+      beggeForeldreSamtykket: boolean;
+      samtykkeJournalpostIder: components['schemas']['no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId'][];
+    };
+    'no.nav.aap.postmottak.under18.Under18Søknadsavklaring': {
+      fylt17ÅrOg9Måneder?: boolean | null;
+      /** @enum {string|null} */
+      situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
+      søkerVilFortsette?: boolean | null;
+    };
   };
   responses: never;
   parameters: never;
