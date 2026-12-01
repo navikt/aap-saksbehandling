@@ -19,7 +19,6 @@ interface Props {
   children: ReactNode;
   defaultCollapsed?: boolean;
   customTag?: ReactNode;
-  skjulIkon?: boolean;
 }
 
 export const TidligereVurderingExpandableCard = ({
@@ -31,7 +30,6 @@ export const TidligereVurderingExpandableCard = ({
   children,
   defaultCollapsed = false,
   customTag,
-  skjulIkon,
 }: Props) => {
   const [cardExpanded, setCardExpanded] = useState<boolean>(defaultCollapsed);
 
@@ -46,7 +44,6 @@ export const TidligereVurderingExpandableCard = ({
     <CustomExpandableCard
       key={formattertFom}
       editable={false}
-      skjulIkon={skjulIkon}
       expanded={cardExpanded}
       setExpanded={setCardExpanded}
       heading={

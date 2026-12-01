@@ -14,7 +14,7 @@ import { formatDatoMedMånedsnavn, formaterDatoForFrontend } from 'lib/utils/dat
 import { mapBehovskodeTilBehovstype } from 'lib/utils/form';
 import { parseISO } from 'date-fns';
 import { VurdertAvAnsattDetail } from 'components/vurdertav/VurdertAvAnsattDetail';
-import { TidligereVurderingExpandableCard } from 'components/periodisering/tidligerevurderingexpandablecard/TidligereVurderingExpandableCard';
+import { PeriodeKort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PeriodeKort';
 
 export interface KortProps {
   kort: VilkårsoppsummeringKortType;
@@ -159,10 +159,9 @@ function Periodevisning({
   }
 
   return (
-    <TidligereVurderingExpandableCard
+    <PeriodeKort
       fom={parseISO(periode.fom)}
       tom={periode.tom ? parseISO(periode.tom) : null}
-      førsteNyePeriodeFraDato={null}
       vurderingStatus={mapStatus(periode.status) ?? undefined}
       vurderingerMeta={{
         vurdertAv: periode.vurdertAv ?? undefined,
@@ -170,10 +169,9 @@ function Periodevisning({
         besluttetAv: kort.besluttetAv ?? undefined,
       }}
       customTag={periode.erNy ? <Tag size="xsmall">Ny</Tag> : undefined}
-      skjulIkon
     >
       <VurderingDetaljer periode={periode} visInnhold={visInnhold} />
-    </TidligereVurderingExpandableCard>
+    </PeriodeKort>
   );
 }
 
