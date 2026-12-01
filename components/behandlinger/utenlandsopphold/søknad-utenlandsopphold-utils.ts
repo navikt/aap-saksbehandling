@@ -123,6 +123,9 @@ export function validerUtfall(form: SøknadUtenlandsoppholdForm): string | undef
 }
 
 export function validerEndringer(form: SøknadUtenlandsoppholdForm): string | undefined {
+  if (!erEndring(form)) {
+    return undefined;
+  }
   if ((form.endringer ?? []).length === 0) {
     return 'Du må velge minst ett tidligere opphold som skal endres';
   }
