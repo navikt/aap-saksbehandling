@@ -10,7 +10,6 @@ import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { SykestipendInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-/** Begrunnelse, og tabell med perioder når saksbehandler har lagt inn noen. */
 const SykestipendVisning = ({ innhold }: { innhold: SykestipendInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
@@ -43,7 +42,6 @@ const SykestipendVisning = ({ innhold }: { innhold: SykestipendInnhold }) => (
   </VStack>
 );
 
-/** Samordning sykestipend. */
 export const SamordningSykestipendKort = (props: KortProps) => (
   <KortRamme
     {...props}

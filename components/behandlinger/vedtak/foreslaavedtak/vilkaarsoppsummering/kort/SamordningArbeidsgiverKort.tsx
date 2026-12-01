@@ -10,7 +10,6 @@ import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { SamordningArbeidsgiverInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-/** Begrunnelse, og tabell når saksbehandler har lagt inn perioder. */
 const SamordningArbeidsgiverVisning = ({ innhold }: { innhold: SamordningArbeidsgiverInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
@@ -41,7 +40,6 @@ const SamordningArbeidsgiverVisning = ({ innhold }: { innhold: SamordningArbeids
   </VStack>
 );
 
-/** Samordning arbeidsgiver. */
 export const SamordningArbeidsgiverKort = (props: KortProps) => (
   <KortRamme
     {...props}

@@ -18,7 +18,6 @@ interface Props {
   children: ReactNode;
 }
 
-/** Skrivebeskyttet, lukket periodekort for oppsummeringen. Ingen ikon foran perioden, siden ingenting kan redigeres. */
 export const PeriodeKort = ({ fom, tom, vurderingStatus, vurderingerMeta, customTag, children }: Props) => {
   const [åpen, setÅpen] = useState(false);
   const innholdId = useId();

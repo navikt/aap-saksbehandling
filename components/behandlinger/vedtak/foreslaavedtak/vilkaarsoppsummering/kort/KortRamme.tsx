@@ -26,10 +26,8 @@ export interface KortProps {
   samordningGrunnlag?: SamordningGraderingGrunnlag;
 }
 
-/** Gir innholdet for én periode, eller null når innholdstypen ikke hører til kortet. Da vises begrunnelsen som tekst. */
 export type VisInnhold = (periode: VilkårsoppsummeringPeriode) => ReactNode;
 
-/** Pakker inn visningen av én periode, for kort som viser mer enn selve vurderingen (for eksempel kravet). */
 export type Omslag = (periode: VilkårsoppsummeringPeriode, visning: ReactNode) => ReactNode;
 
 interface Props extends KortProps {
@@ -77,7 +75,6 @@ function formatPeriode(fom?: string | null, tom?: string | null): string {
   return fraDato || tilDato;
 }
 
-/** Bygger «Vurdert av <navn>, <enhet>, dd.mm.åååå». Navn faller tilbake til ident, enhet utelates hvis den mangler. */
 function utledVurdertAvTekst(vurdertAv: VurdertAvAnsatt): string {
   const dato = formaterDatoForFrontend(vurdertAv.dato);
 
@@ -106,10 +103,8 @@ function VurderingDetaljer({
   tidligere?: boolean;
 }) {
   return (
-    // Luft før «Vurdert av», som periodekortet viser rett under innholdet.
     <VStack gap="space-8" paddingBlock={tidligere ? 'space-0' : 'space-0 space-16'}>
       {visInnhold?.(periode) ?? <TekstVisning periode={periode} />}
-      {/* Kortet for gjeldende perioder viser selv hvem som vurderte. Tidligere vurderinger har ikke eget kort. */}
       {tidligere && periode.vurdertAv && <Detail>{utledVurdertAvTekst(periode.vurdertAv)}</Detail>}
       {!tidligere && periode.tidligereVurderinger.length > 0 && (
         <ReadMore header="Tidligere vurderinger" size="small" defaultOpen={false}>
@@ -134,7 +129,6 @@ function VurderingDetaljer({
   );
 }
 
-/** Hver periode vises i et lukket kort, likt som tidligere vurderinger i skjemaene. Uten fra-dato finnes det ingen periode å vise. */
 function Periodevisning({
   periode,
   kort,
@@ -145,7 +139,6 @@ function Periodevisning({
   visInnhold?: VisInnhold;
 }) {
   if (!periode.fom) {
-    // Uten periodekort må vurdert av, kvalitetssikret av og besluttet av vises her.
     return (
       <VStack gap="space-8">
         <VurderingDetaljer periode={periode} visInnhold={visInnhold} />

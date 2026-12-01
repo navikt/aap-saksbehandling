@@ -11,7 +11,6 @@ import type { AndreStatligeYtelserInnhold } from 'lib/types/vilkaarsoppsummering
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { storForbokstavOgMellomromForUnderstrek } from 'lib/utils/string';
 
-/** Begrunnelse, og tabell med ytelser og perioder når saksbehandler har lagt inn noen. */
 const AndreStatligeYtelserVisning = ({ innhold }: { innhold: AndreStatligeYtelserInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
@@ -46,7 +45,6 @@ const AndreStatligeYtelserVisning = ({ innhold }: { innhold: AndreStatligeYtelse
   </VStack>
 );
 
-/** Samordning andre statlige ytelser. */
 export const SamordningAndreStatligeYtelserKort = (props: KortProps) => (
   <KortRamme
     {...props}

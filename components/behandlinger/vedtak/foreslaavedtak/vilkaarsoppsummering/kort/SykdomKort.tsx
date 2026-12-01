@@ -7,7 +7,6 @@ import {
   KortRamme,
 } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 
-/** § 11-5 Nedsatt arbeidsevne og krav til årsakssammenheng. */
 export const SykdomKort = (props: KortProps) => (
   <KortRamme
     {...props}

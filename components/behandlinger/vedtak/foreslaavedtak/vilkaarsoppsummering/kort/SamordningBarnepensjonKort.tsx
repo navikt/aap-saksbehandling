@@ -12,7 +12,6 @@ import { formaterDatoMedMånedOgÅr } from 'lib/utils/date';
 import { formaterTilNok } from 'lib/utils/string';
 import { beregnDagsats } from 'components/behandlinger/samordning/barnepensjon/BarnepensjonTabell';
 
-/** Begrunnelse, og tabell når saksbehandler har lagt inn perioder. */
 const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
@@ -49,7 +48,6 @@ const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
   </VStack>
 );
 
-/** Samordning barnepensjon. */
 export const SamordningBarnepensjonKort = (props: KortProps) => (
   <KortRamme
     {...props}

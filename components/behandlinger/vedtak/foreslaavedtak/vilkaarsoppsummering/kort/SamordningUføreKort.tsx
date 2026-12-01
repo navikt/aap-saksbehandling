@@ -10,7 +10,6 @@ import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { SamordningUføreInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-/** Begrunnelse, og tabell når saksbehandler har lagt inn perioder. */
 const SamordningUføreVisning = ({ innhold }: { innhold: SamordningUføreInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
@@ -41,7 +40,6 @@ const SamordningUføreVisning = ({ innhold }: { innhold: SamordningUføreInnhold
   </VStack>
 );
 
-/** Samordning uføre. */
 export const SamordningUføreKort = (props: KortProps) => (
   <KortRamme
     {...props}

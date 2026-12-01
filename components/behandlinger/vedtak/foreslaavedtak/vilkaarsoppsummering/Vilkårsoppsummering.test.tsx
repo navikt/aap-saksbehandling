@@ -53,8 +53,6 @@ const eksempel: VilkårsoppsummeringType = {
   ],
 };
 
-/** Knappen som åpner kortet har bare ikonet «Vis mer» som navn, så vi finner den via kortets region. */
-/** Periodekortene er lukket som standard. Overskriften deres inneholder årstallet. */
 const åpnePerioder = async (user: ReturnType<typeof userEvent.setup>) => {
   const knapper = screen.getAllByRole('button').filter((knapp) => /\d{4}/.test(knapp.textContent ?? ''));
   for (const knapp of knapper) await user.click(knapp);

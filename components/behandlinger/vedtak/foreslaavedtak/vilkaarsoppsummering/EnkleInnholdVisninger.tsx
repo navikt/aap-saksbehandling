@@ -22,8 +22,6 @@ import { årsakOversettelse } from 'components/behandlinger/vedtakslengde/årsak
 import { YrkesskadeTabell } from 'components/behandlinger/grunnlag/yrkesskadegrunnlagberegning/yrkesskadetabell/YrkesskadeTabell';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 
-/** Skrivebeskyttede visninger av vilkår som har få spørsmål og ingen eksisterende lesevisning. Spørsmålene er hentet fra skjemaene. */
-
 export const FritakMeldepliktVisning = ({
   innhold,
   fom,

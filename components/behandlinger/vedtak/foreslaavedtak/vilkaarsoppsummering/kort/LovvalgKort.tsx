@@ -7,7 +7,6 @@ import {
   KortRamme,
 } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 
-/** Lovvalg og medlemskap. Brukes også ved manuell overstyring. */
 export const LovvalgKort = (props: KortProps) => (
   <KortRamme
     {...props}

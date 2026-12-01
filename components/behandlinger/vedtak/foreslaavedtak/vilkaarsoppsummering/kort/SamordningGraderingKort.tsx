@@ -17,7 +17,6 @@ import type { SamordningGraderingInnhold } from 'lib/types/vilkaarsoppsummering'
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { formaterTilNok, storForbokstavOgMellomromForUnderstrek } from 'lib/utils/string';
 
-/** Skrivebeskyttet variant av tabellen med vedtak om folketrygdytelser fra vurderingssteget. */
 const FolketrygdytelserTabell = ({ ytelser }: { ytelser: SamordningGraderingGrunnlag['ytelser'] }) => (
   <VStack gap="space-8">
     <Label size="small">Vedtak om folketrygdytelser</Label>
@@ -52,7 +51,6 @@ const FolketrygdytelserTabell = ({ ytelser }: { ytelser: SamordningGraderingGrun
   </VStack>
 );
 
-/** Samme innhold som i vurderingssteget, men uten skjema, kopieringsknapper og veiledning. */
 const SamordningGraderingVisning = ({
   innhold,
   grunnlag,

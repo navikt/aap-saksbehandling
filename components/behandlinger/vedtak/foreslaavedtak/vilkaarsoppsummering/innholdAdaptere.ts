@@ -13,11 +13,6 @@ import type {
   SykdomInnhold,
 } from 'lib/types/vilkaarsoppsummering';
 
-/**
- * Tilpasser innholdet fra oppsummeringen til props som de eksisterende visningene forventer. Backend sender null for
- * spørsmål som ikke er besvart, mens visningene sjekker undefined. Periodens datoer fylles inn fordi visningene viser
- * fra-dato.
- */
 export interface Periode {
   fom?: string | null;
   tom?: string | null;

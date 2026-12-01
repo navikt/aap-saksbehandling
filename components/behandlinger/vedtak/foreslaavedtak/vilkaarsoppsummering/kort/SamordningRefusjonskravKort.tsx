@@ -11,7 +11,6 @@ import type { RefusjonskravInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterPeriode } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
-/** Tabell over tjenestepensjonsytelser, begrunnelsen og valget om å holde igjen etterbetaling. */
 const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) => (
   <VStack gap="space-16">
     {innhold.ytelser.length > 0 && (
@@ -53,7 +52,6 @@ const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) =>
   </VStack>
 );
 
-/** Samordning refusjonskrav tjenestepensjon. */
 export const SamordningRefusjonskravKort = (props: KortProps) => (
   <KortRamme
     {...props}
