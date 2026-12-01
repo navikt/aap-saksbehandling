@@ -1,7 +1,7 @@
 import { JaEllerNei, JaEllerNeiOptions } from 'lib/utils/form';
 import { ToTrinnsVurderingGrunn } from 'lib/types/types';
 import { FormFieldType } from 'components/form/FormHook';
-import { Bleed, Box, Button, VStack } from '@navikt/ds-react';
+import { Bleed, Box, Button, HelpText, HStack, VStack } from '@navikt/ds-react';
 import { useFormContext } from 'react-hook-form';
 import { FormField, ValuePair } from 'components/form/FormField';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
@@ -66,9 +66,15 @@ export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
           )}
 
           {vurderingErIkkeGodkjent && (
-            <Button type="button" variant={'secondary'} onClick={sendInnBeslutning} className={'fit-content'}>
-              Bekreft og returner
-            </Button>
+            <HStack gap={'space-16'} align={'baseline'}>
+              <Button type="button" variant={'secondary'} onClick={sendInnBeslutning} className={'fit-content'}>
+                Bekreft og returner
+              </Button>
+              <HelpText title="Informasjon om returnering av beslutning" placement={'right'}>
+                Du kan returnere direkte herfra uten å vurdere resten av vilkårsvurderingene, eller du kan vurdere alle
+                og deretter returnere nederst på siden.
+              </HelpText>
+            </HStack>
           )}
         </VStack>
       </Box>
