@@ -14,7 +14,7 @@ const dokumentinnhentingApiScope = process.env.DOKUMENTINNHENTING_API_SCOPE ?? '
 
 export const hentAlleDokumenterPåSak = async (saksnummer: string) => {
   const url = `${dokumentinnhentingApiBaseUrl}/api/dokumenter/sak/${saksnummer}`;
-  return await apiFetch<RelevantDokumentType[]>(url, dokumentinnhentingApiScope, 'GET');
+  return await apiFetch<Journalpost[]>(url, dokumentinnhentingApiScope, 'GET');
 };
 
 export const hentAlleDokumenterPåBruker = async (brukerId: object) => {

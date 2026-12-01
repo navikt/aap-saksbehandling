@@ -4,6 +4,7 @@ import { BodyLong, BodyShort, Box, Label, List, VStack } from '@navikt/ds-react'
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import {
   ForeløpigBehandlingsutfall,
+  Dokumentkilde,
   MellomlagretVurdering,
   SykdomBrevVurdering,
   SykdomsvurderingBrevGrunnlag,
@@ -11,7 +12,8 @@ import {
 } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
-import { SubmitEventHandler, useState } from 'react';
+import { SubmitEventHandler } from 'react';
+import { Controller } from 'react-hook-form';
 import { useConfigForm } from 'components/form/FormHook';
 import { FormField, ValuePair } from 'components/form/FormField';
 import { TidligereVurderinger } from 'components/tidligerevurderinger/TidligereVurderinger';
@@ -23,6 +25,7 @@ import { ForeløpigBehandlingsutfallOppsummering } from 'components/behandlingsu
 import { EksterneLenkerIVilkårskort } from 'components/vilkaarskort/eksternelenkerivilkårskort/EksterneLenkerIVilkårskort';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { Dokumentreferanser } from './dokumentreferanser/Dokumentreferanser';
+import { formaterDatoForFrontend } from 'lib/utils/date';
 
 interface Props {
   foreløpigBehandlingsutfall: ForeløpigBehandlingsutfall;
@@ -35,6 +38,7 @@ interface Props {
 
 interface VurderingBrevFormFields {
   vurdering: string;
+  kilder: Dokumentkilde[];
 }
 
 type DraftFormFields = Partial<VurderingBrevFormFields>;
@@ -48,24 +52,21 @@ export const SykdomsvurderingBrev = ({
   initialMellomlagretVurdering,
 }: Props) => {
   const { behandlingsreferanse } = useParamsMedType();
-  const [valgteDokumentIder, setValgteDokumentIder] = useState<string[]>([]);
-  const [bekreftedeDokumentIder, setBekreftedeDokumentIder] = useState<string[]>([]);
-  const [dokumentnavn, setDokumentnavn] = useState<Record<string, string>>({});
-  const [bekreftedeDokumentnavn, setBekreftedeDokumentnavn] = useState<Record<string, string>>({});
 
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('SYKDOMSVURDERING_BREV');
 
   const { visningActions, formReadOnly, visningModus } = useVilkårskortVisning(
-    readOnly,
+    readOnly || grunnlag?.kanSaksbehandle === false,
     'SYKDOMSVURDERING_BREV',
     initialMellomlagretVurdering
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const defaultValues: DraftFormFields = initialMellomlagretVurdering
-    ? JSON.parse(initialMellomlagretVurdering.data)
-    : mapVurderingToDraftFormFields(grunnlag?.vurdering);
+  const defaultValues: DraftFormFields = {
+    ...mapVurderingToDraftFormFields(grunnlag?.vurdering),
+    ...(initialMellomlagretVurdering ? JSON.parse(initialMellomlagretVurdering.data) : {}),
+  };
 
   const { formFields, form } = useConfigForm<VurderingBrevFormFields>(
     {
@@ -74,6 +75,10 @@ export const SykdomsvurderingBrev = ({
         label: 'Derfor får du AAP / Derfor får du ikke AAP',
         defaultValue: defaultValues?.vurdering,
         rules: { required: 'Du må skrive en individuell begrunnelse' },
+      },
+      kilder: {
+        type: 'fieldArray',
+        defaultValue: defaultValues.kilder,
       },
     },
     { shouldUnregister: true, readOnly: formReadOnly }
@@ -93,11 +98,11 @@ export const SykdomsvurderingBrev = ({
           behov: {
             behovstype: Behovstype.SYKDOMSVURDERING_BREV_KODE,
             vurdering: data.vurdering,
+            kilder: data.kilder,
           },
         },
         () => {
-          setBekreftedeDokumentIder(valgteDokumentIder);
-          setBekreftedeDokumentnavn(dokumentnavn);
+          form.reset(data);
           loggUmamiVarighet('STEG_SYKDOMSVURDERING_BREV_VARIGHET', umamiStartTidspunkt, Date.now());
           visningActions.onBekreftClick();
           nullstillMellomlagretVurdering();
@@ -131,9 +136,14 @@ export const SykdomsvurderingBrev = ({
       visningActions={visningActions}
       knappTekst={'Bekreft'}
       formReset={() => {
-        form.reset(mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : undefined);
-        setValgteDokumentIder(bekreftedeDokumentIder);
-        setDokumentnavn(bekreftedeDokumentnavn);
+        form.reset(
+          mellomlagretVurdering
+            ? {
+                ...mapVurderingToDraftFormFields(grunnlag?.vurdering),
+                ...JSON.parse(mellomlagretVurdering.data),
+              }
+            : undefined
+        );
       }}
     >
       <VStack gap={'space-16'}>
@@ -185,12 +195,12 @@ export const SykdomsvurderingBrev = ({
         />
 
         <FormField form={form} formField={formFields.vurdering} />
-        <Dokumentreferanser
-          valgteDokumentIder={valgteDokumentIder}
-          dokumentnavn={dokumentnavn}
-          onChange={setValgteDokumentIder}
-          onEndreNavn={(id, navn) => setDokumentnavn((gjeldende) => ({ ...gjeldende, [id]: navn }))}
-          readOnly={formReadOnly}
+        <Controller
+          name="kilder"
+          control={form.control}
+          render={({ field }) => (
+            <Dokumentreferanser kilder={field.value} onChange={field.onChange} readOnly={formReadOnly} />
+          )}
         />
       </VStack>
     </VilkårskortMedFormOgMellomlagring>
@@ -200,12 +210,14 @@ export const SykdomsvurderingBrev = ({
 function mapVurderingToDraftFormFields(vurdering?: SykdomBrevVurdering): DraftFormFields {
   return {
     vurdering: vurdering?.vurdering || undefined,
+    kilder: vurdering?.kilder ?? [],
   };
 }
 
 function emptyDraftFormFields(): DraftFormFields {
   return {
     vurdering: '',
+    kilder: [],
   };
 }
 
@@ -215,5 +227,9 @@ function byggFelter(vurdering: SykdomBrevVurdering): ValuePair[] {
       label: 'Vurdering',
       value: vurdering?.vurdering || 'Ikke relevant for behandling',
     },
+    ...vurdering.kilder.map((kilde, index) => ({
+      label: `Dokumentkilde ${index + 1}`,
+      value: `${kilde.dokumentnavn} (${formaterDatoForFrontend(kilde.journalføringsdato)})`,
+    })),
   ];
 }
