@@ -214,7 +214,7 @@ export function mapGrunnlagTilForm(grunnlag: SøknadOmUtenlandsoppholdGrunnlag):
   const utfall = grunnlag.begrunnelse?.utfall;
   const begrunnelse = grunnlag.begrunnelse?.begrunnelse ?? '';
   if (utfall === 'ENDRET') {
-    return { årsak: 'ENDRE', godkjente: [], underkjente: [], endringer: endringerFraGrunnlag(grunnlag), begrunnelse };
+    return { årsak: 'ENDRE', godkjente: [], underkjente: [], endringer: [], begrunnelse };
   }
   return {
     årsak: grunnlag.kanEndreVedtatte && utfall ? 'NYTT' : undefined,
@@ -224,15 +224,6 @@ export function mapGrunnlagTilForm(grunnlag: SøknadOmUtenlandsoppholdGrunnlag):
     endringer: [],
     begrunnelse,
   };
-}
-
-function endringerFraGrunnlag(grunnlag: SøknadOmUtenlandsoppholdGrunnlag): EndringFelt[] {
-  const slettede = vedtatteOppholdSortert(grunnlag.slettedeGodkjente, grunnlag.slettedeUnderkjente);
-  const nye = vedtatteOppholdSortert(grunnlag.nyeGodkjente, grunnlag.nyeUnderkjente);
-  return slettede.map((slettet, i) => {
-    const ny = nye[i];
-    return ny ? { ...tilEndring(ny), opprinneligFom: slettet.opphold.fom } : { ...tilEndring(slettet), slett: true };
-  });
 }
 
 export function tilFeltFraBackend(opphold: Pick<UtenlandsoppholdResponse, 'land' | 'fom' | 'tom'>): OppholdFelt {

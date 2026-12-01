@@ -32,6 +32,7 @@ import {
   validerUtfall,
   vedtatteOppholdSortert,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
+import { LagretEndringUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/LagretEndringUtenlandsopphold';
 import { UtenlandsoppholdListe } from 'components/behandlinger/utenlandsopphold/UtenlandsoppholdListe';
 import { VedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VedtatteUtenlandsopphold';
 
@@ -80,6 +81,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const gyldigePerioder = (felter: OppholdFelt[] = []): Periode[] =>
     felter.map(tilPeriode).filter((periode) => periode !== undefined);
+  const erLagretEndring = grunnlag.begrunnelse?.utfall === 'ENDRET';
   const årsak = form.watch('årsak');
   const utfall = form.watch('utfall');
   const endre = årsak === 'ENDRE';
@@ -180,83 +182,94 @@ export const VurderSøknadUtenlandsopphold = ({
           </ExpansionCard>
         )}
 
-        {grunnlag.kanEndreVedtatte && (
-          <RadioGroupWrapper
-            name="årsak"
-            control={form.control}
-            label="Hva er årsaken til opprettelsen?"
-            rules={{ required: 'Du må velge årsak' }}
-            readOnly={formReadOnly}
-          >
-            <Radio value="NYTT">Registrer et nytt opphold</Radio>
-            <Radio value="ENDRE">Endre på eksisterende opphold</Radio>
-          </RadioGroupWrapper>
-        )}
-
-        {endre && (
+        {erLagretEndring ? (
           <>
+            <LagretEndringUtenlandsopphold grunnlag={grunnlag} />
             {begrunnelse}
-            <EndreVedtatteUtenlandsopphold form={form} vedtatte={vedtatte} readOnly={formReadOnly} />
-            {endringer.length > 0 && (
-              <DagerGodkjentPerKalenderår godkjentePerioder={godkjenteEtterEndring} nyePerioder={endredePerioder} />
-            )}
           </>
-        )}
-
-        {visUtfall && (
+        ) : (
           <>
-            <RadioGroupWrapper
-              name="utfall"
-              control={form.control}
-              label="Er oppholdet godkjent?"
-              description={
-                <Veiledning
-                  defaultOpen={false}
-                  tekst={
-                    <ul>
-                      <li>Har brukeren søkt om utenlandsopphold?</li>
-                      <li>Har brukeren søkt om utenlandsoppholdet på forhånd?</li>
-                      <li>Er perioden brukeren søker om innenfor perioden på fire uker per kalenderår (28 dager)?</li>
-                      <li>Er oppholdet forenlig med gjennomføringen av den fastsatte aktiviteten?</li>
-                      <li>Hindrer oppholdet Arbeids- og velferdsetatens oppfølging og kontroll?</li>
-                    </ul>
+            {grunnlag.kanEndreVedtatte && (
+              <RadioGroupWrapper
+                name="årsak"
+                control={form.control}
+                label="Hva er årsaken til opprettelsen?"
+                rules={{ required: 'Du må velge årsak' }}
+                readOnly={formReadOnly}
+              >
+                <Radio value="NYTT">Registrer et nytt opphold</Radio>
+                <Radio value="ENDRE">Endre på eksisterende opphold</Radio>
+              </RadioGroupWrapper>
+            )}
+
+            {endre && (
+              <>
+                {begrunnelse}
+                <EndreVedtatteUtenlandsopphold form={form} vedtatte={vedtatte} readOnly={formReadOnly} />
+                {endringer.length > 0 && (
+                  <DagerGodkjentPerKalenderår godkjentePerioder={godkjenteEtterEndring} nyePerioder={endredePerioder} />
+                )}
+              </>
+            )}
+
+            {visUtfall && (
+              <>
+                <RadioGroupWrapper
+                  name="utfall"
+                  control={form.control}
+                  label="Er oppholdet godkjent?"
+                  description={
+                    <Veiledning
+                      defaultOpen={false}
+                      tekst={
+                        <ul>
+                          <li>Har brukeren søkt om utenlandsopphold?</li>
+                          <li>Har brukeren søkt om utenlandsoppholdet på forhånd?</li>
+                          <li>
+                            Er perioden brukeren søker om innenfor perioden på fire uker per kalenderår (28 dager)?
+                          </li>
+                          <li>Er oppholdet forenlig med gjennomføringen av den fastsatte aktiviteten?</li>
+                          <li>Hindrer oppholdet Arbeids- og velferdsetatens oppfølging og kontroll?</li>
+                        </ul>
+                      }
+                    />
                   }
-                />
-              }
-              rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
-              readOnly={formReadOnly}
-            >
-              <Radio value="GODKJENT">Ja, godkjent</Radio>
-              <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
-              <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
-              <Radio value="INGEN_ENDRING">Ingen endring</Radio>
-            </RadioGroupWrapper>
+                  rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
+                  readOnly={formReadOnly}
+                >
+                  <Radio value="GODKJENT">Ja, godkjent</Radio>
+                  <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
+                  <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
+                  <Radio value="INGEN_ENDRING">Ingen endring</Radio>
+                </RadioGroupWrapper>
 
-            {visGodkjente && (
-              <UtenlandsoppholdListe
-                form={form}
-                liste="godkjente"
-                vedtattePerioder={vedtattePerioder}
-                readOnly={formReadOnly}
-              />
-            )}
-            {visUnderkjente && (
-              <UtenlandsoppholdListe
-                form={form}
-                liste="underkjente"
-                vedtattePerioder={vedtattePerioder}
-                readOnly={formReadOnly}
-              />
-            )}
+                {visGodkjente && (
+                  <UtenlandsoppholdListe
+                    form={form}
+                    liste="godkjente"
+                    vedtattePerioder={vedtattePerioder}
+                    readOnly={formReadOnly}
+                  />
+                )}
+                {visUnderkjente && (
+                  <UtenlandsoppholdListe
+                    form={form}
+                    liste="underkjente"
+                    vedtattePerioder={vedtattePerioder}
+                    readOnly={formReadOnly}
+                  />
+                )}
 
-            {utfall && (
-              <DagerGodkjentPerKalenderår
-                godkjentePerioder={[...vedtatteGodkjentePerioder, ...nyeGodkjente]}
-                nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
-              />
-            )}
+                {utfall && (
+                  <DagerGodkjentPerKalenderår
+                    godkjentePerioder={[...vedtatteGodkjentePerioder, ...nyeGodkjente]}
+                    nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
+                  />
+                )}
 
-            {begrunnelse}
+                {begrunnelse}
+              </>
+            )}
           </>
         )}
       </VStack>

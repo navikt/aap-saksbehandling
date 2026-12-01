@@ -5,11 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import createFetchMock from 'vitest-fetch-mock';
 import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
 
-import {
-  antallDagerIKalenderår,
-  mapGrunnlagTilForm,
-  tilInnsending,
-} from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
+import { antallDagerIKalenderår } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 import { VurderSøknadUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VurderSøknadUtenlandsopphold';
 
 const user = userEvent.setup();
@@ -307,31 +303,27 @@ describe('antallDagerIKalenderår', () => {
   });
 });
 
-describe('mapGrunnlagTilForm', () => {
-  it('gjenskaper en lagret endring slik at den sendes inn likt', () => {
-    const lagretEndring: SøknadOmUtenlandsoppholdGrunnlag = {
+describe('løst endring av vedtatte opphold', () => {
+  it('viser slettede og nye opphold hver for seg, med dager etter endringen', () => {
+    const afghanistan = { land: 'AFG', fom: '2026-03-01', tom: '2026-03-10', vurderingerMeta: {} };
+    const thailand = { land: 'THA', fom: '2026-11-01', tom: '2026-11-10', vurderingerMeta: {} };
+    const grunnlag: SøknadOmUtenlandsoppholdGrunnlag = {
       ...tomtGrunnlag,
       kanEndreVedtatte: true,
+      vedtatteGodkjente: [afghanistan, thailand],
+      slettedeGodkjente: [afghanistan, thailand],
+      nyeGodkjente: [{ ...thailand, tom: '2026-11-05' }],
       begrunnelse: { begrunnelse: 'Endring', utfall: 'ENDRET', vurderingerMeta: {} },
-      nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15', vurderingerMeta: {} }],
-      slettedeGodkjente: [
-        { land: 'ESP', fom: '2026-03-01', tom: '2026-03-20', vurderingerMeta: {} },
-        { land: 'BRA', fom: '2026-11-01', tom: '2026-11-05', vurderingerMeta: {} },
-      ],
     };
 
-    const form = mapGrunnlagTilForm(lagretEndring);
+    render(<VurderSøknadUtenlandsopphold grunnlag={grunnlag} behandlingVersjon={0} readOnly={true} />);
 
-    expect(form.årsak).toBe('ENDRE');
-    expect(form.endringer.map(({ opprinneligFom, slett }) => ({ opprinneligFom, slett }))).toEqual([
-      { opprinneligFom: '2026-03-01', slett: false },
-      { opprinneligFom: '2026-11-01', slett: true },
-    ]);
-    expect(tilInnsending(form)).toEqual({
-      utfall: 'ENDRET',
-      nyeGodkjente: [],
-      nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15' }],
-      slettede: ['2026-03-01', '2026-11-01'],
-    });
+    const slettede = within(screen.getByRole('heading', { name: 'Slettede opphold' }).parentElement!);
+    expect(slettede.getByText('01.03.2026–10.03.2026')).toBeVisible();
+    expect(slettede.getByText('01.11.2026–10.11.2026')).toBeVisible();
+    const nye = within(screen.getByRole('heading', { name: 'Nye opphold' }).parentElement!);
+    expect(nye.getByText('01.11.2026–05.11.2026')).toBeVisible();
+    expect(nye.queryByText('01.03.2026–10.03.2026')).not.toBeInTheDocument();
+    expect(screen.getByText('Antall dager godkjent i 2026').parentElement).toHaveTextContent('5 dager');
   });
 });
