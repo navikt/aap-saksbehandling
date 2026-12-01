@@ -1,7 +1,7 @@
 'use client';
 
 import { PlusIcon, TrashIcon } from '@navikt/aksel-icons';
-import { BodyShort, Box, Button, Heading, HStack, Label, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, Button, Heading, HStack, VStack } from '@navikt/ds-react';
 import { ComboboxWrapper } from 'components/form/comboboxwrapper/ComboboxWrapper';
 import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrapper';
 import { alleLandUtenNorge } from 'lib/utils/countries';
@@ -110,11 +110,7 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
                   readOnly={readOnly}
                 />
               </HStack>
-              {periode && (
-                <Label as="p" size="small">
-                  Oppholdets lengde: {antallDager(periode)} dager
-                </Label>
-              )}
+              {periode && <BodyShort size="small">Oppholdets lengde: {antallDager(periode)} dager</BodyShort>}
               {!readOnly && (
                 <Button
                   type="button"

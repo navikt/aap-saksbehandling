@@ -157,11 +157,7 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
                       readOnly={readOnly}
                     />
                   </HStack>
-                  {periode && (
-                    <Label as="p" size="small">
-                      Oppholdets lengde: {antallDager(periode)} dager
-                    </Label>
-                  )}
+                  {periode && <BodyShort size="small">Oppholdets lengde: {antallDager(periode)} dager</BodyShort>}
                   <RadioGroupWrapper
                     name={`endringer.${index}.resultat`}
                     control={control}
