@@ -15,6 +15,7 @@ export const FLAGS = [
   'SeOriginalDokumentVariant',
   'VedtaksperiodeBeslutter',
   'UtenlandsoppholdBehandling',
+  'VilkaarsoppsummeringForeslaaVedtak',
 ] as const;
 
 export type FlagNames = (typeof FLAGS)[number];
@@ -37,4 +38,5 @@ export const mockedFlags: Flags = {
   SeOriginalDokumentVariant: true,
   VedtaksperiodeBeslutter: true,
   UtenlandsoppholdBehandling: true,
+  VilkaarsoppsummeringForeslaaVedtak: true,
 };

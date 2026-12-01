@@ -1,0 +1,12 @@
+.begrunnelse {
+  white-space: pre-wrap;
+}
+
+.periode {
+  border-bottom: 1px solid var(--ax-border-neutral-subtle);
+  padding-block: var(--ax-space-12);
+}
+
+.periode:last-child {
+  border-bottom: 0;
+}

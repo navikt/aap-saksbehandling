@@ -1,0 +1,1028 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { Vilkårsoppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering';
+import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
+import { customRender } from 'lib/test/CustomRender';
+import { SakContext } from 'context/saksbehandling/SakContext';
+import type { SamordningGraderingGrunnlag } from 'lib/types/types';
+import { describe, expect, it } from 'vitest';
+
+const eksempel: VilkårsoppsummeringType = {
+  kort: [
+    {
+      avklaringsbehovKode: '5003',
+      perioder: [
+        {
+          fom: '2025-01-01',
+          tom: '2025-12-31',
+          status: 'IKKE_OPPFYLT',
+          innhold: {
+            type: 'SykdomInnhold',
+            begrunnelse: 'Vurderingen er ikke oppfylt.',
+            harSkadeSykdomEllerLyte: true,
+            harNedsattArbeidsevne: 'NEI',
+            erNedsettelseIArbeidsevneMerEnnHalvparten: false,
+            bidiagnoser: [],
+          },
+          erNy: true,
+          vurdertAv: {
+            ident: 'Z999999',
+            ansattnavn: 'Kari Saksbehandler',
+            enhetsnavn: 'Nav Løten',
+            dato: '2025-03-10',
+            kilde: 'SAKSBEHANDLER',
+          },
+          tidligereVurderinger: [
+            {
+              fom: '2024-01-01',
+              tom: '2024-12-31',
+              status: 'OPPFYLT',
+              innhold: { type: 'TekstInnhold', begrunnelse: 'Tidligere vurdering.' },
+              vurdertAv: {
+                ident: 'Z123456',
+                ansattnavn: 'Ola Nordmann',
+                enhetsnavn: 'Nav Arbeid og ytelser Innlandet',
+                dato: '2024-12-01',
+                kilde: 'SAKSBEHANDLER',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** Knappen som åpner kortet har bare ikonet «Vis mer» som navn, så vi finner den via kortets region. */
+/** Periodekortene er lukket som standard. Overskriften deres inneholder årstallet. */
+const åpnePerioder = async (user: ReturnType<typeof userEvent.setup>) => {
+  const knapper = screen.getAllByRole('button').filter((knapp) => /\d{4}/.test(knapp.textContent ?? ''));
+  for (const knapp of knapper) await user.click(knapp);
+};
+
+const kortKnapp = (navn: RegExp) => within(screen.getByRole('region', { name: navn })).getAllByRole('button')[0];
+
+describe('Vilkårsoppsummering', () => {
+  it('rendrer ingenting når listen er tom', () => {
+    customRender(<Vilkårsoppsummering vilkårsoppsummering={{ kort: [] }} />);
+
+    expect(screen.queryByText('Vilkårsvurdering')).not.toBeInTheDocument();
+  });
+
+  it('viser kortet lukket som standard og viser status og begrunnelse etter åpning', async () => {
+    const user = userEvent.setup();
+    customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
+
+    expect(kortKnapp(/Nedsatt arbeidsevne/)).toHaveAttribute('aria-expanded', 'false');
+    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
+    await åpnePerioder(user);
+    expect(kortKnapp(/Nedsatt arbeidsevne/)).toHaveAttribute('aria-expanded', 'true');
+
+    expect(screen.getByText('Ikke oppfylt')).toBeVisible();
+    expect(screen.getByText('Vurderingen er ikke oppfylt.')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for §11-5', async () => {
+    const user = userEvent.setup();
+    customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
+
+    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Hoveddiagnose')).toBeVisible();
+    expect(screen.getByText('Bidiagnose')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for §11-6 uten spørsmål som ikke ble stilt', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5006',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'BistandInnhold',
+                    begrunnelse: 'Trenger bistand.',
+                    erBehovForAktivBehandling: true,
+                    erBehovForArbeidsrettetTiltak: false,
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(kortKnapp(/bistand/i));
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Trenger bistand.')).toBeVisible();
+    expect(screen.getByText('a: Har brukeren behov for aktiv behandling?')).toBeVisible();
+    expect(screen.queryByText(/^c: Kan brukeren/)).not.toBeInTheDocument();
+  });
+
+  it('viser egne spørsmål og svar for lovvalg, oppholdskrav og sykepengeerstatning', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5017',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'LovvalgMedlemskapInnhold',
+                    lovvalgBegrunnelse: 'Norsk lovvalg.',
+                    lovvalgsland: 'NOR',
+                    medlemskapBegrunnelse: 'Medlem.',
+                    varMedlemIFolketrygd: true,
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5035',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'IKKE_OPPFYLT',
+                  erNy: true,
+                  innhold: { type: 'OppholdskravInnhold', begrunnelse: 'Bor i Sverige.', oppfylt: false, land: 'SWE' },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5007',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'IKKE_OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'SykepengeerstatningInnhold',
+                    begrunnelse: 'Ingen rett.',
+                    harRettPå: false,
+                    grunn: 'SAMME_SYKDOM_INNEN_ETT_AAR',
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    const kort = screen.getAllByRole('button', { expanded: false });
+    for (const k of kort) await user.click(k);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Norsk lovvalg.')).toBeVisible();
+    expect(screen.getByText('Var brukeren medlem av folketrygden?')).toBeVisible();
+    expect(screen.getByText('Bor i Sverige.')).toBeVisible();
+    expect(screen.getByText('Oppfyller brukerene vilkårene i § 11-3?')).toBeVisible();
+    expect(screen.getByText('Har brukeren krav på sykepengeerstatning?')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for student og overgang til arbeid og uføre', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5037',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'StudentInnhold',
+                    begrunnelse: 'Studiet er avbrutt.',
+                    harAvbruttStudie: true,
+                    godkjentStudieAvLånekassen: true,
+                    bidiagnoser: [],
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5032',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: { type: 'OvergangArbeidInnhold', begrunnelse: 'Arbeidssøker.', brukerRettPåAAP: true },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5031',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'IKKE_OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'OvergangUføreInnhold',
+                    begrunnelse: 'Har søkt.',
+                    brukerHarSøktOmUføretrygd: true,
+                    brukerHarFåttVedtakOmUføretrygd: 'JA_AVSLAG',
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    const kort = screen.getAllByRole('button', { expanded: false });
+    for (const k of kort) await user.click(k);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Er studiet godkjent av Lånekassen?')).toBeVisible();
+    expect(screen.getByText('Har brukeren krav AAP i perioden som arbeidssøker etter § 11-17?')).toBeVisible();
+    expect(screen.getByText('Har brukeren søkt om uføretrygd?')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for yrkesskade', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5013',
+              perioder: [
+                {
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'YrkesskadeInnhold',
+                    begrunnelse: 'Skaden gir nedsatt arbeidsevne.',
+                    erÅrsakssammenheng: true,
+                    andelAvNedsettelsen: 40,
+                    oppgittYrkesskadeISøknad: true,
+                    yrkesskader: [
+                      {
+                        ref: 'ref-1',
+                        erTilknyttet: true,
+                        kilde: 'INFOTRYGD',
+                        saksnummer: 1234,
+                        skadedato: '2024-05-01',
+                        skadeart: 'ulykke',
+                      },
+                    ],
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(kortKnapp(/yrkesskade/i));
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Finnes det en årsakssammenheng mellom yrkesskade og nedsatt arbeidsevne?')).toBeVisible();
+    expect(screen.getByText('1234')).toBeVisible();
+    expect(screen.getByText('Ulykke')).toBeVisible();
+    expect(screen.getByText('40')).toBeVisible();
+    expect(screen.getByText(/Har du yrkesskade eller yrkessykdom/)).toHaveTextContent('Ja');
+  });
+
+  it('viser spørsmål og svar for fritak, etablering og vedtakslengde', async () => {
+    const user = userEvent.setup();
+    const periode = { fom: '2025-01-01', erNy: true, tidligereVurderinger: [] };
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5005',
+              perioder: [
+                {
+                  ...periode,
+                  status: 'OPPFYLT',
+                  innhold: { type: 'FritakMeldepliktInnhold', begrunnelse: 'Har fritak.', harFritak: true },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5058',
+              perioder: [
+                {
+                  ...periode,
+                  status: 'OPPFYLT',
+                  innhold: {
+                    type: 'EtableringEgenVirksomhetInnhold',
+                    begrunnelse: 'Egen bedrift.',
+                    virksomhetNavn: 'Bedrift AS',
+                    foreliggerFagligVurdering: true,
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    const kort = screen.getAllByRole('button', { expanded: false });
+    for (const k of kort) await user.click(k);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Skal brukeren få fritak fra meldeplikt?')).toBeVisible();
+    expect(screen.getByText('Bedrift AS')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for arbeidsevne, beregningstidspunkt, inntekt og inntektsbortfall', async () => {
+    const user = userEvent.setup();
+    const periode = { fom: '2025-01-01', erNy: true, tidligereVurderinger: [] };
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5004',
+              perioder: [
+                {
+                  ...periode,
+                  innhold: { type: 'ArbeidsevneInnhold', begrunnelse: 'Kan jobbe litt.', arbeidsevne: 40 },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5008',
+              perioder: [
+                {
+                  ...periode,
+                  innhold: {
+                    type: 'BeregningstidspunktInnhold',
+                    begrunnelse: 'Nedsatt fra sykemelding.',
+                    nedsattArbeidsevneDato: '2024-06-01',
+                    årsak: 'SYKEMELDINGSDATO',
+                  },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5014',
+              perioder: [
+                {
+                  ...periode,
+                  innhold: {
+                    type: 'YrkesskadeinntektInnhold',
+                    begrunnelse: 'Anslått inntekt.',
+                    referanse: 'ref',
+                    antattÅrligInntekt: 500000,
+                    yrkesskade: { ref: 'ref', erTilknyttet: true, kilde: 'INFOTRYGD', saksnummer: 4711 },
+                  },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '7001',
+              perioder: [
+                {
+                  ...periode,
+                  innhold: { type: 'ManuellInntektInnhold', begrunnelse: 'Endret inntekt.', år: 2023, beløp: 300000 },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5040',
+              perioder: [
+                {
+                  ...periode,
+                  innhold: { type: 'InntektsbortfallInnhold', begrunnelse: 'Har rett.', rettTilUttak: true },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    const kort = screen.getAllByRole('button', { expanded: false });
+    for (const k of kort) await user.click(k);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Oppgi arbeidsevnen som ikke er utnyttet i prosent')).toBeVisible();
+    expect(screen.getByText('40 %')).toBeVisible();
+    expect(screen.getByText('Årsak til beregningstidspunkt')).toBeVisible();
+    expect(screen.getByText('Sykemeldingsdato')).toBeVisible();
+    expect(screen.getByText('Anslått årlig arbeidsinntekt på skadetidspunkt')).toBeVisible();
+    expect(screen.getByText('4711')).toBeVisible();
+    expect(screen.getByText('Beregnet PGI')).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Totalt' })).toBeVisible();
+    expect(screen.getAllByRole('cell', { name: /300\s000/ })).toHaveLength(2);
+    expect(screen.queryByText('EØS-inntekt')).not.toBeInTheDocument();
+    expect(screen.getByText('Har brukeren rett til uttak av hel alderspensjon etter kapittel 19 og 20?')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for barnetillegg, soning og helseinstitusjon', async () => {
+    const user = userEvent.setup();
+    const periode = { fom: '2025-02-01', erNy: true, tidligereVurderinger: [] };
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5009',
+              perioder: [
+                {
+                  ...periode,
+                  status: 'OPPFYLT',
+                  innhold: {
+                    type: 'BarnetilleggInnhold',
+                    begrunnelse: 'Barnet bor hos bruker.',
+                    harForeldreAnsvar: true,
+                    erFosterforelder: true,
+                  },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5010',
+              perioder: [
+                {
+                  ...periode,
+                  status: 'STANS',
+                  innhold: { type: 'SoningInnhold', begrunnelse: 'Soner i fengsel.', skalOpphøre: true },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5011',
+              perioder: [
+                {
+                  ...periode,
+                  status: 'REDUKSJON',
+                  innhold: {
+                    type: 'HelseinstitusjonInnhold',
+                    begrunnelse: 'Bor på institusjon.',
+                    faarFriKostOgLosji: true,
+                    forsoergerEktefelle: false,
+                    harFasteUtgifter: null,
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    const kort = screen.getAllByRole('button', { expanded: false });
+    for (const k of kort) await user.click(k);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Har fosterhjemsordningen vart i to år eller er den av varig karakter?')).toBeVisible();
+    expect(screen.getByText('Barnetillegget gis fra')).toBeVisible();
+    expect(screen.getByText('Stans')).toBeVisible();
+    expect(screen.getByText('Skal ytelsen stoppes på grunn av soning?')).toBeVisible();
+    expect(screen.getByText('Forsørger brukeren ektefelle eller tilsvarende?')).toBeVisible();
+    expect(screen.queryByText(/Har bruker faste utgifter/)).not.toBeInTheDocument();
+    expect(screen.getByText('Oppgi dato for reduksjon av AAP')).toBeVisible();
+  });
+
+  it('viser krav og spørsmål for avslag etter § 11-27', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5042',
+              perioder: [
+                {
+                  fom: '2025-02-01',
+                  status: 'IKKE_OPPFYLT',
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'Avslag11_27Innhold',
+                    begrunnelse: 'Brukeren har full ytelse.',
+                    harAnnenFullYtelse: true,
+                    brukersYtelse: 'SYKEPENGER',
+                    brukersYtelseTom: null,
+                    harSykepengegrunnlagOver2G: null,
+                    harArbeidsgiverSykepengerUtbetaling: null,
+                    skalAvslås1127: true,
+                    krav: {
+                      søknadsdokument: '123456',
+                      type: 'RELEVANT_KRAV',
+                      søknadsdato: '2025-02-01',
+                      muligRettighetFra: '2025-02-01',
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Nytt krav om AAP')).toBeVisible();
+    expect(screen.getByText('123456')).toBeVisible();
+    expect(screen.getByText('Mulig rett fra')).toBeVisible();
+    expect(screen.getByText('Har brukeren en annen ytelse som regnes som full ytelse fra folketrygden?')).toBeVisible();
+    expect(screen.getByText('Brukeren har full ytelse.')).toBeVisible();
+  });
+
+  it('viser foreløpig resultat og individuell begrunnelse', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        foreløpigBehandlingsutfall={{
+          tidligereVurderinger: [
+            {
+              periode: { fom: '2025-02-01', tom: '2025-12-31' },
+              utfall: 'POTENSIELT_OPPFYLT',
+              rettighetstype: 'BISTANDSBEHOV',
+            },
+          ],
+        }}
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5053',
+              perioder: [
+                {
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Du får AAP fordi …' },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Foreløpig resultat')).toBeVisible();
+    expect(screen.getByText('Derfor får du AAP / Derfor får du ikke AAP')).toBeVisible();
+    expect(screen.getByText('Du får AAP fordi …')).toBeVisible();
+  });
+
+  it('viser begrunnelse og ytelser uten status for samordning gradering', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <SakContext value={{ sak: { saksnummer: '1', periode: { fom: '2025-01-01', tom: '2026-01-01' } } as never }}>
+        <Vilkårsoppsummering
+          vilkårsoppsummering={{
+            kort: [
+              {
+                avklaringsbehovKode: '5012',
+                perioder: [
+                  {
+                    fom: null,
+                    tom: null,
+                    status: null,
+                    erNy: true,
+                    tidligereVurderinger: [],
+                    innhold: {
+                      type: 'SamordningGraderingInnhold',
+                      begrunnelse: 'Samordnet mot sykepenger.',
+                      ytelser: [{ ytelseType: 'SYKEPENGER', fom: '2025-02-01', tom: '2025-03-31', gradering: 50 }],
+                    },
+                  },
+                ],
+              },
+            ],
+          }}
+          samordningGrunnlag={
+            {
+              ytelser: [
+                {
+                  ytelseType: 'SYKEPENGER',
+                  periode: { fom: '2025-02-01', tom: '2025-03-31' },
+                  kilde: 'SPLEIS',
+                  gradering: 50,
+                },
+              ],
+              feriePerioder: [],
+              historiskeVurderinger: [],
+            } as unknown as SamordningGraderingGrunnlag
+          }
+        />
+      </SakContext>
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Samordnet mot sykepenger.')).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Samordningsgrad (%)' })).toBeVisible();
+    const samordningsrad = within(screen.getByRole('row', { name: /Sykepenger 50$/ }));
+    expect(samordningsrad.getByRole('cell', { name: '01.02.2025 - 31.03.2025' })).toBeVisible();
+    expect(samordningsrad.getByRole('cell', { name: 'Sykepenger' })).toBeVisible();
+    expect(samordningsrad.getByRole('cell', { name: '50' })).toBeVisible();
+    expect(screen.getByText('Vedtak om folketrygdytelser')).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'SPLEIS' })).toBeVisible();
+    expect(screen.queryByText(/reduksjon/i)).not.toBeInTheDocument();
+  });
+
+  it('viser tittel, begrunnelse og ytelsestabell uten status for andre statlige ytelser', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5027',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'AndreStatligeYtelserInnhold',
+                    begrunnelse: 'Har fått dagpenger.',
+                    perioder: [{ ytelse: 'DAGPENGER', fom: '2025-02-01', tom: '2025-03-31' }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    expect(screen.getByRole('region', { name: 'Fradrag ved andre statlige ytelser, kort 1' })).toBeVisible();
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Har fått dagpenger.')).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'Dagpenger' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: '01.02.2025 - 31.03.2025' })).toBeVisible();
+    expect(screen.queryByText(/februar 2025/)).not.toBeInTheDocument();
+  });
+
+  it('viser begrunnelse og periodetabell for samordning sykestipend', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5034',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'SykestipendInnhold',
+                    begrunnelse: 'Har sykestipend.',
+                    perioder: [{ fom: '2025-02-01', tom: '2025-03-31' }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Har sykestipend.')).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'Sykestipend inkludert karanteneperiode' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: '01.02.2025 - 31.03.2025' })).toBeVisible();
+  });
+
+  it('viser periodetabell for samordning barnepensjon', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5036',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'BarnepensjonInnhold',
+                    begrunnelse: 'Mottar barnepensjon.',
+                    perioder: [{ fom: '2025-02-01', tom: '2025-03-31', månedsbeløp: 2600 }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Mottar barnepensjon.')).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'Barnepensjon' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Dagsats' })).toBeVisible();
+  });
+
+  it('viser periodetabell for samordning uføre', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5024',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'SamordningUføreInnhold',
+                    begrunnelse: 'Delvis uføretrygd.',
+                    perioder: [{ virkningstidspunkt: '2025-02-01', uføregrad: 50 }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Delvis uføretrygd.')).toBeVisible();
+    expect(screen.getByRole('cell', { name: '01.02.2025' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: '50' })).toBeVisible();
+  });
+
+  it('viser periodetabell for samordning arbeidsgiver', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5030',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'SamordningArbeidsgiverInnhold',
+                    begrunnelse: 'Lønn fra arbeidsgiver.',
+                    perioder: [{ fom: '2025-02-01', tom: '2025-03-31' }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Lønn fra arbeidsgiver.')).toBeVisible();
+    expect(screen.getByRole('cell', { name: '01.02.2025' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: '31.03.2025' })).toBeVisible();
+  });
+
+  it('viser tjenestepensjonstabell og valg for refusjonskrav', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5056',
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'RefusjonskravInnhold',
+                    begrunnelse: 'Holder igjen etterbetaling.',
+                    skalEtterbetalingHoldesIgjen: true,
+                    ytelser: [{ fom: '2025-02-01', tom: '2025-03-31', ordning: 'KLP', ytelse: 'AFP' }],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByRole('cell', { name: 'KLP' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: '01.02.2025 - 31.03.2025' })).toBeVisible();
+    expect(screen.getByText('Holder igjen etterbetaling.')).toBeVisible();
+    expect(screen.getByText('ja')).toBeVisible();
+  });
+
+  it('viser valgt unntaksvilkår med alternativtekst for forutgående medlemskap', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5020',
+              perioder: [
+                {
+                  fom: '2025-02-01',
+                  tom: null,
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  tidligereVurderinger: [],
+                  innhold: {
+                    type: 'ForutgåendeMedlemskapInnhold',
+                    begrunnelse: 'Medlem i minst ett år.',
+                    harForutgåendeMedlemskap: false,
+                    varMedlemMedNedsattArbeidsevne: true,
+                    medlemMedUnntakAvMaksFemAar: null,
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+    await åpnePerioder(user);
+
+    expect(screen.getByText(/^a: Ja, brukeren har vært medlem i folketrygden i minst ett år/)).toBeVisible();
+  });
+
+  it('viser kvalitetssikret av og besluttet av på kortet', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5006',
+              kvalitetssikretAv: {
+                ident: 'Z222222',
+                ansattnavn: 'Kari Kvalitet',
+                enhetsnavn: 'Nav Løten',
+                dato: '2025-03-11',
+                kilde: 'SAKSBEHANDLER',
+              },
+              besluttetAv: {
+                ident: 'Z333333',
+                ansattnavn: 'Bjarne Beslutter',
+                dato: '2025-03-12',
+                erRetur: true,
+                kilde: 'SAKSBEHANDLER',
+              },
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'OPPFYLT',
+                  erNy: true,
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Begrunnelse.' },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(kortKnapp(/bistand/i));
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Kvalitetssikret av Kari Kvalitet, 11.03.2025')).toBeVisible();
+    expect(screen.getByText('Returnert av Bjarne Beslutter, 12.03.2025')).toBeVisible();
+  });
+
+  it('viser vurdert av, kvalitetssikret av og besluttet av for kort uten periode', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5053',
+              kvalitetssikretAv: {
+                ident: 'Z222222',
+                ansattnavn: 'Kari Kvalitet',
+                dato: '2025-03-11',
+                kilde: 'SAKSBEHANDLER',
+              },
+              besluttetAv: {
+                ident: 'Z333333',
+                ansattnavn: 'Bjarne Beslutter',
+                dato: '2025-03-12',
+                kilde: 'SAKSBEHANDLER',
+              },
+              perioder: [
+                {
+                  fom: null,
+                  tom: null,
+                  status: null,
+                  erNy: true,
+                  vurdertAv: {
+                    ident: 'Z111111',
+                    ansattnavn: 'Ola Saksbehandler',
+                    dato: '2025-03-10',
+                    kilde: 'SAKSBEHANDLER',
+                  },
+                  tidligereVurderinger: [],
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Du får AAP fordi …' },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    expect(screen.getByText('Vurdert av Ola Saksbehandler, 10.03.2025')).toBeVisible();
+    expect(screen.getByText('Kvalitetssikret av Kari Kvalitet, 11.03.2025')).toBeVisible();
+    expect(screen.getByText('Besluttet av Bjarne Beslutter, 12.03.2025')).toBeVisible();
+  });
+
+  it('viser tidligere vurderinger når de åpnes', async () => {
+    const user = userEvent.setup();
+    customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
+
+    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
+
+    await åpnePerioder(user);
+    expect(screen.getByText('Vurdert av Kari Saksbehandler, 10.03.2025')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Tidligere vurderinger' }));
+
+    expect(screen.getByText('Tidligere vurdering.')).toBeVisible();
+    expect(screen.getByText('Vurdert av Ola Nordmann, Nav Arbeid og ytelser Innlandet, 01.12.2024')).toBeVisible();
+  });
+
+  it('viser standardtittel for ukjent kode', () => {
+    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [{ avklaringsbehovKode: ukjentKode, perioder: [] }],
+        }}
+      />
+    );
+
+    expect(kortKnapp(/Vurdering/)).toBeVisible();
+  });
+});

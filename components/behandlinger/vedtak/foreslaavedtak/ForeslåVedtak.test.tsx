@@ -41,15 +41,15 @@ const renderMedFlagg = (på: boolean, g: ForeslåVedtakGrunnlag = grunnlag) =>
   );
 
 describe('ForeslåVedtak toggle', () => {
-  it('viser ny tittel når toggelen er på', () => {
+  it('viser rettighetsperiodetittel uten gammel innledning når toggelen er på', () => {
     renderMedFlagg(true);
-    expect(screen.getByText('Behandlingen medfører følgende rettighetsperiode')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Behandlingen medfører følgende rettighetsperiode' })).toBeVisible();
     expect(screen.queryByText('Vedtaket medfører følgende konsekvens for brukeren:')).not.toBeInTheDocument();
   });
 
   it('viser gammel visning når toggelen er av', () => {
     renderMedFlagg(false);
-    expect(screen.getByText('Foreslå vedtak')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Behandlingen medfører følgende rettighetsperiode' })).toBeVisible();
     expect(screen.getByText('Vedtaket medfører følgende konsekvens for brukeren:')).toBeVisible();
   });
 
