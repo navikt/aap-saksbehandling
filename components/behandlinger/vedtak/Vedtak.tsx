@@ -32,6 +32,7 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
           behandlingsreferanse={behandlingsreferanse}
           readOnly={flyt.visning.beslutterReadOnly}
           behandlingsversjon={behandlingVersjon}
+          visVentekort={flyt.visning.visVentekort}
         />
       </StegSuspense>
     </GruppeSteg>

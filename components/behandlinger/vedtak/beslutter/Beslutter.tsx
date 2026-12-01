@@ -4,10 +4,13 @@ import {
   AvklaringsbehovKode,
   FatteVedtakGrunnlag,
   LøsAvklaringsbehovPåBehandling,
+  MellomlagretVurdering,
   ToTrinnsVurderingGrunn,
 } from 'lib/types/types';
-import { Button, Label, VStack } from '@navikt/ds-react';
+import { Button, Detail, HStack, Label, VStack } from '@navikt/ds-react';
 import { ReactNode } from 'react';
+import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
+import { formaterDatoMedTidspunktForFrontend } from 'lib/utils/date';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import {
@@ -31,6 +34,7 @@ interface Props {
   readOnly: boolean;
   behandlingsversjon: number;
   oppsummeringer: Partial<Record<AvklaringsbehovKode, ReactNode>>;
+  initialMellomlagretVurdering?: MellomlagretVurdering;
 }
 
 export interface FormFields {
@@ -44,23 +48,35 @@ export interface BeslutterFormFields {
   vurderinger: FormFields[];
 }
 
-export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummeringer }: Props) => {
+export const Beslutter = ({
+  grunnlag,
+  readOnly,
+  behandlingsversjon,
+  oppsummeringer,
+  initialMellomlagretVurdering,
+}: Props) => {
   const innloggetBruker = useInnloggetBruker();
   const { behandlingsreferanse } = useParamsMedType();
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('FATTE_VEDTAK');
 
+  const vurderingerFraGrunnlag = mapGrunnlagTilFormFields(grunnlag);
+  const defaultValue = initialMellomlagretVurdering
+    ? mapMellomlagringTilFormFields(JSON.parse(initialMellomlagretVurdering.data), vurderingerFraGrunnlag)
+    : vurderingerFraGrunnlag;
+
   const { form } = useConfigForm<BeslutterFormFields>({
     vurderinger: {
       type: 'fieldArray',
-      defaultValue: grunnlag.vurderinger.map((vurdering) => ({
-        avklaringsbehovKode: vurdering.definisjon,
-        godkjent: getJaNeiEllerUndefined(vurdering.godkjent),
-        begrunnelse: vurdering.begrunnelse ?? '',
-        grunner: vurdering.grunner?.map((grunn) => grunn.årsak),
-      })),
+      defaultValue: defaultValue.vurderinger,
     },
   });
+
+  const { nullstillMellomlagretVurdering, mellomlagretVurdering, slettMellomlagring } = useMellomlagring(
+    Behovstype.FATTE_VEDTAK_KODE,
+    initialMellomlagretVurdering,
+    form
+  );
 
   const { fields } = useFieldArray({
     control: form.control,
@@ -122,7 +138,7 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummering
       referanse: behandlingsreferanse,
     };
 
-    løsAvklaringsbehov(behovParams);
+    løsAvklaringsbehov(behovParams, nullstillMellomlagretVurdering);
   });
 
   return (
@@ -157,12 +173,97 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummering
               løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
             />
 
-            <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
-              Bekreft alt
-            </Button>
+            <HStack justify={'space-between'} align={'baseline'}>
+              <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
+                Bekreft alt
+              </Button>
+
+              {mellomlagretVurdering && (
+                <HStack align={'baseline'}>
+                  <Detail>{`Utkast lagret ${formaterDatoMedTidspunktForFrontend(mellomlagretVurdering.vurdertDato)} (${mellomlagretVurdering.vurdertAv})`}</Detail>
+                  <Button
+                    style={{ marginTop: '-5px', marginBottom: '-5px' }}
+                    type={'button'}
+                    size={'small'}
+                    variant={'tertiary'}
+                    onClick={() => {
+                      slettMellomlagring(() => form.reset(mapGrunnlagTilFormFields(grunnlag)));
+                    }}
+                  >
+                    Slett utkast
+                  </Button>
+                </HStack>
+              )}
+            </HStack>
           </VStack>
         </form>
       )}
     </VStack>
   );
 };
+
+function mapGrunnlagTilFormFields(grunnlag: FatteVedtakGrunnlag): BeslutterFormFields {
+  return {
+    vurderinger: grunnlag.vurderinger.map((vurdering) => ({
+      avklaringsbehovKode: vurdering.definisjon,
+      godkjent: getJaNeiEllerUndefined(vurdering.godkjent),
+      begrunnelse: vurdering.begrunnelse ?? '',
+      grunner: vurdering.grunner?.map((grunn) => grunn.årsak),
+    })),
+  };
+}
+
+function mapMellomlagringTilFormFields(
+  mellomlagringData: unknown,
+  vurderingerFraGrunnlag: BeslutterFormFields
+): BeslutterFormFields {
+  const mellomlagring: Partial<BeslutterFormFields> = erMellomlagringFraGammelVersjon(mellomlagringData)
+    ? migrerGammerMellomlagringTilNy(mellomlagringData)
+    : (mellomlagringData as Partial<BeslutterFormFields>);
+
+  const mellomlagredeVurderinger = new Map(
+    (mellomlagring.vurderinger ?? []).map((vurdering) => [vurdering.avklaringsbehovKode, vurdering])
+  );
+
+  return {
+    vurderinger: vurderingerFraGrunnlag.vurderinger.map((vurdering) => ({
+      ...vurdering,
+      ...mellomlagredeVurderinger.get(vurdering.avklaringsbehovKode),
+    })),
+  };
+}
+
+interface LegacyMellomlagring {
+  totrinnsvurderinger: {
+    definisjon: AvklaringsbehovKode;
+    godkjent?: JaEllerNei | 'true' | 'false';
+    begrunnelse?: string;
+    grunner?: ToTrinnsVurderingGrunn[];
+    årsakFritekst?: string;
+  }[];
+}
+
+function erMellomlagringFraGammelVersjon(data: unknown): data is LegacyMellomlagring {
+  return typeof data === 'object' && data !== null && 'totrinnsvurderinger' in data;
+}
+
+function migrerGammerMellomlagringTilNy(data: LegacyMellomlagring): Partial<BeslutterFormFields> {
+  return {
+    vurderinger: data.totrinnsvurderinger.map((vurdering) => {
+      const begrunnelse =
+        vurdering.årsakFritekst && !vurdering.begrunnelse?.includes(vurdering.årsakFritekst)
+          ? `${vurdering.begrunnelse ?? ''}\n\nAnnet: ${vurdering.årsakFritekst}`
+          : (vurdering.begrunnelse ?? '');
+
+      return {
+        avklaringsbehovKode: vurdering.definisjon,
+        godkjent:
+          vurdering.godkjent === 'true' || vurdering.godkjent === 'false'
+            ? getJaNeiEllerUndefined(vurdering.godkjent === 'true')
+            : vurdering.godkjent,
+        begrunnelse,
+        grunner: vurdering.grunner,
+      };
+    }),
+  };
+}
