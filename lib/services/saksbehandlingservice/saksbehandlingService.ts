@@ -10,7 +10,7 @@ import {
   ArbeidsevneGrunnlag,
   ArbeidsopptrappingGrunnlagResponse,
   BehandlingEgenskaper,
-  SøknadUtenlandsoppholdGrunnlag,
+  SøknadOmUtenlandsoppholdGrunnlag,
   AutomatiskLovvalgOgMedlemskapVurdering,
   AvbrytAktivitetspliktbehandlingGrunnlag,
   AvbrytRevurderingGrunnlag,
@@ -499,9 +499,9 @@ export const hentAktivitetsplikt11_9Grunnlag = async (behandlingsreferanse: stri
   return await apiFetch<Aktivitetsplikt11_9Grunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
-export const hentSøknadUtenlandsoppholdGrunnlag = async (behandlingsreferanse: string) => {
-  const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/soknad-utenlandsopphold`;
-  return await apiFetch<SøknadUtenlandsoppholdGrunnlag>(url, saksbehandlingApiScope, 'GET');
+export const hentSøknadOmUtenlandsoppholdGrunnlag = async (behandlingsreferanse: string) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/soknad-om-utenlandsopphold`;
+  return await apiFetch<SøknadOmUtenlandsoppholdGrunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentRettighetsinfo = async (saksnummer: string) => {

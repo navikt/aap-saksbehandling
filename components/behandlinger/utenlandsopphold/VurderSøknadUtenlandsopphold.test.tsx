@@ -1,6 +1,6 @@
 import { userEvent } from '@testing-library/user-event';
 import { render, screen, within } from 'lib/test/CustomRender';
-import { SøknadUtenlandsoppholdGrunnlag } from 'lib/types/types';
+import { SøknadOmUtenlandsoppholdGrunnlag } from 'lib/types/types';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import createFetchMock from 'vitest-fetch-mock';
 import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
@@ -16,7 +16,7 @@ const user = userEvent.setup();
 const fetchMock = createFetchMock(vi);
 fetchMock.enableMocks();
 
-const tomtGrunnlag: SøknadUtenlandsoppholdGrunnlag = {
+const tomtGrunnlag: SøknadOmUtenlandsoppholdGrunnlag = {
   harTilgangTilÅSaksbehandle: true,
   kanEndreVedtatte: false,
   vedtatteGodkjente: [],
@@ -28,12 +28,12 @@ const tomtGrunnlag: SøknadUtenlandsoppholdGrunnlag = {
   slettedeUnderkjente: [],
 };
 
-const grunnlagMedVedtattOpphold: SøknadUtenlandsoppholdGrunnlag = {
+const grunnlagMedVedtattOpphold: SøknadOmUtenlandsoppholdGrunnlag = {
   ...tomtGrunnlag,
   vedtatteGodkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-20', vurderingerMeta: {} }],
 };
 
-const manuellMedVedtattOpphold: SøknadUtenlandsoppholdGrunnlag = {
+const manuellMedVedtattOpphold: SøknadOmUtenlandsoppholdGrunnlag = {
   ...grunnlagMedVedtattOpphold,
   kanEndreVedtatte: true,
 };
@@ -287,7 +287,7 @@ describe('antallDagerIKalenderår', () => {
 
 describe('mapGrunnlagTilForm', () => {
   it('gjenskaper en lagret endring slik at den sendes inn likt', () => {
-    const lagretEndring: SøknadUtenlandsoppholdGrunnlag = {
+    const lagretEndring: SøknadOmUtenlandsoppholdGrunnlag = {
       ...tomtGrunnlag,
       kanEndreVedtatte: true,
       begrunnelse: { begrunnelse: 'Endring', utfall: 'ENDRET', vurderingerMeta: {} },

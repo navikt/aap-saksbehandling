@@ -1178,7 +1178,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/behandling/{referanse}/grunnlag/soknad-utenlandsopphold': {
+  '/api/behandling/{referanse}/grunnlag/soknad-om-utenlandsopphold': {
     parameters: {
       query?: never;
       header?: never;
@@ -1203,7 +1203,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            'application/json': components['schemas']['no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse'];
+            'application/json': components['schemas']['no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse'];
           };
         };
       };
@@ -16671,7 +16671,7 @@ export interface components {
       /** @enum {string} */
       utbetalingsperiodeType: 'ENDRET' | 'NY' | 'UENDRET';
     };
-    'no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse': {
+    'no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse': {
       begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
       harTilgangTilÅSaksbehandle: boolean;
       kanEndreVedtatte: boolean;

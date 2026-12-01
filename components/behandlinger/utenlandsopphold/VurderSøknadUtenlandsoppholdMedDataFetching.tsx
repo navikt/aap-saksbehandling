@@ -1,7 +1,7 @@
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import {
   hentMellomlagring,
-  hentSøknadUtenlandsoppholdGrunnlag,
+  hentSøknadOmUtenlandsoppholdGrunnlag,
 } from 'lib/services/saksbehandlingservice/saksbehandlingService';
 import { isError } from 'lib/utils/api';
 import { Behovstype } from 'lib/utils/form';
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export const VurderSøknadUtenlandsoppholdMedDataFetching = async ({ behandlingsreferanse, stegData }: Props) => {
-  const grunnlag = await hentSøknadUtenlandsoppholdGrunnlag(behandlingsreferanse);
+  const grunnlag = await hentSøknadOmUtenlandsoppholdGrunnlag(behandlingsreferanse);
 
   if (isError(grunnlag)) {
     return <ApiException apiResponses={[grunnlag]} />;

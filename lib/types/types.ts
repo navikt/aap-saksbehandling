@@ -600,10 +600,10 @@ export type Aktivitetsplikt11_9Grunnlag =
 export type Aktivitetsplikt11_9Løsning =
   components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.aktivitetsplikt.Aktivitetsplikt11_9L\u00F8sningDto'];
 
-export type SøknadUtenlandsoppholdGrunnlag =
-  components['schemas']['no.nav.aap.utenlandsopphold.SøknadUtenlandsoppholdGrunnlagResponse'];
+export type SøknadOmUtenlandsoppholdGrunnlag =
+  components['schemas']['no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse'];
 
-export type SøknadUtenlandsoppholdUtfall =
+export type SøknadOmUtenlandsoppholdUtfall =
   components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse']['utfall'];
 
 export type UtenlandsoppholdResponse = components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'];

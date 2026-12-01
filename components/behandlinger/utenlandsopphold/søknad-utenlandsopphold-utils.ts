@@ -1,7 +1,7 @@
 import { differenceInCalendarDays, getYear, isAfter, isBefore, max, min } from 'date-fns';
 import {
-  SøknadUtenlandsoppholdGrunnlag,
-  SøknadUtenlandsoppholdUtfall,
+  SøknadOmUtenlandsoppholdGrunnlag,
+  SøknadOmUtenlandsoppholdUtfall,
   UtenlandsoppholdDto,
   UtenlandsoppholdResponse,
 } from 'lib/types/types';
@@ -41,7 +41,7 @@ export type VedtattOpphold = { opphold: UtenlandsoppholdResponse; godkjent: bool
  */
 export type SøknadUtenlandsoppholdForm = {
   årsak?: Årsak;
-  utfall?: SøknadUtenlandsoppholdUtfall;
+  utfall?: SøknadOmUtenlandsoppholdUtfall;
   godkjente: OppholdFelt[];
   underkjente: OppholdFelt[];
   endringer: EndringFelt[];
@@ -49,7 +49,7 @@ export type SøknadUtenlandsoppholdForm = {
 };
 
 export type Innsending = {
-  utfall: SøknadUtenlandsoppholdUtfall;
+  utfall: SøknadOmUtenlandsoppholdUtfall;
   nyeGodkjente: UtenlandsoppholdDto[];
   nyeUnderkjente: UtenlandsoppholdDto[];
   slettede: string[];
@@ -64,11 +64,11 @@ export function erEndring(form: Pick<SøknadUtenlandsoppholdForm, 'årsak'>): bo
 }
 
 /** Utfallet styrer hvilke lister som vises. Backend avviser opphold i en liste som utfallet ikke åpner for. */
-export function harGodkjente(utfall?: SøknadUtenlandsoppholdUtfall): boolean {
+export function harGodkjente(utfall?: SøknadOmUtenlandsoppholdUtfall): boolean {
   return utfall === 'GODKJENT' || utfall === 'DELVIS_GODKJENT';
 }
 
-export function harUnderkjente(utfall?: SøknadUtenlandsoppholdUtfall): boolean {
+export function harUnderkjente(utfall?: SøknadOmUtenlandsoppholdUtfall): boolean {
   return utfall === 'UNDERKJENT' || utfall === 'DELVIS_GODKJENT';
 }
 
@@ -207,7 +207,7 @@ export function visPeriode(periode: Periode): string {
   return `${formaterDatoForFrontend(periode.fom)}–${formaterDatoForFrontend(periode.tom)}`;
 }
 
-export function mapGrunnlagTilForm(grunnlag: SøknadUtenlandsoppholdGrunnlag): SøknadUtenlandsoppholdForm {
+export function mapGrunnlagTilForm(grunnlag: SøknadOmUtenlandsoppholdGrunnlag): SøknadUtenlandsoppholdForm {
   const utfall = grunnlag.begrunnelse?.utfall;
   const begrunnelse = grunnlag.begrunnelse?.begrunnelse ?? '';
   if (utfall === 'ENDRET') {
@@ -223,7 +223,7 @@ export function mapGrunnlagTilForm(grunnlag: SøknadUtenlandsoppholdGrunnlag): S
   };
 }
 
-function endringerFraGrunnlag(grunnlag: SøknadUtenlandsoppholdGrunnlag): EndringFelt[] {
+function endringerFraGrunnlag(grunnlag: SøknadOmUtenlandsoppholdGrunnlag): EndringFelt[] {
   const slettede = vedtatteOppholdSortert(grunnlag.slettedeGodkjente, grunnlag.slettedeUnderkjente);
   const nye = vedtatteOppholdSortert(grunnlag.nyeGodkjente, grunnlag.nyeUnderkjente);
   return slettede.map((slettet, i) => {

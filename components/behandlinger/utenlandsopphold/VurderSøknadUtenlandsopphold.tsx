@@ -10,7 +10,7 @@ import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
 import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook';
-import { MellomlagretVurdering, SøknadUtenlandsoppholdGrunnlag } from 'lib/types/types';
+import { MellomlagretVurdering, SøknadOmUtenlandsoppholdGrunnlag } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
 import { SubmitEvent } from 'react';
@@ -40,7 +40,7 @@ const NAVET_11_3_URL =
   'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A7-11-3-Oppholdskrav.aspx';
 
 interface Props {
-  grunnlag: SøknadUtenlandsoppholdGrunnlag;
+  grunnlag: SøknadOmUtenlandsoppholdGrunnlag;
   initialMellomlagretVurdering?: MellomlagretVurdering;
   behandlingVersjon: number;
   readOnly: boolean;
