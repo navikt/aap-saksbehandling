@@ -23,7 +23,7 @@ import { Alert } from 'components/alert/Alert';
 import { BeslutterForm } from 'components/behandlinger/vedtak/beslutter/beslutterform/BeslutterForm';
 import { LøsBehovOgGåTilNesteStegStatusAlert } from 'components/løsbehovoggåtilnestestegstatusalert/LøsBehovOgGåTilNesteStegStatusAlert';
 import { useConfigForm } from 'components/form/FormHook';
-import { useFieldArray } from 'react-hook-form';
+import { FormProvider, useFieldArray } from 'react-hook-form';
 import { BeslutterKort } from 'components/behandlinger/vedtak/beslutter/beslutterkort/BeslutterKort';
 
 interface Props {
@@ -67,8 +67,8 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummering
     name: 'vurderinger',
     rules: {
       validate: (vurderinger) => {
-        const assessedFields = vurderinger.filter((vurdering) => vurdering.godkjent !== undefined);
-        if (!assessedFields.length) {
+        const vurderingerSomIkkeErVurdert = vurderinger.filter((vurdering) => vurdering.godkjent !== undefined);
+        if (!vurderingerSomIkkeErVurdert.length) {
           return 'Du må gjøre minst én vurdering.';
         }
       },
@@ -134,24 +134,29 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummering
             {grunnlag.harGjortVilkårsvurderingerPåBehandling && brukerErBeslutter(innloggetBruker) && !readOnly && (
               <Alert variant={'info'}>Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.</Alert>
             )}
-            {fields.map((field, index) => (
-              <BeslutterKort
-                key={field.id}
-                tittel={mapBehovskodeTilBehovstype(field.avklaringsbehovKode)}
-                form={form}
-                index={index}
-              >
-                {oppsummeringer[field.avklaringsbehovKode]}
-                <BeslutterForm form={form} index={index} sendInnBeslutning={sendInnBeslutning} />
-              </BeslutterKort>
-            ))}
+
+            <FormProvider {...form}>
+              {fields.map((field, index) => (
+                <BeslutterKort
+                  key={field.id}
+                  tittel={mapBehovskodeTilBehovstype(field.avklaringsbehovKode)}
+                  index={index}
+                >
+                  {oppsummeringer[field.avklaringsbehovKode]}
+                  <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} />
+                </BeslutterKort>
+              ))}
+            </FormProvider>
+
             {form.formState.errors.vurderinger?.root && (
               <Alert variant={'error'}>{form.formState.errors.vurderinger.root.message}</Alert>
             )}
+
             <LøsBehovOgGåTilNesteStegStatusAlert
               status={løsAvklaringsbehovStatus}
               løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
             />
+
             <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
               Bekreft alt
             </Button>

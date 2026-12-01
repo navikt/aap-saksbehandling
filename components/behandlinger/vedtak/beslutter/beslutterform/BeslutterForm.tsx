@@ -2,12 +2,11 @@ import { JaEllerNei, JaEllerNeiOptions } from 'lib/utils/form';
 import { ToTrinnsVurderingGrunn } from 'lib/types/types';
 import { FormFieldType } from 'components/form/FormHook';
 import { Bleed, Box, Button, VStack } from '@navikt/ds-react';
-import { UseFormReturn } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { FormField, ValuePair } from 'components/form/FormField';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
 
 interface Props {
-  form: UseFormReturn<BeslutterFormFields>;
   index: number;
   sendInnBeslutning: () => void;
 }
@@ -19,7 +18,9 @@ const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
   { label: 'Annen returårsak', value: 'ANNET' },
 ];
 
-export const BeslutterForm = ({ form, index, sendInnBeslutning }: Props) => {
+export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
+  const form = useFormContext<BeslutterFormFields>();
+
   const godkjentFormFieldValue = form.watch(`vurderinger.${index}.godkjent`);
   const vurderingErIkkeGodkjent = godkjentFormFieldValue === JaEllerNei.Nei;
 

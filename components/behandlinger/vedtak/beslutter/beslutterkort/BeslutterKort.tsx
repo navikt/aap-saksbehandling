@@ -1,18 +1,19 @@
 import { Box, Heading, HStack, Tag, VStack } from '@navikt/ds-react';
 import { JaEllerNei } from 'lib/utils/form';
 import { ReactNode } from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
 
 interface Props {
   tittel: string;
   children: ReactNode;
-  form: UseFormReturn<BeslutterFormFields>;
   index: number;
 }
 
-export const BeslutterKort = ({ tittel, children, form, index }: Props) => {
+export const BeslutterKort = ({ tittel, children, index }: Props) => {
+  const form = useFormContext<BeslutterFormFields>();
   const godkjentFormFieldValue = form.watch(`vurderinger.${index}.godkjent`);
+
   return (
     <Box
       role="region"
