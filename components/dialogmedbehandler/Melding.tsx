@@ -1,24 +1,26 @@
-import {
-  ArrowUndoIcon,
-  CheckmarkHeavyIcon,
-  ExclamationmarkTriangleIcon,
-  PaperclipIcon,
-  PlusIcon,
-} from '@navikt/aksel-icons';
-import { BodyShort, Box, Detail, HStack, Label, Link, VStack } from '@navikt/ds-react';
+import { CheckmarkHeavyIcon, ExclamationmarkTriangleIcon, PaperclipIcon } from '@navikt/aksel-icons';
+import { BodyShort, Box, Button, Detail, HStack, InlineMessage, Label, Link, VStack } from '@navikt/ds-react';
 import { formatDatoMedMånedsnavn } from 'lib/utils/date';
 import { DokumentInfoDto, MeldingDto } from 'lib/types/types';
 import styles from './Melding.module.css';
+import { useState } from 'react';
+import { useSendPåminnelsePåDialogmelding } from 'hooks/FetchHook';
+import { Alert } from 'components/alert/Alert';
+import { useFeatureFlag } from 'context/UnleashContext';
+import { loggUmamiBehandlerdialogKlikk } from 'lib/utils/umami/behandlerdialog';
+import { BekreftManuellPåminnelseDialog } from 'components/dialogmedbehandler/BekreftManuellPåminnelseDialog';
 
 interface Props {
   melding: MeldingDto;
   dokumentInfoIdListe: DokumentInfoDto[];
+  behandlingsreferanse: string;
 }
 
-export const Melding = ({ melding, dokumentInfoIdListe }: Props) => {
+export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse }: Props) => {
   const {
     innkommendeUtgående,
     dokumentasjonsType,
+    dialogmeldingId,
     meldingFraNavn,
     opprettetTidspunkt,
     meldingStatus: status,
@@ -30,6 +32,24 @@ export const Melding = ({ melding, dokumentInfoIdListe }: Props) => {
 
   const avsenderMottakerNavn =
     innkommendeUtgående === 'INNKOMMENDE' ? meldingFraNavn : (bestillerNavn ?? bestillerNavIdent ?? 'Nav');
+
+  const viseKnappManuellPåminnelse = useFeatureFlag('KnappForManuellPaaminnelse');
+  const [påminnelseSendt, settPåminnelseSendt] = useState(false);
+  const [erDialogÅpen, settErDialogÅpen] = useState(false);
+  const { sendPåminnelsePåDialogmelding, error } = useSendPåminnelsePåDialogmelding();
+
+  const handlePåminnelseClick = async () => {
+    if (dialogmeldingId && behandlingsreferanse && !påminnelseSendt) {
+      settPåminnelseSendt(true);
+      settErDialogÅpen(false);
+
+      await sendPåminnelsePåDialogmelding(dialogmeldingId, behandlingsreferanse);
+
+      loggUmamiBehandlerdialogKlikk('BEHANDLERDIALOG_SEND_MANUELL_PÅMINNELSE');
+    }
+  };
+
+  const kanSendePåminnelse = melding.kanSendeManuellPåminnelse && !påminnelseSendt;
 
   return (
     <VStack gap={'space-4'} align={innkommendeUtgående === 'INNKOMMENDE' ? 'start' : 'end'}>
@@ -67,16 +87,26 @@ export const Melding = ({ melding, dokumentInfoIdListe }: Props) => {
               ))}
             </Box>
           )}
-          {innkommendeUtgående === 'INNKOMMENDE' && dokumentasjonsType === 'L40' && (
-            <HStack gap={'space-20'}>
-              <Link>
-                <PlusIcon fontSize="1.5rem" aria-hidden />
-                <BodyShort size={'small'}>Tilleggsopplysninger</BodyShort>
-              </Link>
-              <Link>
-                <ArrowUndoIcon fontSize="1.5rem" aria-hidden />
-                <BodyShort size={'small'}>Send i retur</BodyShort>
-              </Link>
+          {viseKnappManuellPåminnelse && innkommendeUtgående === 'UTGÅENDE' && dokumentasjonsType === 'L40' && (
+            <HStack gap={'space-8'} justify="start">
+              {kanSendePåminnelse && meldingFraNavn && (
+                <Button size={'small'} variant={'tertiary'} onClick={() => settErDialogÅpen(true)}>
+                  Send påminnelse
+                </Button>
+              )}
+
+              {påminnelseSendt && !error && <InlineMessage status="success">Påminnelse sendt</InlineMessage>}
+
+              {error && <Alert variant="error">{error}</Alert>}
+
+              {meldingFraNavn && (
+                <BekreftManuellPåminnelseDialog
+                  navnPåMottaker={meldingFraNavn}
+                  erÅpen={erDialogÅpen}
+                  settErÅpen={(verdi) => settErDialogÅpen(verdi)}
+                  bekreft={handlePåminnelseClick}
+                />
+              )}
             </HStack>
           )}
         </VStack>

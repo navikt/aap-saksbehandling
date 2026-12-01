@@ -70,6 +70,7 @@ import {
   OppfølgningOppgaveOpprinnelseResponse,
   OppholdskravGrunnlagResponse,
   OpprettAktivitetspliktBehandlingDto,
+  OpprettUtenlandsoppholdBehandlingDto,
   OpprettDummySakDto,
   OpprettTestcase,
   OvergangArbeidGrunnlag,
@@ -193,9 +194,12 @@ export const opprettAktivitetspliktBehandling = async (
   return await apiFetch<{}>(url, saksbehandlingApiScope, 'POST', data);
 };
 
-export const finnSakerForIdent = async (ident: string) => {
-  const url = `${saksbehandlingApiBaseUrl}/api/sak/finn`;
-  return await apiFetch<SaksInfo[]>(url, saksbehandlingApiScope, 'POST', { ident });
+export const opprettUtenlandsoppholdBehandling = async (
+  saksnummer: string,
+  data: OpprettUtenlandsoppholdBehandlingDto
+) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/sak/${saksnummer}/opprettUtenlandsoppholdBehandling`;
+  return await apiFetch<{}>(url, saksbehandlingApiScope, 'POST', data);
 };
 
 export const migrerArenasak = async (saksnummerArena: string, ident: string) => {

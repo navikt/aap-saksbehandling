@@ -5,7 +5,7 @@ import {
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useOverstyrTildelingHook } from 'hooks/saksbehandling/OverstyrTildelingHook';
 import { hentTildeltStatusClient } from 'lib/oppgaveClientApi';
-import { postmottakLøsBehovClient } from 'lib/postmottakClientApi';
+import { postmottakHentFlyt, postmottakLøsBehovClient } from 'lib/postmottakClientApi';
 import { Losninger, LøsAvklaringsbehovPåBehandling, StegType } from 'lib/types/postmottakTypes';
 import { ApiException, isError, isSuccess } from 'lib/utils/api';
 import { isLocal } from 'lib/utils/environment';
@@ -31,7 +31,8 @@ export const usePostmottakLøsBehovOgGåTilNesteSteg = <B extends Losninger = Lo
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<ApiException | undefined>();
   const [isPending, startTransition] = useTransition();
-  const { setVisOverstyrModal, setCallback, setReservertAvNavn } = useOverstyrTildelingHook();
+  const { setVisOverstyrModal, setBekreftOverstyring, setAvbrytOverstyring, setReservertAvNavn } =
+    useOverstyrTildelingHook();
 
   const erLokal = isLocal();
   const sisteBehovRef = useRef<{
@@ -61,14 +62,31 @@ export const usePostmottakLøsBehovOgGåTilNesteSteg = <B extends Losninger = Lo
               nyesteOppgavePåBehandling.data.tildeltSaksbehandlerIdent
           );
           setIsLoading(false);
-          setCallback(() => bekreftOgFortsett);
+          setBekreftOverstyring(() => bekreftOgFortsett);
+          setAvbrytOverstyring(() => () => {
+            sisteBehovRef.current = null;
+          });
           sisteBehovRef.current = { behov, onSuccess };
           return;
         }
       } // Hvis henting av tildelt-status feiler, la saksbehandler fortsette
     }
 
-    const løsbehovRes = await postmottakLøsBehovClient(behov);
+    let løsbehovRes = await postmottakLøsBehovClient(behov);
+    if (isError(løsbehovRes) && løsbehovRes.status === 409) {
+      const flytResponse = await postmottakHentFlyt(behov.referanse);
+      if (isError(flytResponse)) {
+        setError(flytResponse.apiException);
+        setIsLoading(false);
+        return;
+      }
+
+      løsbehovRes = await postmottakLøsBehovClient({
+        ...behov,
+        behandlingVersjon: flytResponse.data.behandlingVersjon,
+      });
+    }
+
     if (isError(løsbehovRes)) {
       setError(løsbehovRes.apiException);
       setIsLoading(false);

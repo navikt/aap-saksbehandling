@@ -29,6 +29,7 @@ import {
   OppdaterMeldekortRequest,
   OppdaterMeldekortResponse,
   OpprettAktivitetspliktBehandlingDto,
+  OpprettUtenlandsoppholdBehandlingDto,
   OpprettDummySakDto,
   OpprettTestcase,
   RegistrerMeldedatoRequest,
@@ -138,6 +139,13 @@ export function clientOpprettAktivitetsplikt(saksnummer: string, data: OpprettAk
   return clientFetch(`${BASE_URL}/api/sak/${saksnummer}/opprettAktivitetspliktBehandling`, 'POST', data);
 }
 
+export function clientOpprettUtenlandsoppholdBehandling(
+  saksnummer: string,
+  data: OpprettUtenlandsoppholdBehandlingDto
+) {
+  return clientFetch(`${BASE_URL}/api/sak/${saksnummer}/opprettUtenlandsoppholdBehandling`, 'POST', data);
+}
+
 export function clientSøkPåBehandler(fritekst: string, saksnummer: string) {
   return clientFetch<Behandler[]>(`${BASE_URL}/api/dokumentinnhenting/behandleroppslag`, 'POST', {
     fritekst: fritekst,
@@ -176,6 +184,13 @@ export function clientHentSakshistorikk(saksnummer: string) {
 
 export function hentAlleDialogmeldingerMedDokumentIdPåSak(saksnummer: string) {
   return clientFetch<MeldingerResponse>(`${BASE_URL}/api/dokumentinnhenting/syfo/dialogmeldinger/${saksnummer}`, 'GET');
+}
+
+export function clientSendPåminnelsePåLegeerklæring(dialogmeldingId: string, behandlingsreferanse: string) {
+  return clientFetch(`${BASE_URL}/api/dokumentinnhenting/paaminnelse/send`, 'POST', {
+    dialogmeldingUuid: dialogmeldingId,
+    behandlingsreferanse: behandlingsreferanse,
+  });
 }
 
 export function clientAvbrytPåminnelsePåLegeerklæring(dialogmeldingId: string, behandlingsreferanse: string) {
