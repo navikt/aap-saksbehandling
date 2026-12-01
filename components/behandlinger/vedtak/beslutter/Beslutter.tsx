@@ -7,7 +7,7 @@ import {
   ToTrinnsVurderingGrunn,
 } from 'lib/types/types';
 import { Button, Label, VStack } from '@navikt/ds-react';
-import { useState } from 'react';
+import { ReactNode } from 'react';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import {
@@ -30,6 +30,7 @@ interface Props {
   grunnlag: FatteVedtakGrunnlag;
   readOnly: boolean;
   behandlingsversjon: number;
+  oppsummeringer: Partial<Record<AvklaringsbehovKode, ReactNode>>;
 }
 
 export interface FormFields {
@@ -43,13 +44,11 @@ export interface BeslutterFormFields {
   vurderinger: FormFields[];
 }
 
-export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon }: Props) => {
+export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, oppsummeringer }: Props) => {
   const innloggetBruker = useInnloggetBruker();
   const { behandlingsreferanse } = useParamsMedType();
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('FATTE_VEDTAK');
-
-  const [bekreftedeIndekser, setBekreftedeIndekser] = useState<number[]>([]);
 
   const { form } = useConfigForm<BeslutterFormFields>({
     vurderinger: {
@@ -75,31 +74,6 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon }: Props) => 
       },
     },
   });
-
-  const bekreftVurdering = async (index: number) => {
-    const godkjent = form.getValues(`vurderinger.${index}.godkjent`);
-    if (godkjent === undefined) {
-      form.setError(`vurderinger.${index}.godkjent`, {
-        type: 'validate',
-        message: 'Du må ta stilling til vilkårsvurderingen.',
-      });
-      return;
-    }
-
-    const felterSomSkalValideres =
-      godkjent === JaEllerNei.Nei
-        ? ([
-            `vurderinger.${index}.godkjent`,
-            `vurderinger.${index}.begrunnelse`,
-            `vurderinger.${index}.grunner`,
-          ] as const)
-        : ([`vurderinger.${index}.godkjent`] as const);
-
-    if (await form.trigger(felterSomSkalValideres)) {
-      const bekreftede = [...bekreftedeIndekser.filter((i) => i !== index), index];
-      setBekreftedeIndekser(bekreftede);
-    }
-  };
 
   const validerVurderinger = (data: BeslutterFormFields) => {
     let isError = false;
@@ -167,13 +141,8 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon }: Props) => 
                 form={form}
                 index={index}
               >
-                <div>Her kommer det en oppsummering av vurderingene som blir hentet server side?</div>
-                <BeslutterForm
-                  form={form}
-                  index={index}
-                  onBekreft={() => bekreftVurdering(index)}
-                  sendInnBeslutning={sendInnBeslutning}
-                />
+                {oppsummeringer[field.avklaringsbehovKode]}
+                <BeslutterForm form={form} index={index} sendInnBeslutning={sendInnBeslutning} />
               </BeslutterKort>
             ))}
             {form.formState.errors.vurderinger?.root && (

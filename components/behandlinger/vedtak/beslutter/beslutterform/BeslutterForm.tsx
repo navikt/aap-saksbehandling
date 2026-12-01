@@ -1,7 +1,7 @@
 import { JaEllerNei, JaEllerNeiOptions } from 'lib/utils/form';
 import { ToTrinnsVurderingGrunn } from 'lib/types/types';
 import { FormFieldType } from 'components/form/FormHook';
-import { Bleed, Box, Button, HStack, VStack } from '@navikt/ds-react';
+import { Bleed, Box, Button, VStack } from '@navikt/ds-react';
 import { UseFormReturn } from 'react-hook-form';
 import { FormField, ValuePair } from 'components/form/FormField';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
@@ -9,7 +9,6 @@ import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Be
 interface Props {
   form: UseFormReturn<BeslutterFormFields>;
   index: number;
-  onBekreft: () => void;
   sendInnBeslutning: () => void;
 }
 
@@ -20,7 +19,7 @@ const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
   { label: 'Annen returårsak', value: 'ANNET' },
 ];
 
-export const BeslutterForm = ({ form, index, onBekreft, sendInnBeslutning }: Props) => {
+export const BeslutterForm = ({ form, index, sendInnBeslutning }: Props) => {
   const godkjentFormFieldValue = form.watch(`vurderinger.${index}.godkjent`);
   const vurderingErIkkeGodkjent = godkjentFormFieldValue === JaEllerNei.Nei;
 
@@ -65,16 +64,11 @@ export const BeslutterForm = ({ form, index, onBekreft, sendInnBeslutning }: Pro
             </>
           )}
 
-          <HStack gap={'space-16'}>
-            <Button type="button" onClick={onBekreft}>
-              Gå videre
+          {vurderingErIkkeGodkjent && (
+            <Button type="button" variant={'secondary'} onClick={sendInnBeslutning} className={'fit-content'}>
+              Bekreft og returner
             </Button>
-            {vurderingErIkkeGodkjent && (
-              <Button type="button" variant={'secondary'} onClick={sendInnBeslutning}>
-                Bekreft og returner
-              </Button>
-            )}
-          </HStack>
+          )}
         </VStack>
       </Box>
     </Bleed>
