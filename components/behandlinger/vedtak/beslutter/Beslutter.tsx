@@ -28,7 +28,7 @@ import { LøsBehovOgGåTilNesteStegStatusAlert } from 'components/løsbehovoggå
 import { useConfigForm } from 'components/form/FormHook';
 import { FormProvider, useFieldArray } from 'react-hook-form';
 import { BeslutterKort } from 'components/behandlinger/vedtak/beslutter/beslutterkort/BeslutterKort';
-import { TotrinnsvurderingDevtools } from 'components/totrinnsvurdering/totrinnsvurderingform/TotrinnsvurderingDevtools';
+import { BeslutterDevtools } from 'components/behandlinger/vedtak/beslutter/BeslutterDevtools';
 
 interface Props {
   grunnlag: FatteVedtakGrunnlag;
@@ -154,7 +154,6 @@ export const Beslutter = ({
             {grunnlag.harGjortVilkårsvurderingerPåBehandling && brukerErBeslutter(innloggetBruker) && !readOnly && (
               <Alert variant={'info'}>Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.</Alert>
             )}
-
             <FormProvider {...form}>
               {fields.map((field, index) => (
                 <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
@@ -167,12 +166,10 @@ export const Beslutter = ({
             {form.formState.errors.totrinnsvurderinger?.root && (
               <Alert variant={'error'}>{form.formState.errors.totrinnsvurderinger.root.message}</Alert>
             )}
-
             <LøsBehovOgGåTilNesteStegStatusAlert
               status={løsAvklaringsbehovStatus}
               løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
             />
-
             <HStack justify={'space-between'} align={'baseline'}>
               <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
                 Bekreft alt
@@ -195,7 +192,7 @@ export const Beslutter = ({
               )}
             </HStack>
 
-            <TotrinnsvurderingDevtools form={form} />
+            <BeslutterDevtools form={form} />
           </VStack>
         </form>
       )}
