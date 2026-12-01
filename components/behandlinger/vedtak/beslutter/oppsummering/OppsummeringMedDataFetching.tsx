@@ -8,7 +8,9 @@ interface Props {
 
 export const OppsummeringMedDataFetching = async ({ behandlingsreferanse, definisjon }: Props) => {
   const grunnlag = await hentGrunnlagForDefinisjon(definisjon);
+  console.log(grunnlag);
 
+  // TODO Basert på definisjon så må vi rendre korrekt oppsummeringskomponent, Thao jobber med dette så må syes inn.
   return (
     <div>
       Dette er en oppsummering fra server siden for {definisjon} ({behandlingsreferanse}).
@@ -16,6 +18,9 @@ export const OppsummeringMedDataFetching = async ({ behandlingsreferanse, defini
   );
 };
 
+/**
+ * TODO Her må vi gjøre API-kall for å hente ut grunnlag for definisjon
+ */
 async function hentGrunnlagForDefinisjon(definisjon: AvklaringsbehovKode) {
   switch (definisjon) {
     case Behovstype.VURDER_BRUDD_11_7_KODE:
