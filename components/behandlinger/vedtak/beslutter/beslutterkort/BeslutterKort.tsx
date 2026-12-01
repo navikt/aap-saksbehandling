@@ -12,7 +12,7 @@ interface Props {
 
 export const BeslutterKort = ({ tittel, children, index }: Props) => {
   const form = useFormContext<BeslutterFormFields>();
-  const godkjentFormFieldValue = form.watch(`vurderinger.${index}.godkjent`);
+  const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
 
   return (
     <Box

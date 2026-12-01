@@ -21,19 +21,19 @@ const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
 export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
   const form = useFormContext<BeslutterFormFields>();
 
-  const godkjentFormFieldValue = form.watch(`vurderinger.${index}.godkjent`);
+  const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
   const vurderingErIkkeGodkjent = godkjentFormFieldValue === JaEllerNei.Nei;
 
   const godkjent: FormFieldType<BeslutterFormFields> = {
     type: 'radio',
-    name: `vurderinger.${index}.godkjent`,
+    name: `totrinnsvurderinger.${index}.godkjent`,
     label: 'Godkjenner du vilkårsvurderingen?',
     options: JaEllerNeiOptions,
   };
 
   const begrunnelse: FormFieldType<BeslutterFormFields> = {
     type: 'textarea',
-    name: `vurderinger.${index}.begrunnelse`,
+    name: `totrinnsvurderinger.${index}.begrunnelse`,
     label: 'Begrunnelse for retur',
     rules: {
       required: 'Du må gi en begrunnelse',
@@ -47,7 +47,7 @@ export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
   };
   const grunner: FormFieldType<BeslutterFormFields> = {
     type: 'checkbox',
-    name: `vurderinger.${index}.grunner`,
+    name: `totrinnsvurderinger.${index}.grunner`,
     label: 'Returårsak',
     options: grunnOptions,
     rules: { required: 'Du må oppgi en årsak' },

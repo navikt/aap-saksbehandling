@@ -41,11 +41,11 @@ export interface FormFields {
   godkjent?: JaEllerNei;
   begrunnelse?: string;
   grunner?: ToTrinnsVurderingGrunn[];
-  avklaringsbehovKode: AvklaringsbehovKode;
+  definisjon: AvklaringsbehovKode;
 }
 
 export interface BeslutterFormFields {
-  vurderinger: FormFields[];
+  totrinnsvurderinger: FormFields[];
 }
 
 export const Beslutter = ({
@@ -66,9 +66,9 @@ export const Beslutter = ({
     : vurderingerFraGrunnlag;
 
   const { form } = useConfigForm<BeslutterFormFields>({
-    vurderinger: {
+    totrinnsvurderinger: {
       type: 'fieldArray',
-      defaultValue: defaultValue.vurderinger,
+      defaultValue: defaultValue.totrinnsvurderinger,
     },
   });
 
@@ -80,7 +80,7 @@ export const Beslutter = ({
 
   const { fields } = useFieldArray({
     control: form.control,
-    name: 'vurderinger',
+    name: 'totrinnsvurderinger',
     rules: {
       validate: (vurderinger) => {
         const vurderingerSomIkkeErVurdert = vurderinger.filter((vurdering) => vurdering.godkjent !== undefined);
@@ -93,17 +93,20 @@ export const Beslutter = ({
 
   const validerVurderinger = (data: BeslutterFormFields) => {
     let isError = false;
+    // Etter en godkjent vurdering må alle påfølgende vurderinger vurderes, helt til en eventuell underkjenning.
+    let måTaStillingTilResten = false;
 
-    data.vurderinger.forEach((vurdering, i) => {
+    data.totrinnsvurderinger.forEach((vurdering, i) => {
       if (vurdering.godkjent === JaEllerNei.Ja) {
-        const neste = data.vurderinger[i + 1];
-        if (neste && !neste.godkjent) {
-          form.setError(`vurderinger.${i + 1}.godkjent`, {
-            type: 'validate',
-            message: 'Du må ta stilling til alle vilkårsvurderinger hvis du ikke underkjenner.',
-          });
-          isError = true;
-        }
+        måTaStillingTilResten = true;
+      } else if (vurdering.godkjent === JaEllerNei.Nei) {
+        måTaStillingTilResten = false;
+      } else if (måTaStillingTilResten) {
+        form.setError(`totrinnsvurderinger.${i}.godkjent`, {
+          type: 'validate',
+          message: 'Du må ta stilling til alle vilkårsvurderinger hvis du ikke underkjenner.',
+        });
+        isError = true;
       }
     });
     return !isError;
@@ -114,7 +117,7 @@ export const Beslutter = ({
       return;
     }
 
-    const assessedFields = data.vurderinger.filter((vurdering) => vurdering.godkjent !== undefined);
+    const assessedFields = data.totrinnsvurderinger.filter((vurdering) => vurdering.godkjent !== undefined);
 
     const behovParams: LøsAvklaringsbehovPåBehandling = {
       behandlingVersjon: behandlingsversjon,
@@ -123,12 +126,12 @@ export const Beslutter = ({
         vurderinger: assessedFields.map((vurdering) => {
           if (vurdering.godkjent === JaEllerNei.Ja) {
             return {
-              definisjon: vurdering.avklaringsbehovKode,
+              definisjon: vurdering.definisjon,
               godkjent: true,
             };
           }
           return {
-            definisjon: vurdering.avklaringsbehovKode,
+            definisjon: vurdering.definisjon,
             godkjent: getTrueFalseEllerUndefined(vurdering.godkjent),
             grunner: vurdering.grunner?.map((grunn) => ({ årsak: grunn })),
             begrunnelse: vurdering.begrunnelse,
@@ -153,19 +156,15 @@ export const Beslutter = ({
 
             <FormProvider {...form}>
               {fields.map((field, index) => (
-                <BeslutterKort
-                  key={field.id}
-                  tittel={mapBehovskodeTilBehovstype(field.avklaringsbehovKode)}
-                  index={index}
-                >
-                  {oppsummeringer[field.avklaringsbehovKode]}
+                <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
+                  {oppsummeringer[field.definisjon]}
                   <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} />
                 </BeslutterKort>
               ))}
             </FormProvider>
 
-            {form.formState.errors.vurderinger?.root && (
-              <Alert variant={'error'}>{form.formState.errors.vurderinger.root.message}</Alert>
+            {form.formState.errors.totrinnsvurderinger?.root && (
+              <Alert variant={'error'}>{form.formState.errors.totrinnsvurderinger.root.message}</Alert>
             )}
 
             <LøsBehovOgGåTilNesteStegStatusAlert
@@ -204,8 +203,8 @@ export const Beslutter = ({
 
 function mapGrunnlagTilFormFields(grunnlag: FatteVedtakGrunnlag): BeslutterFormFields {
   return {
-    vurderinger: grunnlag.vurderinger.map((vurdering) => ({
-      avklaringsbehovKode: vurdering.definisjon,
+    totrinnsvurderinger: grunnlag.vurderinger.map((vurdering) => ({
+      definisjon: vurdering.definisjon,
       godkjent: getJaNeiEllerUndefined(vurdering.godkjent),
       begrunnelse: vurdering.begrunnelse ?? '',
       grunner: vurdering.grunner?.map((grunn) => grunn.årsak),
@@ -214,56 +213,17 @@ function mapGrunnlagTilFormFields(grunnlag: FatteVedtakGrunnlag): BeslutterFormF
 }
 
 function mapMellomlagringTilFormFields(
-  mellomlagringData: unknown,
+  mellomlagringData: Partial<BeslutterFormFields>,
   vurderingerFraGrunnlag: BeslutterFormFields
 ): BeslutterFormFields {
-  const mellomlagring: Partial<BeslutterFormFields> = erMellomlagringFraGammelVersjon(mellomlagringData)
-    ? migrerGammerMellomlagringTilNy(mellomlagringData)
-    : (mellomlagringData as Partial<BeslutterFormFields>);
-
   const mellomlagredeVurderinger = new Map(
-    (mellomlagring.vurderinger ?? []).map((vurdering) => [vurdering.avklaringsbehovKode, vurdering])
+    (mellomlagringData.totrinnsvurderinger ?? []).map((vurdering) => [vurdering.definisjon, vurdering])
   );
 
   return {
-    vurderinger: vurderingerFraGrunnlag.vurderinger.map((vurdering) => ({
+    totrinnsvurderinger: vurderingerFraGrunnlag.totrinnsvurderinger.map((vurdering) => ({
       ...vurdering,
-      ...mellomlagredeVurderinger.get(vurdering.avklaringsbehovKode),
+      ...mellomlagredeVurderinger.get(vurdering.definisjon),
     })),
-  };
-}
-
-interface LegacyMellomlagring {
-  totrinnsvurderinger: {
-    definisjon: AvklaringsbehovKode;
-    godkjent?: JaEllerNei | 'true' | 'false';
-    begrunnelse?: string;
-    grunner?: ToTrinnsVurderingGrunn[];
-    årsakFritekst?: string;
-  }[];
-}
-
-function erMellomlagringFraGammelVersjon(data: unknown): data is LegacyMellomlagring {
-  return typeof data === 'object' && data !== null && 'totrinnsvurderinger' in data;
-}
-
-function migrerGammerMellomlagringTilNy(data: LegacyMellomlagring): Partial<BeslutterFormFields> {
-  return {
-    vurderinger: data.totrinnsvurderinger.map((vurdering) => {
-      const begrunnelse =
-        vurdering.årsakFritekst && !vurdering.begrunnelse?.includes(vurdering.årsakFritekst)
-          ? `${vurdering.begrunnelse ?? ''}\n\nAnnet: ${vurdering.årsakFritekst}`
-          : (vurdering.begrunnelse ?? '');
-
-      return {
-        avklaringsbehovKode: vurdering.definisjon,
-        godkjent:
-          vurdering.godkjent === 'true' || vurdering.godkjent === 'false'
-            ? getJaNeiEllerUndefined(vurdering.godkjent === 'true')
-            : vurdering.godkjent,
-        begrunnelse,
-        grunner: vurdering.grunner,
-      };
-    }),
   };
 }
