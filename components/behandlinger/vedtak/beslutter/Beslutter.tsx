@@ -28,6 +28,7 @@ import { LøsBehovOgGåTilNesteStegStatusAlert } from 'components/løsbehovoggå
 import { useConfigForm } from 'components/form/FormHook';
 import { FormProvider, useFieldArray } from 'react-hook-form';
 import { BeslutterKort } from 'components/behandlinger/vedtak/beslutter/beslutterkort/BeslutterKort';
+import { TotrinnsvurderingDevtools } from 'components/totrinnsvurdering/totrinnsvurderingform/TotrinnsvurderingDevtools';
 
 interface Props {
   grunnlag: FatteVedtakGrunnlag;
@@ -181,7 +182,6 @@ export const Beslutter = ({
                 <HStack align={'baseline'}>
                   <Detail>{`Utkast lagret ${formaterDatoMedTidspunktForFrontend(mellomlagretVurdering.vurdertDato)} (${mellomlagretVurdering.vurdertAv})`}</Detail>
                   <Button
-                    style={{ marginTop: '-5px', marginBottom: '-5px' }}
                     type={'button'}
                     size={'small'}
                     variant={'tertiary'}
@@ -194,6 +194,8 @@ export const Beslutter = ({
                 </HStack>
               )}
             </HStack>
+
+            <TotrinnsvurderingDevtools form={form} />
           </VStack>
         </form>
       )}
