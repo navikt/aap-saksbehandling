@@ -234,6 +234,28 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     expect(capturedRequest).toBeNull();
   });
 
+  it('beholder allerede gjorte endringer når alle opphold velges', async () => {
+    const grunnlag: SøknadOmUtenlandsoppholdGrunnlag = {
+      ...manuellMedVedtattOpphold,
+      vedtatteGodkjente: [
+        { land: 'ESP', fom: '2026-03-01', tom: '2026-03-20', vurderingerMeta: {} },
+        { land: 'ESP', fom: '2026-11-01', tom: '2026-11-10', vurderingerMeta: {} },
+      ],
+    };
+    render(<VurderSøknadUtenlandsopphold grunnlag={grunnlag} behandlingVersjon={0} readOnly={false} />);
+
+    await user.click(screen.getByRole('radio', { name: 'Endre på eksisterende opphold' }));
+    await user.click(screen.getByRole('checkbox', { name: /^Endre opphold i Spania 01\.03\.2026/ }));
+    const tom = screen.getByRole('textbox', { name: 'Til og med' });
+    await user.clear(tom);
+    await user.type(tom, '15.03.2026');
+    await user.click(screen.getByRole('checkbox', { name: /Velg alle/ }));
+
+    expect(
+      screen.getAllByRole('textbox', { name: 'Til og med' }).map((felt) => (felt as HTMLInputElement).value)
+    ).toEqual(['15.03.2026', '10.11.2026']);
+  });
+
   it('krever årsak i en manuell behandling', async () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
 

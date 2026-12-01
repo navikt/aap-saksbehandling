@@ -45,7 +45,14 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
       remove(valgte.indexOf(rad.opphold.fom));
     }
   };
-  const velgAlle = (valgt: boolean) => replace(valgt ? vedtatte.map(tilEndring) : []);
+  const velgAlle = (valgt: boolean) => {
+    const eksisterende = getValues('endringer') ?? [];
+    replace(
+      valgt
+        ? vedtatte.map((rad) => eksisterende.find((e) => e.opprinneligFom === rad.opphold.fom) ?? tilEndring(rad))
+        : []
+    );
+  };
 
   /** Sjekker mot vedtatte opphold som ikke endres, og mot de andre endringene som ikke slettes. */
   const finnOverlapp = (index: number): Periode | undefined => {
