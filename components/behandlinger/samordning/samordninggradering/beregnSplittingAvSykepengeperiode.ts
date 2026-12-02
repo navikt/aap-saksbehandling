@@ -1,6 +1,5 @@
 import { addDays, eachDayOfInterval, isWeekend, subDays } from 'date-fns';
 import { SamordnetYtelse } from 'components/behandlinger/samordning/samordninggradering/SamordningGradering';
-import { erNorskHelligdag } from 'lib/utils/helligdager';
 import { formaterDatoForFrontend, parseDatoFraDatePicker } from 'lib/utils/date';
 
 /**
@@ -164,7 +163,8 @@ function overlapper(en: Periode, annen: Periode): boolean {
 }
 
 function erVirkedag(dato: Date): boolean {
-  return !isWeekend(dato) && !erNorskHelligdag(dato);
+  // Folketrygdloven § 8-11: Helligdager teller også, så lenge de ikke er lørdag eller søndag.
+  return !isWeekend(dato);
 }
 
 export function antallVirkedagerMellom(fom: Date, tom: Date): number {
