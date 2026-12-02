@@ -1,7 +1,7 @@
 'use client';
 
-import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { BodyShort, Button, Dialog, ExpansionCard, HStack, Link, List, Radio, VStack } from '@navikt/ds-react';
+import { BodyShort, Button, Dialog, ExpansionCard, List, Radio, VStack } from '@navikt/ds-react';
+import { EksterneLenkerIVilkårskort } from 'components/vilkaarskort/eksternelenkerivilkårskort/EksterneLenkerIVilkårskort';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
 import { Veiledning } from 'components/veiledning/Veiledning';
@@ -35,10 +35,6 @@ import {
 import { LagretEndringUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/LagretEndringUtenlandsopphold';
 import { UtenlandsoppholdListe } from 'components/behandlinger/utenlandsopphold/UtenlandsoppholdListe';
 import { VedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VedtatteUtenlandsopphold';
-
-const RUNDSKRIV_11_3_URL = 'https://lovdata.no/nav/rundskriv/r11-00#ref/lov/1997-02-28-19/%C2%A711-3';
-const NAVET_11_3_URL =
-  'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A711-3-Oppholdskrav--.aspx';
 
 interface Props {
   grunnlag: SøknadOmUtenlandsoppholdGrunnlag;
@@ -172,14 +168,7 @@ export const VurderSøknadUtenlandsopphold = ({
       }
     >
       <VStack gap="space-24">
-        <HStack gap="space-24">
-          <Link href={RUNDSKRIV_11_3_URL} target="_blank" rel="noopener noreferrer">
-            Rundskriv § 11-3 (lovdata.no) <ExternalLinkIcon aria-hidden />
-          </Link>
-          <Link href={NAVET_11_3_URL} target="_blank" rel="noopener noreferrer">
-            § 11-3 Oppholdskrav (Navet) <ExternalLinkIcon aria-hidden />
-          </Link>
-        </HStack>
+        <EksterneLenkerIVilkårskort steg={'VURDER_SØKNAD_UTENLANDSOPPHOLD'} />
 
         {vedtatte.length > 0 && (
           <ExpansionCard size="small" aria-label="Tidligere opphold">
