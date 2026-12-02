@@ -7,7 +7,6 @@ import {
   ToTrinnsVurderingGrunn,
 } from 'lib/types/types';
 import { Button, Detail, HStack, Label, VStack } from '@navikt/ds-react';
-import { ReactNode } from 'react';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
 import { formaterDatoMedTidspunktForFrontend } from 'lib/utils/date';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
@@ -35,7 +34,6 @@ interface Props {
   grunnlag: FatteVedtakGrunnlag;
   readOnly: boolean;
   behandlingsversjon: number;
-  oppsummeringer: Partial<Record<AvklaringsbehovKode, ReactNode>>;
   initialMellomlagretVurdering?: MellomlagretVurdering;
 }
 
@@ -50,13 +48,7 @@ export interface BeslutterFormFields {
   totrinnsvurderinger: FormFields[];
 }
 
-export const Beslutter = ({
-  grunnlag,
-  readOnly,
-  behandlingsversjon,
-  oppsummeringer,
-  initialMellomlagretVurdering,
-}: Props) => {
+export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, initialMellomlagretVurdering }: Props) => {
   const innloggetBruker = useInnloggetBruker();
   const { behandlingsreferanse } = useParamsMedType();
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
@@ -129,7 +121,7 @@ export const Beslutter = ({
           <FormProvider {...form}>
             {fields.map((field, index) => (
               <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
-                {oppsummeringer[field.definisjon]}
+                <div>Her kommer oppsummering av avklaringsbehovet</div>
                 <BeslutterForm
                   index={index}
                   sendInnBeslutning={sendInnBeslutning}

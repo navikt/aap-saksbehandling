@@ -1,7 +1,4 @@
-import { Suspense } from 'react';
-import { Skeleton } from '@navikt/ds-react';
 import { Beslutter } from 'components/behandlinger/vedtak/beslutter/Beslutter';
-import { OppsummeringMedDataFetching } from 'components/behandlinger/vedtak/beslutter/oppsummering/OppsummeringMedDataFetching';
 import { hentFatteVedtakGrunnlang, hentMellomlagring } from 'lib/services/saksbehandlingservice/saksbehandlingService';
 import { isError } from 'lib/utils/api';
 import { Behovstype } from 'lib/utils/form';
@@ -26,28 +23,19 @@ export const BeslutterMedDataFetching = async ({
     return <ApiException apiResponses={[grunnlag]} />;
   }
 
+  const totalReadOnly = readOnly || !grunnlag.data.harTilgangTilÅSaksbehandle;
   const initialMellomlagretVurdering = await hentMellomlagring(
     behandlingsreferanse,
     Behovstype.FATTE_VEDTAK_KODE,
-    readOnly || !grunnlag.data.harTilgangTilÅSaksbehandle,
+    totalReadOnly,
     !visVentekort
-  );
-
-  const oppsummeringer = Object.fromEntries(
-    grunnlag.data.vurderinger.map(({ definisjon }) => [
-      definisjon,
-      <Suspense key={definisjon} fallback={<Skeleton variant={'rectangle'} height={80} />}>
-        <OppsummeringMedDataFetching behandlingsreferanse={behandlingsreferanse} definisjon={definisjon} />
-      </Suspense>,
-    ])
   );
 
   return (
     <Beslutter
       grunnlag={grunnlag.data}
-      readOnly={readOnly}
+      readOnly={totalReadOnly}
       behandlingsversjon={behandlingsversjon}
-      oppsummeringer={oppsummeringer}
       initialMellomlagretVurdering={initialMellomlagretVurdering}
     />
   );

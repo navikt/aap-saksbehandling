@@ -50,15 +50,7 @@ function mockHooks({ mellomlagretVurdering }: { mellomlagretVurdering?: Mellomla
 }
 
 const renderBeslutter = (props: Partial<React.ComponentProps<typeof Beslutter>> = {}) =>
-  render(
-    <Beslutter
-      grunnlag={lagGrunnlag()}
-      readOnly={false}
-      behandlingsversjon={7}
-      oppsummeringer={{ '5003': <p>Oppsummering sykdom</p>, '5006': <p>Oppsummering bistand</p> }}
-      {...props}
-    />
-  );
+  render(<Beslutter grunnlag={lagGrunnlag()} readOnly={false} behandlingsversjon={7} {...props} />);
 
 const kort = (tittel: string) => within(screen.getByRole('region', { name: tittel }));
 const velg = (tittel: string, valg: 'Ja' | 'Nei') => user.click(kort(tittel).getByRole('radio', { name: valg }));
@@ -70,14 +62,14 @@ afterEach(() => {
 
 describe('Beslutter', () => {
   describe('visning', () => {
-    it('viser ett kort per vurdering med oppsummering', () => {
+    it('viser ett kort per vurdering', () => {
       mockHooks();
       renderBeslutter();
 
       expect(screen.getAllByRole('region')).toHaveLength(3);
-      expect(kort(tittel1).getByText('Oppsummering sykdom')).toBeVisible();
-      expect(kort(tittel2).getByText('Oppsummering bistand')).toBeVisible();
-      expect(kort(tittel3).queryByText(/Oppsummering/)).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: tittel1 })).toBeVisible();
+      expect(screen.getByRole('region', { name: tittel2 })).toBeVisible();
+      expect(screen.getByRole('region', { name: tittel3 })).toBeVisible();
     });
 
     it('viser info til beslutter som har jobbet på behandlingen', () => {
@@ -87,7 +79,6 @@ describe('Beslutter', () => {
           grunnlag={lagGrunnlag({ harGjortVilkårsvurderingerPåBehandling: true })}
           readOnly={false}
           behandlingsversjon={7}
-          oppsummeringer={{}}
         />,
         [Roller.BESLUTTER]
       );
@@ -103,12 +94,7 @@ describe('Beslutter', () => {
     ])('skjuler info når %s', (_, grunnlagOverstyring, erBeslutter) => {
       mockHooks();
       customRenderMedRoller(
-        <Beslutter
-          grunnlag={lagGrunnlag(grunnlagOverstyring)}
-          readOnly={false}
-          behandlingsversjon={7}
-          oppsummeringer={{}}
-        />,
+        <Beslutter grunnlag={lagGrunnlag(grunnlagOverstyring)} readOnly={false} behandlingsversjon={7} />,
         erBeslutter ? [Roller.BESLUTTER] : []
       );
 
