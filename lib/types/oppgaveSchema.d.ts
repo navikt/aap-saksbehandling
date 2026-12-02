@@ -628,6 +628,7 @@ export interface paths {
             | 'AVKLARINGSBEHOV_KODE'
             | 'BEHANDLINGSTYPE'
             | 'BEHANDLING_OPPRETTET'
+            | 'HASTEMARKERT_DATO'
             | 'MAKSDATO_ARENA'
             | 'MAKSDATO_SP'
             | 'OPPRETTET_TIDSPUNKT'
@@ -1659,6 +1660,7 @@ export interface components {
         | '4102'
         | '4201'
         | '4301'
+        | '4401'
         | '5001'
         | '5002'
         | '5003'
@@ -1829,6 +1831,7 @@ export interface components {
         | 'VURDER_OPPHOLDSKRAV'
         | 'VURDER_RETTIGHETSPERIODE'
         | 'VURDER_SYKEPENGEERSTATNING'
+        | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
         | 'VURDER_YRKESSKADE';
       måRevurderesEtterOpphør: boolean;
       /** @enum {string} */
@@ -1956,6 +1959,7 @@ export interface components {
         | 'VURDER_OPPHOLDSKRAV'
         | 'VURDER_RETTIGHETSPERIODE'
         | 'VURDER_SYKEPENGEERSTATNING'
+        | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
         | 'VURDER_YRKESSKADE'
         | null;
       avklaringsbehov: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.AvklaringsbehovHendelseDto'][];
@@ -1970,7 +1974,8 @@ export interface components {
         | 'OppfølgingsBehandling'
         | 'Revurdering'
         | 'SvarFraAndreinstans'
-        | 'Tilbakekreving';
+        | 'Tilbakekreving'
+        | 'Utenlandsopphold';
       erPåVent: boolean;
       gjenståendeSykedager?: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.GjenståendeSykedagerDto'];
       /**
@@ -2028,6 +2033,7 @@ export interface components {
         | 'OPPFØLGINGSOPPGAVE_SAMORDNING_GRADERING'
         | 'SVAR_FRA_KLAGEINSTANS'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UDEFINERT'
         | 'UFØRE_VEDTAK_HENDELSE'
@@ -2159,6 +2165,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
@@ -2275,7 +2282,9 @@ export interface components {
         | 'OPPFØLGINGSBEHANDLING'
         | 'REVURDERING'
         | 'SVAR_FRA_ANDREINSTANS'
-        | 'TILBAKEKREVING';
+        | 'TILBAKEKREVING'
+        | 'UNDER_18'
+        | 'UTENLANDSOPPHOLD';
       /** Format: int64 */
       journalpostId?: number | null;
       saksnummer?: string | null;
@@ -2407,6 +2416,8 @@ export interface components {
         | 'REVURDERING'
         | 'SVAR_FRA_ANDREINSTANS'
         | 'TILBAKEKREVING'
+        | 'UNDER_18'
+        | 'UTENLANDSOPPHOLD'
       )[];
       beskrivelse: string;
       enheter: components['schemas']['no.nav.aap.oppgave.drift.EnhetDriftRequest'][];
@@ -2415,7 +2426,7 @@ export interface components {
       markeringer: components['schemas']['no.nav.aap.oppgave.drift.MarkeringDriftRequest'][];
       navn: string;
       /** @enum {string} */
-      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'KVALITETSSIKRING';
+      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'HASTEMARKERING' | 'KVALITETSSIKRING';
     };
     'no.nav.aap.oppgave.drift.FilterDriftResponse': {
       avklaringsbehov: components['schemas']['no.nav.aap.oppgave.drift.AvklaringsbehovDto'][];
@@ -2441,6 +2452,8 @@ export interface components {
         | 'REVURDERING'
         | 'SVAR_FRA_ANDREINSTANS'
         | 'TILBAKEKREVING'
+        | 'UNDER_18'
+        | 'UTENLANDSOPPHOLD'
       )[];
       beskrivelse: string;
       ekskluderteEnheter: string[];
@@ -2463,7 +2476,7 @@ export interface components {
        */
       opprettetTidspunkt: string;
       /** @enum {string} */
-      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'KVALITETSSIKRING';
+      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'HASTEMARKERING' | 'KVALITETSSIKRING';
     };
     'no.nav.aap.oppgave.drift.MarkeringDriftRequest': {
       /** @enum {string} */
@@ -2589,7 +2602,7 @@ export interface components {
       inneholderTilbakekreving: boolean;
       navn: string;
       /** @enum {string} */
-      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'KVALITETSSIKRING';
+      type: 'ALLE_OPPGAVER' | 'GENERELL' | 'HASTEMARKERING' | 'KVALITETSSIKRING';
     };
     'no.nav.aap.oppgave.hent.OppgavePåBehandlingResponse': {
       /** Format: uuid */
@@ -2704,6 +2717,7 @@ export interface components {
         | 'AVKLARINGSBEHOV_KODE'
         | 'BEHANDLINGSTYPE'
         | 'BEHANDLING_OPPRETTET'
+        | 'HASTEMARKERT_DATO'
         | 'MAKSDATO_ARENA'
         | 'MAKSDATO_SP'
         | 'OPPRETTET_TIDSPUNKT'
@@ -2746,6 +2760,8 @@ export interface components {
             | 'REVURDERING'
             | 'SVAR_FRA_ANDREINSTANS'
             | 'TILBAKEKREVING'
+            | 'UNDER_18'
+            | 'UTENLANDSOPPHOLD'
           )[]
         | null;
     };
@@ -2793,6 +2809,8 @@ export interface components {
         | 'REVURDERING'
         | 'SVAR_FRA_ANDREINSTANS'
         | 'TILBAKEKREVING'
+        | 'UNDER_18'
+        | 'UTENLANDSOPPHOLD'
       )[];
       beløpMerEnn?: number | null;
       beløpMindreEnn?: number | null;
@@ -2922,7 +2940,7 @@ export interface components {
     };
     'no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon': {
       /** @enum {string} */
-      kode: '1337' | '1338' | '1339' | '1340' | '1341' | '1342' | '1343' | '9001';
+      kode: '1337' | '1338' | '1339' | '1340' | '1341' | '1342' | '1343' | '1344' | '1345' | '1347' | '9001';
       kreverToTrinn: boolean;
       løsesAv: (
         | 'BESLUTTER'
@@ -2940,9 +2958,13 @@ export interface components {
         | 'AVKLAR_FORDELING_VIDERESEND'
         | 'AVKLAR_SAK'
         | 'AVKLAR_TEMA'
+        | 'AVKLAR_UNDER18'
+        | 'AVKLAR_UNDER18_SAMTYKKE'
         | 'DIGITALISER_DOKUMENT'
         | 'ENDELIG_JOURNALFØRING'
         | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
+        | 'OPPRETT_UNDER18_SAK'
         | 'OVERLEVER_TIL_FAGSYSTEM'
         | 'SETT_FAGSAK'
         | 'START_BEHANDLING'
@@ -2962,7 +2984,7 @@ export interface components {
       aktivtAvklaringsbehov?: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'];
       avklaringsbehov: components['schemas']['no.nav.aap.postmottak.kontrakt.hendelse.AvklaringsbehovHendelseDto'][];
       /** @enum {string} */
-      behandlingType: 'DokumentHåndtering' | 'Fordeling' | 'Journalføring';
+      behandlingType: 'DokumentHåndtering' | 'Fordeling' | 'Journalføring' | 'Under18';
       /**
        * Format: date-time
        * @example 2025-04-01T12:30:00
