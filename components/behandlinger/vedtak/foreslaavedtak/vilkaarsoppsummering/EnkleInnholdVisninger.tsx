@@ -168,25 +168,23 @@ export const BeregningstidspunktVisning = ({ innhold }: { innhold: Beregningstid
     {innhold.årsak && (
       <SpørsmålOgSvar spørsmål="Årsak til beregningstidspunkt" svar={årsakBeregningstidspunktTekst[innhold.årsak]} />
     )}
+    {innhold.ytterligereNedsattBegrunnelse && (
+      <SpørsmålOgSvar
+        spørsmål="Vurder når brukeren fikk ytterligere nedsatt arbeidsevne"
+        svar={innhold.ytterligereNedsattBegrunnelse}
+      />
+    )}
     {innhold.ytterligereNedsattArbeidsevneDato && (
-      <>
-        {innhold.ytterligereNedsattBegrunnelse && (
-          <SpørsmålOgSvar
-            spørsmål="Vurder når brukeren fikk ytterligere nedsatt arbeidsevne"
-            svar={innhold.ytterligereNedsattBegrunnelse}
-          />
-        )}
-        <SpørsmålOgSvar
-          spørsmål="Datoen da arbeidsevnen ble ytterligere nedsatt"
-          svar={formaterDatoForFrontend(innhold.ytterligereNedsattArbeidsevneDato)}
-        />
-        {innhold.ytterligereNedsattÅrsak && (
-          <SpørsmålOgSvar
-            spørsmål="Årsak til ytterligere nedsatt tidspunkt"
-            svar={årsakYtterligereNedsattTekst[innhold.ytterligereNedsattÅrsak]}
-          />
-        )}
-      </>
+      <SpørsmålOgSvar
+        spørsmål="Datoen da arbeidsevnen ble ytterligere nedsatt"
+        svar={formaterDatoForFrontend(innhold.ytterligereNedsattArbeidsevneDato)}
+      />
+    )}
+    {innhold.ytterligereNedsattÅrsak && (
+      <SpørsmålOgSvar
+        spørsmål="Årsak til ytterligere nedsatt tidspunkt"
+        svar={årsakYtterligereNedsattTekst[innhold.ytterligereNedsattÅrsak]}
+      />
     )}
   </VStack>
 );
@@ -199,7 +197,7 @@ export const YrkesskadeinntektVisning = ({ innhold }: { innhold: Yrkesskadeinnte
           {
             ...innhold.yrkesskade,
             saksnummer: innhold.yrkesskade.saksnummer ?? undefined,
-            skadedato: innhold.yrkesskade.skadedato ?? undefined,
+            skadedato: innhold.yrkesskade.skadedato ?? innhold.yrkesskade.manuellYrkesskadeDato ?? undefined,
             vedtaksdato: innhold.yrkesskade.vedtaksdato ?? undefined,
             skadeart: innhold.yrkesskade.skadeart ?? undefined,
             diagnose: innhold.yrkesskade.diagnose ?? undefined,

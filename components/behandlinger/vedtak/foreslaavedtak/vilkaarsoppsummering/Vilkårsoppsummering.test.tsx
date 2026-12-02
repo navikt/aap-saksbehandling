@@ -265,6 +265,45 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByText('Har brukeren søkt om uføretrygd?')).toBeVisible();
   });
 
+  it('viser nei-svar om Lånekassen og utelater ubesvarte oppfølgingsspørsmål for student', async () => {
+    const user = userEvent.setup();
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              avklaringsbehovKode: '5037',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  status: 'IKKE_OPPFYLT',
+                  erNy: true,
+                  innhold: {
+                    type: 'StudentInnhold',
+                    begrunnelse: 'Studiet er ikke godkjent.',
+                    harAvbruttStudie: true,
+                    godkjentStudieAvLånekassen: false,
+                    bidiagnoser: [],
+                  },
+                  tidligereVurderinger: [],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+    await åpnePerioder(user);
+
+    const spørsmål = screen.getByText('Er studiet godkjent av Lånekassen?');
+    expect(spørsmål.nextElementSibling).toHaveTextContent('nei');
+    expect(screen.queryByText('Er studiet avbrutt pga sykdom eller skade?')).not.toBeInTheDocument();
+    expect(screen.queryByText('Har brukeren behov for behandling for å gjenoppta studiet?')).not.toBeInTheDocument();
+    expect(screen.queryByText('Ikke besvart')).not.toBeInTheDocument();
+  });
+
   it('viser spørsmål og svar for yrkesskade', async () => {
     const user = userEvent.setup();
     customRender(

@@ -141,6 +141,7 @@ function Periodevisning({
   if (!periode.fom) {
     return (
       <VStack gap="space-8">
+        <VurderingStatusTag status={mapStatus(periode.status)} />
         <VurderingDetaljer periode={periode} visInnhold={visInnhold} />
         <VStack align="end">
           <VurdertAvAnsattDetail vurdertAv={periode.vurdertAv ?? undefined} variant={'VURDERING'} />

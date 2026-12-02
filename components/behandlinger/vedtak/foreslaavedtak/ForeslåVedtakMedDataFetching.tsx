@@ -22,9 +22,7 @@ export const ForeslåVedtakMedDataFetching = async ({ behandlingVersjon, behandl
   const [grunnlag, vilkårsoppsummeringResponse, foreløpigBehandlingsutfallResponse, samordningGrunnlagResponse] =
     await Promise.all([
       hentForeslåVedtakGrunnlag(behandlingsreferanse),
-      visVilkårsoppsummering
-        ? hentVilkårsoppsummering(behandlingsreferanse).catch(() => undefined)
-        : Promise.resolve(undefined),
+      visVilkårsoppsummering ? hentVilkårsoppsummering(behandlingsreferanse) : Promise.resolve(undefined),
       visVilkårsoppsummering
         ? hentForeløpigBehandlingsutfall(behandlingsreferanse, 'SYKDOMSVURDERING_BREV', 'VURDER_ALDER').catch(
             () => undefined
@@ -34,8 +32,8 @@ export const ForeslåVedtakMedDataFetching = async ({ behandlingVersjon, behandl
         ? hentSamordningGraderingGrunnlag(behandlingsreferanse).catch(() => undefined)
         : Promise.resolve(undefined),
     ]);
-  if (isError(grunnlag)) {
-    return <ApiException apiResponses={[grunnlag]} />;
+  if (isError(grunnlag) || isError(vilkårsoppsummeringResponse)) {
+    return <ApiException apiResponses={[grunnlag, vilkårsoppsummeringResponse].filter(isError)} />;
   }
 
   const visRettighetsperiodeOverskrift = unleashService.isEnabled('VedtaksperiodeBeslutter');
