@@ -62,7 +62,7 @@ const renderBeslutter = (props: Partial<React.ComponentProps<typeof Beslutter>> 
 
 const kort = (tittel: string) => within(screen.getByRole('region', { name: tittel }));
 const velg = (tittel: string, valg: 'Ja' | 'Nei') => user.click(kort(tittel).getByRole('radio', { name: valg }));
-const bekreftAlt = () => user.click(screen.getByRole('button', { name: 'Bekreft alt' }));
+const sendInn = () => user.click(screen.getByRole('button', { name: /^(Beslutt vedtak|Returner)$/ }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -113,6 +113,34 @@ describe('Beslutter', () => {
       );
 
       expect(screen.queryByText(/kan ikke være beslutter/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('send inn-knapp', () => {
+    it('heter Beslutt vedtak når ingen vurderinger er underkjent', async () => {
+      mockHooks();
+      renderBeslutter();
+      expect(screen.getByRole('button', { name: 'Beslutt vedtak' })).toBeVisible();
+
+      await velg(tittel1, 'Ja');
+
+      expect(screen.getByRole('button', { name: 'Beslutt vedtak' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Returner' })).not.toBeInTheDocument();
+    });
+
+    it('heter Returner når minst én vurdering er underkjent', async () => {
+      mockHooks();
+      renderBeslutter();
+
+      await velg(tittel1, 'Ja');
+      await velg(tittel2, 'Nei');
+
+      expect(screen.getByRole('button', { name: 'Returner' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: 'Beslutt vedtak' })).not.toBeInTheDocument();
+
+      await velg(tittel2, 'Ja');
+
+      expect(screen.getByRole('button', { name: 'Beslutt vedtak' })).toBeVisible();
     });
   });
 
@@ -195,7 +223,7 @@ describe('Beslutter', () => {
       const { løsAvklaringsbehov } = mockHooks();
       renderBeslutter();
 
-      await bekreftAlt();
+      await sendInn();
 
       expect(await screen.findByText('Du må gjøre minst én vurdering.')).toBeVisible();
       expect(løsAvklaringsbehov).not.toHaveBeenCalled();
@@ -206,7 +234,7 @@ describe('Beslutter', () => {
       renderBeslutter();
 
       await velg(tittel1, 'Ja');
-      await bekreftAlt();
+      await sendInn();
 
       expect(
         await kort(tittel2).findByText(`Du må ta stilling til ${tittel2} hvis du ikke underkjenner.`)
@@ -224,7 +252,7 @@ describe('Beslutter', () => {
       await velg(tittel2, 'Nei');
       await user.type(kort(tittel2).getByRole('textbox', { name: 'Begrunnelse for retur' }), 'Mangler');
       await user.click(kort(tittel2).getByRole('checkbox', { name: 'Annen returårsak' }));
-      await bekreftAlt();
+      await sendInn();
 
       await waitFor(() => expect(løsAvklaringsbehov).toHaveBeenCalledTimes(1));
       expect(screen.queryByText(/Du må ta stilling til/)).not.toBeInTheDocument();
@@ -235,7 +263,7 @@ describe('Beslutter', () => {
       renderBeslutter();
 
       await velg(tittel1, 'Nei');
-      await bekreftAlt();
+      await sendInn();
 
       expect(await kort(tittel1).findByText('Du må gi en begrunnelse')).toBeVisible();
       expect(kort(tittel1).getByText('Du må oppgi en årsak')).toBeVisible();
@@ -251,7 +279,7 @@ describe('Beslutter', () => {
       await velg(tittel1, 'Ja');
       await velg(tittel2, 'Ja');
       await velg(tittel3, 'Ja');
-      await bekreftAlt();
+      await sendInn();
 
       await waitFor(() => expect(løsAvklaringsbehov).toHaveBeenCalledTimes(1));
       expect(løsAvklaringsbehov).toHaveBeenCalledWith(
@@ -280,7 +308,7 @@ describe('Beslutter', () => {
       await user.type(kort(tittel2).getByRole('textbox', { name: 'Begrunnelse for retur' }), 'Feil resultat');
       await user.click(kort(tittel2).getByRole('checkbox', { name: 'Feil resultat i vedtaket' }));
       await user.click(kort(tittel2).getByRole('checkbox', { name: 'Annen returårsak' }));
-      await bekreftAlt();
+      await sendInn();
 
       await waitFor(() => expect(løsAvklaringsbehov).toHaveBeenCalledTimes(1));
       expect(løsAvklaringsbehov.mock.calls[0][0].behov.vurderinger).toEqual([

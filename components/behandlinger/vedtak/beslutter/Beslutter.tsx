@@ -114,6 +114,8 @@ export const Beslutter = ({
     løsAvklaringsbehov(behovParams, nullstillMellomlagretVurdering);
   });
 
+  const skalReturnere = form.watch('totrinnsvurderinger').some((vurdering) => vurdering.godkjent === JaEllerNei.Nei);
+
   const formErrors = hentFeilmeldingerForForm(form.formState.errors);
 
   return (
@@ -143,7 +145,7 @@ export const Beslutter = ({
           <FormErrorSummary errorList={formErrors} />
           <HStack justify={'space-between'} align={'baseline'}>
             <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
-              Bekreft alt
+              {skalReturnere ? 'Returner' : 'Beslutt vedtak'}
             </Button>
 
             {mellomlagretVurdering && (
