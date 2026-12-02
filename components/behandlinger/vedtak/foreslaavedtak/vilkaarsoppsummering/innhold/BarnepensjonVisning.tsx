@@ -2,17 +2,13 @@
 
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { BarnepensjonInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoMedMånedOgÅr } from 'lib/utils/date';
 import { formaterTilNok } from 'lib/utils/string';
 import { beregnDagsats } from 'components/behandlinger/samordning/barnepensjon/BarnepensjonTabell';
 
-const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
+export const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
       spørsmål="Vurder samordning med barnepensjon"
@@ -46,13 +42,4 @@ const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
       </VStack>
     )}
   </VStack>
-);
-
-export const SamordningBarnepensjonKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold }) =>
-      innhold.type === 'BarnepensjonInnhold' ? <BarnepensjonVisning innhold={innhold} /> : null
-    }
-  />
 );

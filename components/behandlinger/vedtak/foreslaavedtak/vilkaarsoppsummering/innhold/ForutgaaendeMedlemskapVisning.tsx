@@ -1,10 +1,6 @@
 'use client';
 
 import { VStack } from '@navikt/ds-react';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { ForutgåendeMedlemskapInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
@@ -25,7 +21,7 @@ function unntaksvilkårSvar(innhold: ForutgåendeMedlemskapInnhold): string {
   return 'Nei';
 }
 
-const ForutgåendeMedlemskapVisning = ({
+export const ForutgåendeMedlemskapVisning = ({
   innhold,
   fom,
 }: {
@@ -43,16 +39,4 @@ const ForutgåendeMedlemskapVisning = ({
       <SpørsmålOgSvar spørsmål="Oppfyller brukeren noen av unntaksvilkårene?" svar={unntaksvilkårSvar(innhold)} />
     )}
   </VStack>
-);
-
-/** Forutgående medlemskap. Brukes også ved manuell overstyring. */
-export const ForutgåendeMedlemskapKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold, fom }) =>
-      innhold.type === 'ForutgåendeMedlemskapInnhold' ? (
-        <ForutgåendeMedlemskapVisning innhold={innhold} fom={fom} />
-      ) : null
-    }
-  />
 );

@@ -2,15 +2,11 @@
 
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { SamordningUføreInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-const SamordningUføreVisning = ({ innhold }: { innhold: SamordningUføreInnhold }) => (
+export const SamordningUføreVisning = ({ innhold }: { innhold: SamordningUføreInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
       spørsmål="Vurder uføregraden som skal samordnes med AAP"
@@ -38,13 +34,4 @@ const SamordningUføreVisning = ({ innhold }: { innhold: SamordningUføreInnhold
       </VStack>
     )}
   </VStack>
-);
-
-export const SamordningUføreKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold }) =>
-      innhold.type === 'SamordningUføreInnhold' ? <SamordningUføreVisning innhold={innhold} /> : null
-    }
-  />
 );

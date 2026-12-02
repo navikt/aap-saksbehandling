@@ -8,10 +8,6 @@ import { useSak } from 'hooks/SakHook';
 import type { SamordningGraderingGrunnlag } from 'lib/types/types';
 import { parse } from 'date-fns';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { SamordningGraderingInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
@@ -51,7 +47,7 @@ const FolketrygdytelserTabell = ({ ytelser }: { ytelser: SamordningGraderingGrun
   </VStack>
 );
 
-const SamordningGraderingVisning = ({
+export const SamordningGraderingVisning = ({
   innhold,
   grunnlag,
 }: {
@@ -122,14 +118,3 @@ const SamordningGraderingVisning = ({
     </VStack>
   );
 };
-
-export const SamordningGraderingKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold }) =>
-      innhold.type === 'SamordningGraderingInnhold' ? (
-        <SamordningGraderingVisning innhold={innhold} grunnlag={props.samordningGrunnlag} />
-      ) : null
-    }
-  />
-);

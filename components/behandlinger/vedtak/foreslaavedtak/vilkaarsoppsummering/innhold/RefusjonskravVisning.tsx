@@ -2,16 +2,12 @@
 
 import { BodyShort, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { RefusjonskravInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterPeriode } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
-const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) => (
+export const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) => (
   <VStack gap="space-16">
     {innhold.ytelser.length > 0 && (
       <VStack gap="space-8">
@@ -50,13 +46,4 @@ const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) =>
       svar={getJaNeiEllerIkkeBesvart(innhold.skalEtterbetalingHoldesIgjen)}
     />
   </VStack>
-);
-
-export const SamordningRefusjonskravKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold }) =>
-      innhold.type === 'RefusjonskravInnhold' ? <RefusjonskravVisning innhold={innhold} /> : null
-    }
-  />
 );

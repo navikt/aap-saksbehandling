@@ -2,23 +2,20 @@
 
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import {
-  KortProps,
-  KortRamme,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/KortRamme';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { SykestipendInnhold } from 'lib/types/vilkaarsoppsummering';
+import type { AndreStatligeYtelserInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
+import { storForbokstavOgMellomromForUnderstrek } from 'lib/utils/string';
 
-const SykestipendVisning = ({ innhold }: { innhold: SykestipendInnhold }) => (
+export const AndreStatligeYtelserVisning = ({ innhold }: { innhold: AndreStatligeYtelserInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
-      spørsmål="Vurder om brukeren har rett til sykestipend"
+      spørsmål="Vurder om brukeren har andre statlige ytelser som kan gi fradrag fra AAP etterbetaling."
       svar={innhold.begrunnelse || 'Ingen begrunnelse på behandling funnet'}
     />
     {innhold.perioder.length > 0 && (
       <VStack gap="space-8">
-        <Label size="small">Perioder med sykestipend</Label>
+        <Label size="small">Ytelser og perioder for utbetaling</Label>
         <TableStyled>
           <Table.Header>
             <Table.Row>
@@ -28,8 +25,10 @@ const SykestipendVisning = ({ innhold }: { innhold: SykestipendInnhold }) => (
           </Table.Header>
           <Table.Body>
             {innhold.perioder.map((periode, index) => (
-              <Table.Row key={`${periode.fom}-${index}`}>
-                <Table.DataCell textSize="small">Sykestipend inkludert karanteneperiode</Table.DataCell>
+              <Table.Row key={`${periode.ytelse}-${periode.fom}-${index}`}>
+                <Table.DataCell textSize="small">
+                  {storForbokstavOgMellomromForUnderstrek(periode.ytelse)}
+                </Table.DataCell>
                 <Table.DataCell textSize="small">
                   {formaterDatoForFrontend(periode.fom)} - {formaterDatoForFrontend(periode.tom)}
                 </Table.DataCell>
@@ -40,13 +39,4 @@ const SykestipendVisning = ({ innhold }: { innhold: SykestipendInnhold }) => (
       </VStack>
     )}
   </VStack>
-);
-
-export const SamordningSykestipendKort = (props: KortProps) => (
-  <KortRamme
-    {...props}
-    visInnhold={({ innhold }) =>
-      innhold.type === 'SykestipendInnhold' ? <SykestipendVisning innhold={innhold} /> : null
-    }
-  />
 );
