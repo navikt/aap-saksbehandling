@@ -5,7 +5,6 @@ import { BehandlingFlytOgTilstand } from 'lib/types/types';
 import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
 import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
-import { unleashService } from 'lib/services/unleash/unleashService';
 
 interface Props {
   behandlingsreferanse: string;
@@ -13,8 +12,10 @@ interface Props {
 }
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
-  const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak');
-  const nyBeslutterKomponentEnabled = unleashService.isEnabled('NyBeslutterKomponent');
+  const aktivtSteg = flyt.aktivtSteg;
+  const skalViseBeslutter = unleashService.isEnabled('NyBeslutterKomponent') && aktivtSteg === 'FATTE_VEDTAK';
+  const skalViseOppsummmering =
+    unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && aktivtSteg === 'FORESLÅ_VEDTAK';
 
   return (
     <GruppeSteg
@@ -36,12 +37,12 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
           <VilkaarsOppsummeringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
         </StegSuspense>
       )}
-      {nyBeslutterKomponentEnabled && (
+      {skalViseBeslutter && (
         <StegSuspense>
           <BeslutterMedDataFetching
             behandlingsreferanse={behandlingsreferanse}
             readOnly={flyt.visning.beslutterReadOnly}
-            behandlingsversjon={behandlingVersjon}
+            behandlingsversjon={flyt.behandlingVersjon}
             visVentekort={flyt.visning.visVentekort}
           />
         </StegSuspense>
