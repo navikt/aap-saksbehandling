@@ -128,88 +128,6 @@ export const LedigeOppgaverTabell = ({
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {oppgaver.map((oppgave, i) => (
-            <Table.Row key={`oppgave-${i}`}>
-              <Table.DataCell textSize={'small'}>
-                {oppgave.behandlingskontekst.saksnummer ? (
-                  <AkselLink
-                    as={Link}
-                    prefetch={false}
-                    href={`/saksbehandling/sak/${oppgave.behandlingskontekst.saksnummer}`}
-                  >
-                    {storForbokstavIHvertOrd(oppgave.personOgEnhet.personNavn)}
-                  </AkselLink>
-                ) : (
-                  <span>{storForbokstavIHvertOrd(oppgave.personOgEnhet.personNavn)}</span>
-                )}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                <CopyButton
-                  copyText={oppgave.personOgEnhet.personIdent}
-                  size="xsmall"
-                  text={oppgave.personOgEnhet.personIdent}
-                  iconPosition="right"
-                />
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {oppgave.behandlingskontekst.saksnummer || oppgave.behandlingskontekst.journalpostId}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {mapTilOppgaveBehandlingstypeTekst(oppgave.behandlingskontekst.behandlingstype)}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>{formaterDatoForFrontend(oppgave.behandlingOpprettet)}</Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {oppgave.årsakTilOpprettelse != null
-                  ? mapTilÅrsakTilOpprettelseTilTekst(oppgave.årsakTilOpprettelse as ÅrsakTilOpprettelse)
-                  : ''}
-              </Table.DataCell>
-              <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
-                <Tooltip
-                  content={oppgave.vurderingsbehov
-                    .map((årsak) => formaterVurderingsbehov(årsak as VurderingsbehovIntern))
-                    .join(', ')}
-                >
-                  <BodyShort truncate size={'small'}>
-                    {oppgave.vurderingsbehov
-                      .map((årsak) => formaterVurderingsbehov(årsak as VurderingsbehovIntern))
-                      .join(', ')}
-                  </BodyShort>
-                </Tooltip>
-              </Table.DataCell>
-              <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
-                {aktivKø?.type === 'KVALITETSSIKRING' ? (
-                  (oppgave.personOgEnhet.enhetForrigeOppgave?.navn ?? '-')
-                ) : (
-                  <Tooltip content={mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}>
-                    <BodyShort truncate size={'small'}>
-                      {mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}
-                    </BodyShort>
-                  </Tooltip>
-                )}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
-              </Table.DataCell>
-              {visMaksdatoSykepenger && (
-                <Table.DataCell textSize={'small'}>
-                  {erNySakEtterOpphørKø
-                    ? utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)
-                    : utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
-                </Table.DataCell>
-              )}
-              {erNySakEtterOpphørKø && (
-                <Table.DataCell textSize={'small'}>
-                  {utledKravdatoFraArena(oppgave.nySakEtterOpphørArena)}
-                </Table.DataCell>
-              )}
-
-              {visBeløpKolonne && (
-                <Table.DataCell textSize={'small'}>
-                  {oppgave.behandlingskontekst.behandlingstype === 'TILBAKEKREVING'
-                    ? formaterTilNok(oppgave.tilbakekrevingsVars?.tilbakekrevings_beløp)
-                    : ''}
-                </Table.DataCell>
-              )}
           {oppgaver.map((oppgave, i) => {
             const hastemarkertTidspunkt = oppgave.oppgavelisteTags.markeringer.find(
               (markering) => markering.markeringType === 'HASTER'
@@ -281,7 +199,14 @@ export const LedigeOppgaverTabell = ({
                 </Table.DataCell>
                 {visMaksdatoSykepenger && (
                   <Table.DataCell textSize={'small'}>
-                    {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                    {erNySakEtterOpphørKø
+                      ? utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)
+                      : utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                  </Table.DataCell>
+                )}
+                {erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledKravdatoFraArena(oppgave.nySakEtterOpphørArena)}
                   </Table.DataCell>
                 )}
                 {visBeløpKolonne && (
