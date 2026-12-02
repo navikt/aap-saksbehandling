@@ -115,10 +115,10 @@ export function validerUtfall(form: SøknadUtenlandsoppholdForm): string | undef
     return 'Du må registrere minst ett godkjent opphold';
   }
   if (form.utfall === 'UNDERKJENT' && form.underkjente.length === 0) {
-    return 'Du må registrere minst ett ikke godkjent opphold';
+    return 'Du må registrere minst ett ikke-godkjent opphold';
   }
   if (form.utfall === 'DELVIS_GODKJENT' && (form.godkjente.length === 0 || form.underkjente.length === 0)) {
-    return 'Ved delvis godkjenning må du registrere minst ett godkjent og ett ikke godkjent opphold';
+    return 'Ved delvis godkjenning må du registrere minst ett godkjent og ett ikke-godkjent opphold';
   }
 }
 

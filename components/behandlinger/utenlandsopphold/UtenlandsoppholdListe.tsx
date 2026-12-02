@@ -35,9 +35,9 @@ const tekster: Record<Oppholdsliste, { tittel: string; tomListe: string; leggTil
     leggTil: 'Legg til godkjent opphold',
   },
   underkjente: {
-    tittel: 'Registrer ikke godkjent utenlandsopphold',
-    tomListe: 'Ingen ikke godkjente opphold er registrert.',
-    leggTil: 'Legg til ikke godkjent opphold',
+    tittel: 'Registrer ikke-godkjent utenlandsopphold',
+    tomListe: 'Ingen ikke-godkjente opphold er registrert.',
+    leggTil: 'Legg til ikke-godkjent opphold',
   },
 };
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { ExpansionCard, HStack, Link, Radio, VStack } from '@navikt/ds-react';
+import { ExpansionCard, HStack, Link, List, Radio, VStack } from '@navikt/ds-react';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
 import { Veiledning } from 'components/veiledning/Veiledning';
@@ -222,15 +222,15 @@ export const VurderSøknadUtenlandsopphold = ({
                     <Veiledning
                       defaultOpen={false}
                       tekst={
-                        <ul>
-                          <li>Har brukeren søkt om utenlandsopphold?</li>
-                          <li>Har brukeren søkt om utenlandsoppholdet på forhånd?</li>
-                          <li>
+                        <List size={'small'}>
+                          <List.Item>Har brukeren søkt om utenlandsopphold?</List.Item>
+                          <List.Item>Har brukeren søkt om utenlandsoppholdet på forhånd?</List.Item>
+                          <List.Item>
                             Er perioden brukeren søker om innenfor perioden på fire uker per kalenderår (28 dager)?
-                          </li>
-                          <li>Er oppholdet forenlig med gjennomføringen av den fastsatte aktiviteten?</li>
-                          <li>Hindrer oppholdet Arbeids- og velferdsetatens oppfølging og kontroll?</li>
-                        </ul>
+                          </List.Item>
+                          <List.Item>Er oppholdet forenlig med gjennomføringen av den fastsatte aktiviteten?</List.Item>
+                          <List.Item>Hindrer oppholdet Arbeids- og velferdsetatens oppfølging og kontroll?</List.Item>
+                        </List>
                       }
                     />
                   }

@@ -133,7 +133,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await velgUtfall('Nei, ikke godkjent');
 
     expect(screen.queryByRole('button', { name: 'Legg til godkjent opphold' })).not.toBeInTheDocument();
-    await leggTilOpphold('Legg til ikke godkjent opphold', 'Brasil', '01.11.2026', '05.11.2026');
+    await leggTilOpphold('Legg til ikke-godkjent opphold', 'Brasil', '01.11.2026', '05.11.2026');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Til hinder for aktivitet');
     await user.click(screen.getByRole('button', { name: 'Bekreft' }));
 
@@ -146,7 +146,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     });
   });
 
-  it('krever minst ett godkjent og ett ikke godkjent opphold ved delvis godkjenning', async () => {
+  it('krever minst ett godkjent og ett ikke-godkjent opphold ved delvis godkjenning', async () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={tomtGrunnlag} behandlingVersjon={0} readOnly={false} />);
 
     await velgUtfall('Delvis godkjent');
@@ -157,7 +157,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     expect(
       (
         await screen.findAllByText(
-          'Ved delvis godkjenning må du registrere minst ett godkjent og ett ikke godkjent opphold'
+          'Ved delvis godkjenning må du registrere minst ett godkjent og ett ikke-godkjent opphold'
         )
       )[0]
     ).toBeVisible();
