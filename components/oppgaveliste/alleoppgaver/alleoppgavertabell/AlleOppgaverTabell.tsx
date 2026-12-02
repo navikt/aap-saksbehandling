@@ -111,7 +111,7 @@ export const AlleOppgaverTabell = ({
                 Beløp
               </Table.ColumnHeader>
             )}
-            {aktivKø?.type == 'HASTEMARKERING' && (
+            {aktivKø?.type === 'HASTEMARKERING' && (
               <Table.ColumnHeader sortKey={'HASTEMARKERT_DATO'} sortable={true}>
                 Hastemarkering opprettet
               </Table.ColumnHeader>
