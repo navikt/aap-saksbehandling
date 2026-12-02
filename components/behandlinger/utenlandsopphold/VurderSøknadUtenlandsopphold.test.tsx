@@ -38,6 +38,15 @@ async function velgUtfall(utfall: 'Ja, godkjent' | 'Nei, ikke godkjent' | 'Delvi
   await user.click(screen.getByRole('radio', { name: utfall }));
 }
 
+const skjemaKnapp = () => screen.getByRole('button', { name: /^(Bekreft|Lagre .*|Send vedtak .*)$/ });
+
+async function send() {
+  const knapp = skjemaKnapp();
+  await user.click(knapp);
+  const dialog = await screen.findByRole('dialog');
+  await user.click(within(dialog).getByRole('button', { name: knapp.textContent }));
+}
+
 async function leggTilOpphold(knapp: string, land: string, fom: string, tom: string) {
   await user.click(screen.getByRole('button', { name: knapp }));
   const landvelgere = screen.getAllByRole('combobox', { name: 'Hvilket land skal brukeren oppholde seg i?' });
@@ -83,7 +92,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await leggTilGodkjentOpphold('Brasil', '01.11.2026', '22.11.2026');
     expect(screen.getByText('Oppholdets lengde: 22 dager')).toBeVisible();
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Ferie hos familie');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await send();
 
     expect(capturedRequest).toMatchObject({
       behov: {
@@ -104,7 +113,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await velgUtfall('Ja, godkjent');
     await leggTilGodkjentOpphold('Brasil', '20.03.2026', '25.03.2026');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Begrunnelse');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await user.click(skjemaKnapp());
 
     expect(
       (await screen.findAllByText('Oppholdet overlapper med et annet opphold (01.03.2026–20.03.2026)'))[0]
@@ -135,7 +144,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     expect(screen.queryByRole('button', { name: 'Legg til godkjent opphold' })).not.toBeInTheDocument();
     await leggTilOpphold('Legg til ikke-godkjent opphold', 'Brasil', '01.11.2026', '05.11.2026');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Til hinder for aktivitet');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await send();
 
     expect(capturedRequest).toMatchObject({
       behov: {
@@ -152,7 +161,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await velgUtfall('Delvis godkjent');
     await leggTilGodkjentOpphold('Brasil', '01.11.2026', '05.11.2026');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Delvis');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await user.click(skjemaKnapp());
 
     expect(
       (
@@ -192,7 +201,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await user.type(tom, '15.03.2026');
     await user.click(screen.getByRole('radio', { name: 'Ikke godkjent' }));
     await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Feil dato');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await send();
 
     expect(capturedRequest).toMatchObject({
       behov: {
@@ -212,7 +221,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Slett oppholdet' }));
     expect(screen.queryByRole('textbox', { name: 'Til og med' })).not.toBeInTheDocument();
     await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Reiste ikke');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await send();
 
     expect(capturedRequest).toMatchObject({
       behov: { utfall: 'ENDRET', nyeGodkjente: [], nyeUnderkjente: [], slettede: ['2026-03-01'] },
@@ -224,7 +233,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Endre på eksisterende opphold' }));
     await user.type(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Endring');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await user.click(skjemaKnapp());
 
     expect((await screen.findAllByText('Du må velge minst ett tidligere opphold som skal endres'))[0]).toBeVisible();
     expect(capturedRequest).toBeNull();
@@ -256,7 +265,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
 
     expect(screen.queryByRole('radio', { name: 'Ja, godkjent' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await user.click(skjemaKnapp());
 
     expect((await screen.findAllByText('Du må velge årsak'))[0]).toBeVisible();
     expect(capturedRequest).toBeNull();
@@ -267,7 +276,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
 
     await velgUtfall('Ja, godkjent');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Begrunnelse');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await user.click(skjemaKnapp());
 
     expect((await screen.findAllByText('Du må registrere minst ett godkjent opphold'))[0]).toBeVisible();
     expect(capturedRequest).toBeNull();
@@ -280,7 +289,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
 
     await velgUtfall('Ingen endring');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Ingenting å endre');
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+    await send();
 
     expect(capturedRequest).toMatchObject({
       behov: {

@@ -1,7 +1,7 @@
 'use client';
 
 import { ExternalLinkIcon } from '@navikt/aksel-icons';
-import { ExpansionCard, HStack, Link, List, Radio, VStack } from '@navikt/ds-react';
+import { BodyShort, Button, Dialog, ExpansionCard, HStack, Link, List, Radio, VStack } from '@navikt/ds-react';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
 import { Veiledning } from 'components/veiledning/Veiledning';
@@ -13,7 +13,7 @@ import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook
 import { MellomlagretVurdering, SøknadOmUtenlandsoppholdGrunnlag } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
-import { SubmitEvent } from 'react';
+import { SubmitEvent, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { DagerGodkjentPerKalenderår } from 'components/behandlinger/utenlandsopphold/DagerGodkjentPerKalenderår';
@@ -107,25 +107,34 @@ export const VurderSøknadUtenlandsopphold = ({
     ...gyldigePerioder(beholdteEndringer),
   ];
 
+  const [skjemaTilBekreftelse, setSkjemaTilBekreftelse] = useState<SøknadUtenlandsoppholdForm>();
+
+  const knappTekst = utledKnappTekst(endre, utfall);
+
   const handleSubmit = (event: SubmitEvent) => {
-    form.handleSubmit((data) => {
-      løsAvklaringsbehov(
-        {
-          behandlingVersjon,
-          referanse: behandlingsreferanse,
-          behov: {
-            behovstype: Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE,
-            ...tilInnsending(data),
-            begrunnelse: data.begrunnelse,
-          },
+    form.handleSubmit((data) => setSkjemaTilBekreftelse(data))(event);
+  };
+
+  const bekreftInnsending = () => {
+    const data = skjemaTilBekreftelse;
+    if (!data) return;
+    løsAvklaringsbehov(
+      {
+        behandlingVersjon,
+        referanse: behandlingsreferanse,
+        behov: {
+          behovstype: Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE,
+          ...tilInnsending(data),
+          begrunnelse: data.begrunnelse,
         },
-        () => {
-          loggUmamiVarighet('STEG_SØKNAD_UTENLANDSOPPHOLD_VARIGHET', umamiStartTidspunkt, Date.now());
-          nullstillMellomlagretVurdering();
-          visningActions.onBekreftClick();
-        }
-      );
-    })(event);
+      },
+      () => {
+        loggUmamiVarighet('STEG_SØKNAD_UTENLANDSOPPHOLD_VARIGHET', umamiStartTidspunkt, Date.now());
+        nullstillMellomlagretVurdering();
+        setSkjemaTilBekreftelse(undefined);
+        visningActions.onBekreftClick();
+      }
+    );
   };
 
   const begrunnelse = (
@@ -145,6 +154,7 @@ export const VurderSøknadUtenlandsopphold = ({
       steg="VURDER_SØKNAD_UTENLANDSOPPHOLD"
       vilkårTilhørerNavKontor={true}
       onSubmit={handleSubmit}
+      knappTekst={knappTekst}
       status={løsAvklaringsbehovStatus}
       isLoading={løsAvklaringsbehovIsLoading}
       løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
@@ -272,7 +282,64 @@ export const VurderSøknadUtenlandsopphold = ({
             )}
           </>
         )}
+
+        <Dialog
+          open={skjemaTilBekreftelse !== undefined}
+          onOpenChange={(open) => {
+            if (!open) setSkjemaTilBekreftelse(undefined);
+          }}
+        >
+          <Dialog.Popup closeOnOutsideClick={false}>
+            <Dialog.Header>
+              <Dialog.Title>{knappTekst}</Dialog.Title>
+            </Dialog.Header>
+            <Dialog.Body>
+              <BodyShort>{utledDialogtekst(knappTekst, endre, utfall)}</BodyShort>
+            </Dialog.Body>
+            <Dialog.Footer>
+              <Button type="button" variant="secondary" onClick={() => setSkjemaTilBekreftelse(undefined)}>
+                Avbryt
+              </Button>
+              <Button type="button" onClick={bekreftInnsending} loading={løsAvklaringsbehovIsLoading}>
+                {knappTekst}
+              </Button>
+            </Dialog.Footer>
+          </Dialog.Popup>
+        </Dialog>
       </VStack>
     </VilkårskortMedFormOgMellomlagring>
   );
+};
+
+const utledKnappTekst = (endre: boolean, utfall: SøknadUtenlandsoppholdForm['utfall']): string => {
+  if (endre) return 'Lagre endring og avslutt';
+  switch (utfall) {
+    case 'GODKJENT':
+      return 'Send vedtak om innvilgelse';
+    case 'UNDERKJENT':
+      return 'Send vedtak om avslag';
+    case 'DELVIS_GODKJENT':
+      return 'Send vedtak om delvis innvilgelse';
+    case 'INGEN_ENDRING':
+      return 'Lagre og avslutt';
+    default:
+      return 'Bekreft';
+  }
+};
+
+const utledDialogtekst = (knappTekst: string, endre: boolean, utfall: SøknadUtenlandsoppholdForm['utfall']): string => {
+  const trykker = `Når du trykker «${knappTekst}»`;
+  if (endre) {
+    return `${trykker} lagres endringene i de tidligere oppholdene, og behandlingen avsluttes. Det sendes ikke brev til bruker.`;
+  }
+  switch (utfall) {
+    case 'GODKJENT':
+      return `${trykker} sendes innvilgelsesbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
+    case 'UNDERKJENT':
+      return `${trykker} sendes avslagsbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
+    case 'DELVIS_GODKJENT':
+      return `${trykker} sendes brevet om delvis innvilgelse direkte til bruker med teksten fra den individuelle begrunnelsen.`;
+    default:
+      return `${trykker} avsluttes behandlingen uten at det sendes brev til bruker.`;
+  }
 };
