@@ -10,6 +10,7 @@ import { Behovstype } from 'lib/utils/form';
 
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { ToTrinnsvurdering } from 'components/totrinnsvurdering/ToTrinnsvurdering';
+import { unleashService } from 'lib/services/unleash/unleashService';
 
 interface Props {
   behandlingsreferanse: string;
@@ -27,7 +28,8 @@ export const ToTrinnsvurderingMedDataFetching = async ({ behandlingsreferanse }:
     return <ApiException apiResponses={[fatteVedtakGrunnlag, kvalitetssikringGrunnlag, flyt]} />;
   }
 
-  const erKvalitetssikring = flyt.data.visning.visKvalitetssikringKort && !flyt.data.visning.visBeslutterKort;
+  const visBeslutterKort = flyt.data.visning.visBeslutterKort && !unleashService.isEnabled('NyBeslutterKomponent');
+  const erKvalitetssikring = flyt.data.visning.visKvalitetssikringKort && !visBeslutterKort;
 
   const totalReadOnly = erKvalitetssikring
     ? !kvalitetssikringGrunnlag.data.harTilgangTilÅSaksbehandle || flyt.data.visning.kvalitetssikringReadOnly
@@ -46,7 +48,7 @@ export const ToTrinnsvurderingMedDataFetching = async ({ behandlingsreferanse }:
 
   return (
     <>
-      {flyt.data.visning.visBeslutterKort && (
+      {visBeslutterKort && (
         <ToTrinnsvurdering
           grunnlag={fatteVedtakGrunnlag.data}
           erKvalitetssikring={false}

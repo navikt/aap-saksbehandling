@@ -3,6 +3,7 @@ import { ForeslåVedtakMedDataFetching } from 'components/behandlinger/vedtak/fo
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
 import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
+import { unleashService } from 'lib/services/unleash/unleashService';
 
 interface Props {
   behandlingsreferanse: string;
@@ -11,6 +12,7 @@ interface Props {
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
   const behandlingVersjon = flyt.behandlingVersjon;
+  const nyBeslutterKomponentEnabled = unleashService.isEnabled('NyBeslutterKomponent');
 
   return (
     <GruppeSteg
@@ -27,14 +29,16 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
           readonly={flyt.visning.saksbehandlerReadOnly}
         />
       </StegSuspense>
-      <StegSuspense>
-        <BeslutterMedDataFetching
-          behandlingsreferanse={behandlingsreferanse}
-          readOnly={flyt.visning.beslutterReadOnly}
-          behandlingsversjon={behandlingVersjon}
-          visVentekort={flyt.visning.visVentekort}
-        />
-      </StegSuspense>
+      {nyBeslutterKomponentEnabled && (
+        <StegSuspense>
+          <BeslutterMedDataFetching
+            behandlingsreferanse={behandlingsreferanse}
+            readOnly={flyt.visning.beslutterReadOnly}
+            behandlingsversjon={behandlingVersjon}
+            visVentekort={flyt.visning.visVentekort}
+          />
+        </StegSuspense>
+      )}
     </GruppeSteg>
   );
 };

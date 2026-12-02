@@ -37,6 +37,7 @@ interface Props {
 export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, children }: Props) => {
   const behandling = await hentBehandling(behandlingsreferanse);
   const vedtaksperiodeBeslutterEnabled = unleashService.isEnabled('VedtaksperiodeBeslutter');
+  const nyBeslutterKomponentEnabled = unleashService.isEnabled('NyBeslutterKomponent');
 
   if (isError(behandling)) {
     return (
@@ -75,12 +76,14 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
     );
   }
 
+  // Beslutter vises sammen med vedtak, selv om FATTE_VEDTAK fortsatt er aktivt steg i backend
   const stegGrupperSomSkalVises: StegGruppe[] = flytResponse.data.flyt
     .filter((steg) => steg.skalVises)
+    .filter((steg) => !(nyBeslutterKomponentEnabled && steg.stegGruppe === 'FATTE_VEDTAK'))
     .map((stegSomSkalVises) => stegSomSkalVises.stegGruppe);
 
-  const visTotrinnsvurdering =
-    flytResponse.data.visning.visBeslutterKort || flytResponse.data.visning.visKvalitetssikringKort;
+  const visBeslutterKort = flytResponse.data.visning.visBeslutterKort && !nyBeslutterKomponentEnabled;
+  const visTotrinnsvurdering = visBeslutterKort || flytResponse.data.visning.visKvalitetssikringKort;
 
   const rettighetsinfo = rettighetsinfoRes && isSuccess(rettighetsinfoRes) ? rettighetsinfoRes.data : null;
 
