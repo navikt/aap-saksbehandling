@@ -103,17 +103,17 @@ export const AlleOppgaverTabell = ({
                 Maksdato SP
               </Table.ColumnHeader>
             )}
+            {aktivKø?.type === 'HASTEMARKERING' && (
+              <Table.ColumnHeader sortKey={'HASTEMARKERT_DATO'} sortable={true}>
+                Hastemarkering opprettet
+              </Table.ColumnHeader>
+            )}
             <Table.ColumnHeader sortKey={'RESERVERT_AV'} sortable={true}>
               Tildelt
             </Table.ColumnHeader>
             {visBeløpKolonne && (
               <Table.ColumnHeader sortKey={'TILBAKEKREVINGS_BELOP'} sortable={true}>
                 Beløp
-              </Table.ColumnHeader>
-            )}
-            {aktivKø?.type === 'HASTEMARKERING' && (
-              <Table.ColumnHeader sortKey={'HASTEMARKERT_DATO'} sortable={true}>
-                Hastemarkering opprettet
               </Table.ColumnHeader>
             )}
             <Table.HeaderCell></Table.HeaderCell>
@@ -201,6 +201,11 @@ export const AlleOppgaverTabell = ({
                     {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
                   </Table.DataCell>
                 )}
+                {aktivKø?.type === 'HASTEMARKERING' && (
+                  <Table.DataCell textSize={'small'}>
+                    {hastemarkertTidspunkt && formaterDatoForFrontend(hastemarkertTidspunkt)}
+                  </Table.DataCell>
+                )}
                 <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
                   <Tooltip content={(oppgave.reservertAvNavn ?? oppgave.reservertAv) || 'Ledig'}>
                     <BodyShort truncate size={'small'}>
@@ -213,11 +218,6 @@ export const AlleOppgaverTabell = ({
                     {oppgave.behandlingskontekst.behandlingstype === 'TILBAKEKREVING'
                       ? formaterTilNok(oppgave.tilbakekrevingsVars?.tilbakekrevings_beløp)
                       : ''}
-                  </Table.DataCell>
-                )}
-                {aktivKø?.type === 'HASTEMARKERING' && (
-                  <Table.DataCell textSize={'small'}>
-                    {hastemarkertTidspunkt && formaterDatoForFrontend(hastemarkertTidspunkt)}
                   </Table.DataCell>
                 )}
                 <Table.DataCell textSize={'small'}>
