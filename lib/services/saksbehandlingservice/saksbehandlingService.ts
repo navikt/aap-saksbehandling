@@ -34,6 +34,7 @@ import {
   FastlegeResponse,
   FatteVedtakGrunnlag,
   FlytProsessering,
+  ForenkletBehandling,
   ForeløpigBehandlingsutfall,
   ForeslåVedtakGrunnlag,
   ForeslåVedtakVedtakslengdeGrunnlag,
@@ -210,6 +211,11 @@ export const migrerArenasak = async (saksnummerArena: string, ident: string) => 
 export const hentSiste = async (antall: number) => {
   const url = `${saksbehandlingApiBaseUrl}/api/sak/siste/${antall}`;
   return await apiFetch<SaksinfoDTO[]>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentSisteBehandlinger = async (antall: number) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/siste/${antall}`;
+  return await apiFetch<ForenkletBehandling[]>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentAlleNavEnheter = async (behandlingsreferanse: string, input: NavEnhetRequest) => {

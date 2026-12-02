@@ -9,6 +9,7 @@ import {
   Brev,
   BrevdataDto,
   FastlegeResponse,
+  ForenkletBehandling,
   ForhåndsvisDialogmelding,
   ForhåndsvisDialogmeldingResponse,
   GjenåpneAvklaringsbehovPåBehandling,
@@ -113,6 +114,10 @@ export function clientOpprettDummySak(sak: OpprettDummySakDto) {
 
 export function clientHentAlleSaker() {
   return clientFetch<SaksinfoDTO[]>(`${BASE_URL}/api/sak/siste/20`, 'GET');
+}
+
+export function clientHentSisteBehandlinger(antall: number) {
+  return clientFetch<ForenkletBehandling[]>(`${BASE_URL}/api/behandling/siste/${antall}`, 'GET');
 }
 
 export function clientLøsPeriodisertBehov(avklaringsBehov: LøsPeriodisertBehovPåBehandling) {

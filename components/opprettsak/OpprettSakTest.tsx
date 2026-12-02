@@ -2,6 +2,7 @@
 
 import { Button } from '@navikt/ds-react';
 import { useOpprettDummySak } from 'hooks/FetchHook';
+import { TestVisningBasePath } from 'lib/types/testvisning';
 import { OpprettDummySakDto } from 'lib/types/types';
 import { JaEllerNei, JaEllerNeiOptions } from 'lib/utils/form';
 import { useState } from 'react';
@@ -24,7 +25,7 @@ interface OpprettSakAlert {
   fnr: string;
 }
 
-const OpprettTestSakSkjema = () => {
+const OpprettTestSakSkjema = ({ basePath }: { basePath: TestVisningBasePath }) => {
   const { isLoading, opprettSak, error } = useOpprettDummySak();
   const [opprettSakAlert, setOpprettSakAlert] = useState<OpprettSakAlert | null>(null);
   const [showError, setShowError] = useState(false);
@@ -91,7 +92,7 @@ const OpprettTestSakSkjema = () => {
     } catch {
       setShowError(true);
     }
-    await mutate('api/sak/siste/20');
+    await mutate(`api/${basePath}/siste/20`);
   };
 
   return (
