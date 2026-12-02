@@ -13,7 +13,7 @@ interface Props {
 
 export const PostmottakBehandlingPVentKort = ({ informasjon }: Props) => {
   return (
-    <VilkårsKort heading={'Behandling på vent'} variant={'secondary'} icon={<HourglassBottomFilledIcon />}>
+    <VilkårsKort overskrift={'Behandling på vent'} variant={'secondary'} ikon={<HourglassBottomFilledIcon />}>
       <div className={'flex-column'}>
         {informasjon && (
           <>

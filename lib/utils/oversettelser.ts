@@ -3,6 +3,7 @@ import { PostmottakSettPåVentÅrsaker, PostmottakTypeBehandling } from 'lib/typ
 import {
   SettPåVentÅrsaker,
   TilbakekrevingVenteÅrsaker,
+  ToTrinnsVurderingGrunn,
   TypeBehandling,
   VilkårUtfall,
   ÅrsakTilOpprettelse,
@@ -101,9 +102,12 @@ const behovskodeMap = {
   '1338': 'Digitaliser dokument',
   '1339': 'Avklar tema',
   '1340': 'Avklar saksnummer',
-  '1341': 'Endre tema',
+  '1341': 'Avklar overlevering',
   '1342': 'Vent på Gosys',
   '1343': 'Avklar fordeling',
+  '1344': 'Avklar søknad for bruker under 18 år',
+  '1345': 'Avklar samtykke for bruker under 18 år',
+  '1347': 'Vent på samtykke for bruker under 18 år',
 } as const;
 
 export function mapBehovskodeTilBehovstype(kode: OppgaveAvklaringsbehovKode | string): string {
@@ -275,6 +279,10 @@ export function mapTilOppgaveBehandlingstypeTekst(behandlingsType: OppgaveBehand
       return 'Aktivitetsplikt § 11-9';
     case 'FORDELING':
       return 'Fordeling';
+    case 'UTENLANDSOPPHOLD':
+      return 'Opphold i utlandet';
+    case 'UNDER_18':
+      return 'Søknad fra person under 18 år';
   }
   exhaustiveCheck(behandlingsType);
 }
@@ -320,16 +328,26 @@ export function mapTilÅrsakTilOpprettelseTilTekst(årsakTilOpprettelse: ÅrsakT
   }
 }
 
-export function mapGrunnTilString(grunn: string): string {
+export function mapGrunnTilString(grunn: ToTrinnsVurderingGrunn): string {
   switch (grunn) {
     case 'FEIL_LOVANVENDELSE':
-      return 'Feil lovanvendelse';
+      return 'Feil resultat i vedtaket';
     case 'MANGELFULL_BEGRUNNELSE':
-      return 'Mangelfull begrunnelse';
+      return 'Mangler i vilkårsvurdering';
     case 'MANGLENDE_UTREDNING':
       return 'Manglende utredning';
     case 'SKRIVEFEIL':
       return 'Skrivefeil';
+    case 'FOR_DETALJERT':
+      return 'For detaljerte beskrivelser';
+    case 'IKKE_INDIVIDUELL_OG_KONKRET':
+      return 'Ikke individuell og konkret nok';
+    case 'MANGLENDE_KILDEHENVISNING':
+      return 'Manglende kildehenvisning';
+    case 'MANGLENDE_JOURNALFØRING':
+      return 'Manglende journalføring';
+    case 'ANNET':
+      return 'Annen returårsak';
     default:
       return grunn;
   }
@@ -381,6 +399,8 @@ export function mapTypeBehandlingTilTekst(typeBehandling: TypeBehandling | Postm
       return 'Opphold i utlandet';
     case 'DokumentHåndtering':
       return 'Dokumenthåndtering';
+    case 'Under18':
+      return 'Søknad fra person under 18 år';
     default:
       return typeBehandling;
   }

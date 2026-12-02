@@ -42,6 +42,7 @@ const validSortKeys: Set<SortBy> = new Set([
   'TILBAKEKREVINGS_BELOP',
   'ÅRSAK_TIL_OPPRETTELSE',
   'MAKSDATO_SP',
+  'HASTEMARKERT_DATO'
 ]);
 
 /**

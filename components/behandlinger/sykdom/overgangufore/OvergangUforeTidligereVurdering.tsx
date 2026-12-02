@@ -29,6 +29,7 @@ export const OvergangUforeTidligereVurdering = ({
           svar={brukerHarFåttVedtakOmUføretrygd}
         />
       )}
+      {/*TODO: Denne ser ikke helt riktig ut. Skal spørsmålet under vises kun når brukerRettPåAAP er false? Og ikke vises når brukerRettPåAAP er false?*/}
       {brukerRettPåAAP === true ||
         (brukerRettPåAAP === false && (
           <SpørsmålOgSvar

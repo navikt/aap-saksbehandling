@@ -113,6 +113,7 @@ import {
   YrkeskadeBeregningGrunnlag,
   YrkesskadeVurderingGrunnlag,
 } from 'lib/types/types';
+import type { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
 import { FetchResponse, isError, isSuccess } from 'lib/utils/api';
 import { formaterDatoForBackend } from 'lib/utils/date';
 import { isLocal } from 'lib/utils/environment';
@@ -678,6 +679,14 @@ export const hentVedtakslengdeGrunnlag = async (behandlingsreferanse: string) =>
 export const hentForeslåVedtakGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/foreslaa-vedtak`;
   return await apiFetch<ForeslåVedtakGrunnlag>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentVilkårsoppsummering = async (behandlingsreferanse: string) => {
+  return await apiFetch<Vilkårsoppsummering>(
+    `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/vilkaarsoppsummering`,
+    saksbehandlingApiScope,
+    'GET'
+  );
 };
 
 export const hentForeslåVedtakVedtakslengdeGrunnlag = async (behandlingsreferanse: string) => {

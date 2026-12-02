@@ -1,6 +1,5 @@
 export const FLAGS = [
   'BrevUtsendingsinfo',
-  'RedigerMottakerBrevbygger',
   'ArenasakerLenkeTilVisninsklient',
   'KravSteg',
   'KravManuellVurdering',
@@ -15,9 +14,9 @@ export const FLAGS = [
   'MaksdatoSykepenger',
   'SeOriginalDokumentVariant',
   'VedtaksperiodeBeslutter',
-  'SokOverlayFrontend',
   'UtenlandsoppholdBehandling',
   'NyBeslutterKomponent',
+  'VilkaarsoppsummeringForeslaaVedtak',
 ] as const;
 
 export type FlagNames = (typeof FLAGS)[number];
@@ -25,7 +24,6 @@ export type Flags = Record<FlagNames, boolean>;
 
 export const mockedFlags: Flags = {
   BrevUtsendingsinfo: true,
-  RedigerMottakerBrevbygger: true,
   ArenasakerLenkeTilVisninsklient: true,
   KravSteg: true,
   KravManuellVurdering: true,
@@ -40,7 +38,7 @@ export const mockedFlags: Flags = {
   MaksdatoSykepenger: true,
   SeOriginalDokumentVariant: true,
   VedtaksperiodeBeslutter: true,
-  SokOverlayFrontend: true,
   UtenlandsoppholdBehandling: true,
+  VilkaarsoppsummeringForeslaaVedtak: true,
   NyBeslutterKomponent: true,
 };
