@@ -1,8 +1,10 @@
-import { BodyShort, Button, Dialog } from '@navikt/ds-react';
-import { useState } from 'react';
+import { BodyShort, Button, Dialog, VStack } from '@navikt/ds-react';
+import { useId, useState } from 'react';
 import { isError, isSuccess } from 'lib/utils/api';
 import { clientKnyttTilAnnenSak } from 'lib/dokumentClientApi';
 import { Alert } from 'components/alert/Alert';
+import { useConfigForm } from 'components/form/FormHook';
+import { FormField } from 'components/form/FormField';
 
 export interface KnyttTilAnnenSakRequest {
   bruker: {
@@ -37,9 +39,34 @@ export const KnyttTilSakModal = ({
 }) => {
   const [error, setError] = useState<string>();
   const [isLoading, setIsLoading] = useState(false);
+  const formId = useId();
+  const { form, formFields } = useConfigForm<{ temavalg: string }>({
+    temavalg: {
+      type: 'radio',
+      label: 'Hvilket tema skal journalposten knyttes til?',
+      options: [
+        { value: 'AAP', label: 'Knytt til AAP' },
+        { value: tema, label: `Behold nåværende tema (${tema})` },
+      ],
+      rules: { required: 'Du må velge hvilket tema journalposten skal knyttes til.' },
+    },
+  });
 
-  const knyttTilAktivSak = async () => {
+  const lukkModal = () => {
+    form.reset({ temavalg: '' });
+    setError(undefined);
+    onClose();
+  };
+
+  const knyttTilAktivSak = async ({ temavalg }: { temavalg: string }) => {
     setIsLoading(true);
+    setError(undefined);
+
+    if (!temavalg && tema !== 'AAP') {
+      setError('Du må velge hvilket tema journalposten skal knyttes til.');
+      setIsLoading(false);
+      return;
+    }
 
     const result = await clientKnyttTilAnnenSak(journalpostId, {
       bruker: {
@@ -48,11 +75,12 @@ export const KnyttTilSakModal = ({
       },
       fagsakId: saksnummer,
       fagsaksystem: 'KELVIN',
-      tema,
+      tema: temavalg === 'AAP' ? 'AAP' : tema,
     });
 
     if (isSuccess(result)) {
       setIsLoading(false);
+      form.reset({ temavalg: '' });
       onSuccess();
     } else if (isError(result)) {
       setError('En ukjent feil oppsto');
@@ -64,7 +92,7 @@ export const KnyttTilSakModal = ({
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) lukkModal();
       }}
     >
       <Dialog.Popup width="large" closeOnOutsideClick={false}>
@@ -72,16 +100,24 @@ export const KnyttTilSakModal = ({
           <Dialog.Title>Knytt til sak</Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>
-          <BodyShort spacing>Er du sikker på at du vil knytte journalposten til sak {saksnummer}?</BodyShort>
+          <VStack gap="space-16">
+            <Alert variant="info">
+              Når du knytter en journalpost til en annen sak lager du en kopi av journalposten.
+            </Alert>
+
+            <form id={formId} onSubmit={form.handleSubmit(knyttTilAktivSak)}>
+              {tema !== 'AAP' && <FormField form={form} formField={formFields.temavalg} readOnly={isLoading} />}
+            </form>
+          </VStack>
         </Dialog.Body>
 
         {error && <Alert variant="error">{error}</Alert>}
 
         <Dialog.Footer>
-          <Button type={'button'} onClick={knyttTilAktivSak} loading={isLoading}>
+          <Button type="submit" form={formId} loading={isLoading}>
             Ja, knytt til sak
           </Button>
-          <Button variant="secondary" disabled={isLoading} onClick={onClose}>
+          <Button variant="secondary" disabled={isLoading} onClick={lukkModal}>
             Nei, avbryt
           </Button>
         </Dialog.Footer>
