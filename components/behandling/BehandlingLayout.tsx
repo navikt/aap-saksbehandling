@@ -82,7 +82,10 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
     .filter((steg) => !(nyBeslutterKomponentEnabled && steg.stegGruppe === 'FATTE_VEDTAK'))
     .map((stegSomSkalVises) => stegSomSkalVises.stegGruppe);
 
-  const visBeslutterKort = flytResponse.data.visning.visBeslutterKort && !nyBeslutterKomponentEnabled;
+  // Med ny beslutterkomponent vises kun oppsummering av tidligere vurderinger i høyrekolonnen
+  const visBeslutterKort =
+    flytResponse.data.visning.visBeslutterKort &&
+    (!nyBeslutterKomponentEnabled || flytResponse.data.visning.beslutterReadOnly);
   const visTotrinnsvurdering = visBeslutterKort || flytResponse.data.visning.visKvalitetssikringKort;
 
   const rettighetsinfo = rettighetsinfoRes && isSuccess(rettighetsinfoRes) ? rettighetsinfoRes.data : null;

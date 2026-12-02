@@ -28,7 +28,9 @@ export const ToTrinnsvurderingMedDataFetching = async ({ behandlingsreferanse }:
     return <ApiException apiResponses={[fatteVedtakGrunnlag, kvalitetssikringGrunnlag, flyt]} />;
   }
 
-  const visBeslutterKort = flyt.data.visning.visBeslutterKort && !unleashService.isEnabled('NyBeslutterKomponent');
+  const nyBeslutterKomponentEnabled = unleashService.isEnabled('NyBeslutterKomponent');
+  const visBeslutterKort =
+    flyt.data.visning.visBeslutterKort && (!nyBeslutterKomponentEnabled || flyt.data.visning.beslutterReadOnly);
   const erKvalitetssikring = flyt.data.visning.visKvalitetssikringKort && !visBeslutterKort;
 
   const totalReadOnly = erKvalitetssikring
@@ -57,6 +59,7 @@ export const ToTrinnsvurderingMedDataFetching = async ({ behandlingsreferanse }:
           readOnly={flyt.data.visning.beslutterReadOnly}
           initialMellomlagretVurdering={initialMellomlagretVurdering}
           behandlingsversjon={flyt.data.behandlingVersjon}
+          kunOppsummering={nyBeslutterKomponentEnabled}
         />
       )}
       {flyt.data.visning.visKvalitetssikringKort && (
