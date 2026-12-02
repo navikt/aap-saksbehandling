@@ -2,6 +2,7 @@
 
 import { ExpansionCard, VStack } from '@navikt/ds-react';
 import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Kort } from 'components/kort/Kort';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
 import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { Behovstype, mapBehovskodeTilBehovstype } from 'lib/utils/form';
@@ -33,6 +34,17 @@ export const Vilkårskort = ({ kort, id, nummer, foreløpigBehandlingsutfall, sa
       ))}
     </VStack>
   );
+
+  const harPeriodiserteVurderinger = kort.perioder.some((periode) => Boolean(periode.fom));
+  if (harPeriodiserteVurderinger) {
+    return (
+      <section aria-label={`${tittel}, kort ${nummer}`} id={id}>
+        <Kort heading={tittel} background="default">
+          {innhold}
+        </Kort>
+      </section>
+    );
+  }
 
   return (
     <ExpansionCard aria-label={`${tittel}, kort ${nummer}`} id={id} size="small" defaultOpen={false}>
