@@ -33,7 +33,7 @@ export const ForeslåVedtak = ({ behandlingVersjon, readOnly, grunnlag }: Props)
 
   return (
     <VilkårskortMedForm
-      heading={vedtaksperiodeBeslutterEnabled ? 'Behandlingen medfører følgende rettighetsperiode' : 'Foreslå vedtak'}
+      heading={'Behandlingen medfører følgende rettighetsperiode'}
       steg={'FORESLÅ_VEDTAK'}
       vilkårTilhørerNavKontor={false}
       status={løsAvklaringsbehovStatus}
