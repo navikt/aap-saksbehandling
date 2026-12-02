@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Vilkårsoppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering';
+import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 import { customRender } from 'lib/test/CustomRender';
 import { SakContext } from 'context/saksbehandling/SakContext';
@@ -1073,16 +1074,51 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByText('Vurdert av Ola Nordmann, Nav Arbeid og ytelser Innlandet, 01.12.2024')).toBeVisible();
   });
 
-  it('viser standardtittel for ukjent kode', () => {
-    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
-    customRender(
-      <Vilkårsoppsummering
-        vilkårsoppsummering={{
-          kort: [{ avklaringsbehovKode: ukjentKode, perioder: [] }],
-        }}
-      />
-    );
+  it.each(['5002', '5029'] as const)(
+    'viser periode og begrunnelse for kode %s med standard tekstvisning',
+    async (kode) => {
+      const user = userEvent.setup();
+      customRender(
+        <Vilkårsoppsummering
+          vilkårsoppsummering={{
+            kort: [
+              {
+                avklaringsbehovKode: kode,
+                perioder: [
+                  {
+                    fom: '2025-01-01',
+                    status: 'OPPFYLT',
+                    erNy: true,
+                    innhold: { type: 'TekstInnhold', begrunnelse: 'Vurdering uten egen innholdsvisning.' },
+                    tidligereVurderinger: [],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+      );
 
-    expect(kortKnapp(/Vurdering/)).toBeVisible();
+      expect(screen.getByText('Oppfylt')).toBeVisible();
+      expect(screen.getByText('Ny')).toBeVisible();
+      expect(screen.queryByText('Vurdering uten egen innholdsvisning.')).not.toBeInTheDocument();
+
+      await åpnePerioder(user);
+
+      expect(screen.getByText('Vurdering uten egen innholdsvisning.')).toBeVisible();
+    }
+  );
+
+  it('kaster feil dersom en ukjent behovskode mottas', () => {
+    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
+
+    expect(() =>
+      customRender(
+        <Vilkårsinnhold
+          avklaringsbehovKode={ukjentKode}
+          periode={{ innhold: { type: 'TekstInnhold', begrunnelse: 'Ukjent vurdering.' } }}
+        />
+      )
+    ).toThrow('Skal ikke nå hit');
   });
 });

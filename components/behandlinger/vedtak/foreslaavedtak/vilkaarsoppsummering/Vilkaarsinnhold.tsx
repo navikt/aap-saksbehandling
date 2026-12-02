@@ -43,11 +43,12 @@ import { SykestipendVisning } from 'components/behandlinger/vedtak/foreslaavedta
 import { YrkesskadeInnholdVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/YrkesskadeInnholdVisning';
 import styles from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering.module.css';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
-import type { VilkårsoppsummeringPeriode } from 'lib/types/vilkaarsoppsummering';
+import type { VilkårsoppsummeringKort, VilkårsoppsummeringPeriode } from 'lib/types/vilkaarsoppsummering';
 import { Behovstype } from 'lib/utils/form';
+import { exhaustiveCheck } from 'lib/utils/typescript';
 
 interface Props {
-  avklaringsbehovKode: string;
+  avklaringsbehovKode: VilkårsoppsummeringKort['avklaringsbehovKode'];
   periode: Pick<VilkårsoppsummeringPeriode, 'innhold' | 'fom' | 'tom' | 'status'>;
   foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
   samordningGrunnlag?: SamordningGraderingGrunnlag;
@@ -252,6 +253,58 @@ export const Vilkårsinnhold = ({
         return <SamordningUføreVisning innhold={innhold} />;
       }
       break;
+    case Behovstype.VURDER_BRUDD_11_7_KODE:
+    case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
+    case Behovstype.VURDER_BRUDD_11_9_KODE:
+    case Behovstype.AVBRYT_AKTIVITETSPLIKTBEHANDLING:
+    case Behovstype.OVERSTYR_IKKE_OPPFYLT_MELDEPLIKT_KODE:
+    case Behovstype.EFFEKTUER_11_7_KODE:
+    case Behovstype.FORHÅNDSVARSEL_AKTIVITETSPLIKT_KODE:
+    case Behovstype.VENTE_PÅ_FIRST_EFFEKTUER_11_7_KODE:
+    case Behovstype.AVKLAR_UTENLANDSK_MEDLEMSKAP_KODE:
+    case Behovstype.VENTE_PÅ_KLAGE_IMPLEMENTASJON_KODE:
+    case Behovstype.SAMORDNING_VENT_VIRKNINGSTIDSPUNKT_KODE:
+    case Behovstype.REFUSJON_KRAV_KODE:
+    case Behovstype.VURDER_TREKK_AV_SØKNAD_KODE:
+    case Behovstype.VURDER_RETTIGHETSPERIODE:
+    case Behovstype.AVBRYT_REVURDERING_KODE:
+    case Behovstype.VURDER_KRAV_KODE:
+    case Behovstype.AVKLAR_STØNADSPERIODE_KODE:
+    case Behovstype.SKRIV_VEDTAKSBREV_SAKSBEHANDLER_KODE:
+    case Behovstype.SKRIV_BREV_KODE:
+    case Behovstype.SKRIV_VEDTAKSBREV_KODE:
+    case Behovstype.SKRIV_FORHÅNDSVARSEL_AKTIVITETSPLIKT_BREV_KODE:
+    case Behovstype.BEKREFT_VURDERINGER_OPPFØLGING:
+    case Behovstype.FORESLÅ_VEDTAK_VEDTAKSLENGDE:
+    case Behovstype.FORESLÅ_UTTAK_KODE:
+    case Behovstype.KVALITETSSIKRING_KODE:
+    case Behovstype.FORESLÅ_VEDTAK_KODE:
+    case Behovstype.FATTE_VEDTAK_KODE:
+    case Behovstype.FASTSETT_PÅKLAGET_BEHANDLING:
+    case Behovstype.VURDER_FORMKRAV:
+    case Behovstype.FASTSETT_BEHANDLENDE_ENHET:
+    case Behovstype.VURDER_KLAGE_KONTOR:
+    case Behovstype.VURDER_KLAGE_NAY:
+    case Behovstype.EFFEKTUER_AVVIST_FORMKRAV_KODE:
+    case Behovstype.SKRIV_FORHÅNDSVARSEL_KLAGE_FORMKRAV_BREV_KODE:
+    case Behovstype.KLAGE_OPPSUMMERING:
+    case Behovstype.VENTER_PÅ_UTTALELSE_KLAGE_FORHÅNDSVARSEL_KODE:
+    case Behovstype.HÅNDTER_SVAR_FRA_ANDREINSTANS:
+    case Behovstype.FASTSETT_FULLMEKTIG:
+    case Behovstype.TREKK_KLAGE_KODE:
+    case Behovstype.AVKLAR_OPPFØLGINGSBEHOV_LOKALKONTOR:
+    case Behovstype.AVKLAR_OPPFØLGINGSBEHOV_NAY:
+    case Behovstype.VENTER_PÅ_OPPFØLGING_LOKALKONTOR_KODE:
+    case Behovstype.VENTER_PÅ_OPPFØLGING_NAY_KODE:
+    case Behovstype.MANUELT_SATT_PÅ_VENT_KODE:
+    case Behovstype.BESTILL_BREV_KODE:
+    case Behovstype.BESTILL_LEGEERKLÆRING_KODE:
+    case Behovstype.OPPRETT_HENDELSE_PÅ_SAK_KODE:
+    case Behovstype.VURDER_TILBAKEKREVING_KODE:
+    case Behovstype.VURDER_TILBAKEKREVING_BESLUTTER_KODE:
+      break;
+    default:
+      return exhaustiveCheck(avklaringsbehovKode);
   }
 
   const begrunnelse = 'begrunnelse' in innhold ? innhold.begrunnelse : null;
