@@ -38,7 +38,7 @@ import { VedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsoppho
 
 const RUNDSKRIV_11_3_URL = 'https://lovdata.no/nav/rundskriv/r11-00#ref/lov/1997-02-28-19/%C2%A711-3';
 const NAVET_11_3_URL =
-  'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A7-11-3-Oppholdskrav.aspx';
+  'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A711-3-Oppholdskrav--.aspx';
 
 interface Props {
   grunnlag: SøknadOmUtenlandsoppholdGrunnlag;
