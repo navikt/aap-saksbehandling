@@ -11,20 +11,6 @@ import { VedtattStudentVurderinger } from 'components/behandlinger/sykdom/studen
 import { TidligereSykdomsvurdering } from 'components/behandlinger/sykdom/sykdomsvurdering/TidligereSykdomsvurdering';
 import { OppholdskravSykepengererstatninbgTidligereVurdering } from 'components/behandlinger/sykdom/vurdersykepengeerstatning/SykepengererstatningTidligereVurdering';
 import {
-  ArbeidsevneVisning,
-  ArbeidsopptrappingVisning,
-  BarnetilleggVisning,
-  BeregningstidspunktVisning,
-  EtableringEgenVirksomhetVisning,
-  FritakMeldepliktVisning,
-  HelseinstitusjonVisning,
-  InntektsbortfallVisning,
-  ManuellInntektVisning,
-  SoningVisning,
-  VedtakslengdeVisning,
-  YrkesskadeinntektVisning,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/EnkleInnholdVisninger';
-import {
   tilAvslag11_27vurdering,
   tilBistandvurdering,
   tilLovvalgvurdering,
@@ -32,14 +18,26 @@ import {
   tilSykdomvurdering,
 } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innholdAdaptere';
 import { AndreStatligeYtelserVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/AndreStatligeYtelserVisning';
+import { ArbeidsevneVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ArbeidsevneVisning';
+import { ArbeidsopptrappingVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ArbeidsopptrappingVisning';
 import { BarnepensjonVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BarnepensjonVisning';
+import { BarnetilleggVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BarnetilleggVisning';
+import { BeregningstidspunktVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BeregningstidspunktVisning';
+import { EtableringEgenVirksomhetVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/EtableringEgenVirksomhetVisning';
 import { ForutgåendeMedlemskapVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ForutgaaendeMedlemskapVisning';
+import { FritakMeldepliktVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/FritakMeldepliktVisning';
+import { HelseinstitusjonVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/HelseinstitusjonVisning';
 import { IndividuellBegrunnelseVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/IndividuellBegrunnelseVisning';
+import { InntektsbortfallVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/InntektsbortfallVisning';
+import { ManuellInntektVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ManuellInntektVisning';
 import { RefusjonskravVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/RefusjonskravVisning';
 import { SamordningArbeidsgiverVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningArbeidsgiverVisning';
 import { SamordningGraderingVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningGraderingVisning';
 import { SamordningUføreVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningUforeVisning';
+import { SoningVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SoningVisning';
 import { SykestipendVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SykestipendVisning';
+import { VedtakslengdeVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/VedtakslengdeVisning';
+import { YrkesskadeinntektVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/YrkesskadeinntektVisning';
 import { YrkesskadeInnholdVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/YrkesskadeInnholdVisning';
 import styles from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering.module.css';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
