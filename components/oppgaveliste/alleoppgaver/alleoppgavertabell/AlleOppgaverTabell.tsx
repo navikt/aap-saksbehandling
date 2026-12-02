@@ -22,6 +22,7 @@ import { SynkroniserEnhetModal } from 'components/oppgaveliste/synkroniserenhetm
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { TildelOppgaveModal } from 'components/tildeloppgavemodal/TildelOppgaveModal';
 import { utledMaksdatoFraSykepenger } from 'lib/utils/sykepengermaksdato';
+import { utledKravdatoFraArena, utledMaksdatoFraArena } from 'lib/utils/nysaketteropphør';
 
 interface Props {
   oppgaver: OppgaveMedKontekst[];
@@ -32,6 +33,7 @@ interface Props {
   sort: ScopedBackendSortState<SortBy> | undefined;
   aktivKø: AktivKø | undefined;
   visBeløpKolonne: boolean;
+  erNySakEtterOpphørKø: boolean;
 }
 
 export const AlleOppgaverTabell = ({
@@ -43,6 +45,7 @@ export const AlleOppgaverTabell = ({
   sort,
   aktivKø,
   visBeløpKolonne,
+  erNySakEtterOpphørKø,
 }: Props) => {
   const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
@@ -99,10 +102,11 @@ export const AlleOppgaverTabell = ({
               Oppg. opprettet
             </Table.ColumnHeader>
             {visMaksdatoSykepenger && (
-              <Table.ColumnHeader sortKey={'MAKSDATO_SP'} sortable={true}>
-                Maksdato SP
+              <Table.ColumnHeader sortKey={erNySakEtterOpphørKø ? 'MAKSDATO_ARENA' : 'MAKSDATO_SP'} sortable={true}>
+                {erNySakEtterOpphørKø ? 'Maksdato' : 'Maksdato SP'}
               </Table.ColumnHeader>
             )}
+            {erNySakEtterOpphørKø && <Table.ColumnHeader>Kravdato</Table.ColumnHeader>}
             <Table.ColumnHeader sortKey={'RESERVERT_AV'} sortable={true}>
               Tildelt
             </Table.ColumnHeader>
@@ -186,7 +190,14 @@ export const AlleOppgaverTabell = ({
               </Table.DataCell>
               {visMaksdatoSykepenger && (
                 <Table.DataCell textSize={'small'}>
-                  {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                  {erNySakEtterOpphørKø
+                    ? utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)
+                    : utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                </Table.DataCell>
+              )}
+              {erNySakEtterOpphørKø && (
+                <Table.DataCell textSize={'small'}>
+                  {utledKravdatoFraArena(oppgave.nySakEtterOpphørArena)}
                 </Table.DataCell>
               )}
               <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>

@@ -628,6 +628,7 @@ export interface paths {
             | 'AVKLARINGSBEHOV_KODE'
             | 'BEHANDLINGSTYPE'
             | 'BEHANDLING_OPPRETTET'
+            | 'MAKSDATO_ARENA'
             | 'MAKSDATO_SP'
             | 'OPPRETTET_TIDSPUNKT'
             | 'PERSONIDENT'
@@ -2660,6 +2661,19 @@ export interface components {
       behandlingOpprettet: string;
       behandlingskontekst: components['schemas']['no.nav.aap.oppgave.BehandlingskontekstResponse'];
       gjenståendeSykedager?: components['schemas']['no.nav.aap.oppgave.GjenståendeSykedagerDto'];
+      nySakEtterOpphørArena?: {
+        erKantIKant: boolean;
+        /**
+         * Format: date
+         * @example 2025-04-01
+         */
+        kravFradato?: string | null;
+        /**
+         * Format: date
+         * @example 2025-04-01
+         */
+        maksdato: string;
+      } | null;
       oppgaveMetadata: components['schemas']['no.nav.aap.oppgave.liste.OppgaveMetadataResponse'];
       oppgavelisteTags: components['schemas']['no.nav.aap.oppgave.liste.OppgavelisteTagsResponse'];
       personOgEnhet: components['schemas']['no.nav.aap.oppgave.liste.PersonOgEnhetResponse'];
@@ -2690,6 +2704,7 @@ export interface components {
         | 'AVKLARINGSBEHOV_KODE'
         | 'BEHANDLINGSTYPE'
         | 'BEHANDLING_OPPRETTET'
+        | 'MAKSDATO_ARENA'
         | 'MAKSDATO_SP'
         | 'OPPRETTET_TIDSPUNKT'
         | 'PERSONIDENT'

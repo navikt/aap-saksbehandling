@@ -42,7 +42,25 @@ const validSortKeys: Set<SortBy> = new Set([
   'TILBAKEKREVINGS_BELOP',
   'ÅRSAK_TIL_OPPRETTELSE',
   'MAKSDATO_SP',
+  'MAKSDATO_ARENA',
 ]);
+
+/**
+ * Maksdato-kolonnen sorterer på MAKSDATO_ARENA i "Ny sak etter opphør"-køen og på MAKSDATO_SP ellers.
+ * Bytter lagret sortering slik at den passer køen som er valgt.
+ */
+export function tilpassMaksdatoSortering(
+  sort: ScopedBackendSortState<SortBy> | undefined,
+  erNySakEtterOpphørKø: boolean
+): ScopedBackendSortState<SortBy> | undefined {
+  if (erNySakEtterOpphørKø && sort?.orderBy === 'MAKSDATO_SP') {
+    return { ...sort, orderBy: 'MAKSDATO_ARENA' };
+  }
+  if (!erNySakEtterOpphørKø && sort?.orderBy === 'MAKSDATO_ARENA') {
+    return { ...sort, orderBy: 'MAKSDATO_SP' };
+  }
+  return sort;
+}
 
 /**
  * Type guard for SortBy
