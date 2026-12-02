@@ -3,6 +3,8 @@ import { JaEllerNei } from 'lib/utils/form';
 import { ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
+import { useFlyt } from 'hooks/saksbehandling/FlytHook';
+import styles from 'components/behandlinger/vedtak/beslutter/beslutterkort/BeslutterKort.module.css';
 
 interface Props {
   tittel: string;
@@ -11,6 +13,8 @@ interface Props {
 }
 
 export const BeslutterKort = ({ tittel, children, index }: Props) => {
+  const { flyt } = useFlyt();
+  const erAktivtSteg = flyt?.aktivtSteg === 'FATTE_VEDTAK';
   const form = useFormContext<BeslutterFormFields>();
   const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
 
@@ -23,6 +27,7 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
       borderColor={'neutral-subtle'}
       borderRadius={'12'}
       padding={'space-12'}
+      className={erAktivtSteg ? styles.aktivtSteg : undefined}
     >
       <VStack gap={'space-4'}>
         <HStack justify={'space-between'} paddingBlock={'space-4'}>
