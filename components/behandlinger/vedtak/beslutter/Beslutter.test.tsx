@@ -208,9 +208,11 @@ describe('Beslutter', () => {
       await velg(tittel1, 'Ja');
       await bekreftAlt();
 
-      expect(await screen.findAllByText(/Du må ta stilling til alle vilkårsvurderinger/)).toHaveLength(2);
-      expect(kort(tittel2).getByText(/Du må ta stilling til alle vilkårsvurderinger/)).toBeVisible();
-      expect(kort(tittel3).getByText(/Du må ta stilling til alle vilkårsvurderinger/)).toBeVisible();
+      expect(
+        await kort(tittel2).findByText(`Du må ta stilling til ${tittel2} hvis du ikke underkjenner.`)
+      ).toBeVisible();
+      expect(kort(tittel3).getByText(`Du må ta stilling til ${tittel3} hvis du ikke underkjenner.`)).toBeVisible();
+      expect(kort(tittel1).queryByText(/Du må ta stilling til/)).not.toBeInTheDocument();
       expect(løsAvklaringsbehov).not.toHaveBeenCalled();
     });
 
@@ -225,7 +227,7 @@ describe('Beslutter', () => {
       await bekreftAlt();
 
       await waitFor(() => expect(løsAvklaringsbehov).toHaveBeenCalledTimes(1));
-      expect(screen.queryByText(/Du må ta stilling til alle vilkårsvurderinger/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/Du må ta stilling til/)).not.toBeInTheDocument();
     });
 
     it('stopper innsending når underkjent vurdering mangler begrunnelse og årsak', async () => {
@@ -235,8 +237,8 @@ describe('Beslutter', () => {
       await velg(tittel1, 'Nei');
       await bekreftAlt();
 
-      expect(await screen.findByText('Du må gi en begrunnelse')).toBeVisible();
-      expect(screen.getByText('Du må oppgi en årsak')).toBeVisible();
+      expect(await kort(tittel1).findByText('Du må gi en begrunnelse')).toBeVisible();
+      expect(kort(tittel1).getByText('Du må oppgi en årsak')).toBeVisible();
       expect(løsAvklaringsbehov).not.toHaveBeenCalled();
     });
   });

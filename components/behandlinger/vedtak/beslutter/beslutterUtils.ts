@@ -1,4 +1,4 @@
-import { FatteVedtakGrunnlag, LøsAvklaringsbehovPåBehandling } from 'lib/types/types';
+import { AvklaringsbehovKode, FatteVedtakGrunnlag, LøsAvklaringsbehovPåBehandling } from 'lib/types/types';
 import { Behovstype, getJaNeiEllerUndefined, getTrueFalseEllerUndefined, JaEllerNei } from 'lib/utils/form';
 import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Beslutter';
 
@@ -29,8 +29,10 @@ export function mapMellomlagringTilFormFields(
   };
 }
 
-export function finnVurderingerSomMåVurderes(data: BeslutterFormFields): number[] {
-  const indekser: number[] = [];
+export function finnVurderingerSomMåVurderes(
+  data: BeslutterFormFields
+): { index: number; definisjon: AvklaringsbehovKode }[] {
+  const vurderinger: { index: number; definisjon: AvklaringsbehovKode }[] = [];
   let måTaStillingTilResten = false;
 
   data.totrinnsvurderinger.forEach((vurdering, index) => {
@@ -39,11 +41,11 @@ export function finnVurderingerSomMåVurderes(data: BeslutterFormFields): number
     } else if (vurdering.godkjent === JaEllerNei.Nei) {
       måTaStillingTilResten = false;
     } else if (måTaStillingTilResten) {
-      indekser.push(index);
+      vurderinger.push({ index, definisjon: vurdering.definisjon });
     }
   });
 
-  return indekser;
+  return vurderinger;
 }
 
 export function mapFormFieldsTilLøsBehov(

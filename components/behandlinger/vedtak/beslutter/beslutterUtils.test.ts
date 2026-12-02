@@ -68,8 +68,9 @@ describe('mapMellomlagringTilFormFields', () => {
 });
 
 describe('finnVurderingerSomMåVurderes', () => {
+  const definisjoner = ['5003', '5006', '5001'] as const;
   const lagSkjema = (...godkjent: (JaEllerNei | undefined)[]): BeslutterFormFields => ({
-    totrinnsvurderinger: godkjent.map((verdi, i) => ({ definisjon: i % 2 ? '5006' : '5003', godkjent: verdi })),
+    totrinnsvurderinger: godkjent.map((verdi, i) => ({ definisjon: definisjoner[i], godkjent: verdi })),
   });
 
   it.each([
@@ -81,8 +82,10 @@ describe('finnVurderingerSomMåVurderes', () => {
     ['alle etter godkjent er ubesvart', [JaEllerNei.Ja, undefined, undefined], [1, 2]],
     ['underkjenning avslutter kravet', [JaEllerNei.Ja, JaEllerNei.Nei, undefined], []],
     ['godkjent etter underkjent starter kravet på nytt', [JaEllerNei.Nei, JaEllerNei.Ja, undefined], [2]],
-  ])('når %s', (_, godkjent, forventet) => {
-    expect(finnVurderingerSomMåVurderes(lagSkjema(...godkjent))).toEqual(forventet);
+  ])('når %s', (_, godkjent, forventedeIndekser) => {
+    expect(finnVurderingerSomMåVurderes(lagSkjema(...godkjent))).toEqual(
+      forventedeIndekser.map((index) => ({ index, definisjon: definisjoner[index] }))
+    );
   });
 });
 

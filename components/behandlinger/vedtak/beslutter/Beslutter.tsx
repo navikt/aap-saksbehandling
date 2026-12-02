@@ -28,6 +28,8 @@ import {
   mapGrunnlagTilFormFields,
   mapMellomlagringTilFormFields,
 } from 'components/behandlinger/vedtak/beslutter/beslutterUtils';
+import { hentFeilmeldingerForForm } from 'lib/utils/formerrors';
+import { FormErrorSummary } from 'components/formerrorsummary/FormErrorSummary';
 
 interface Props {
   grunnlag: FatteVedtakGrunnlag;
@@ -92,14 +94,14 @@ export const Beslutter = ({
   });
 
   const validerVurderinger = (data: BeslutterFormFields) => {
-    const indekser = finnVurderingerSomMåVurderes(data);
-    indekser.forEach((i) => {
-      form.setError(`totrinnsvurderinger.${i}.godkjent`, {
+    const vurderingerSomMåVurderes = finnVurderingerSomMåVurderes(data);
+    vurderingerSomMåVurderes.forEach(({ index, definisjon }) => {
+      form.setError(`totrinnsvurderinger.${index}.godkjent`, {
         type: 'validate',
-        message: 'Du må ta stilling til alle vilkårsvurderinger hvis du ikke underkjenner.',
+        message: `Du må ta stilling til ${mapBehovskodeTilBehovstype(definisjon)} hvis du ikke underkjenner.`,
       });
     });
-    return indekser.length === 0;
+    return vurderingerSomMåVurderes.length === 0;
   };
 
   const sendInnBeslutning = form.handleSubmit((data) => {
@@ -111,6 +113,8 @@ export const Beslutter = ({
 
     løsAvklaringsbehov(behovParams, nullstillMellomlagretVurdering);
   });
+
+  const formErrors = hentFeilmeldingerForForm(form.formState.errors);
 
   return (
     <VStack gap={'space-12'}>
@@ -136,6 +140,7 @@ export const Beslutter = ({
             status={løsAvklaringsbehovStatus}
             løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
           />
+          <FormErrorSummary errorList={formErrors} />
           <HStack justify={'space-between'} align={'baseline'}>
             <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
               Bekreft alt
