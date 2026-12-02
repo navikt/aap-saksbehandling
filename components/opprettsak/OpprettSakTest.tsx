@@ -92,7 +92,7 @@ const OpprettTestSakSkjema = ({ basePath }: { basePath: TestVisningBasePath }) =
     } catch {
       setShowError(true);
     }
-    await mutate(`api/${basePath}/siste/20`);
+    await mutate(`api/${basePath}/siste`);
   };
 
   return (

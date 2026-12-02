@@ -403,7 +403,7 @@ export const OpprettSakLocal = ({ basePath }: { basePath: TestVisningBasePath })
     await opprettSakOgBehandling(innhold).finally(() => {
       // Kort forsinkelse før henting for å sikre at den nyopprettede saken/behandlingen er tilgjengelig
       setTimeout(() => {
-        mutate(`api/${basePath}/siste/20`);
+        mutate(`api/${basePath}/siste`);
       }, 200);
     });
   };
