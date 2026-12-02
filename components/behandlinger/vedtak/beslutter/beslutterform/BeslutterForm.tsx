@@ -9,6 +9,7 @@ import { BeslutterFormFields } from 'components/behandlinger/vedtak/beslutter/Be
 interface Props {
   index: number;
   sendInnBeslutning: () => void;
+  sendInnBeslutningIsLoading: boolean;
 }
 
 const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
@@ -18,7 +19,7 @@ const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
   { label: 'Annen returårsak', value: 'ANNET' },
 ];
 
-export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
+export const BeslutterForm = ({ index, sendInnBeslutning, sendInnBeslutningIsLoading }: Props) => {
   const form = useFormContext<BeslutterFormFields>();
 
   const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
@@ -67,7 +68,13 @@ export const BeslutterForm = ({ index, sendInnBeslutning }: Props) => {
 
           {vurderingErIkkeGodkjent && (
             <HStack gap={'space-16'} align={'baseline'}>
-              <Button type="button" variant={'secondary'} onClick={sendInnBeslutning} className={'fit-content'}>
+              <Button
+                type="button"
+                variant={'secondary'}
+                onClick={sendInnBeslutning}
+                className={'fit-content'}
+                loading={sendInnBeslutningIsLoading}
+              >
                 Bekreft og returner
               </Button>
               <HelpText title="Informasjon om returnering av beslutning" placement={'right'}>

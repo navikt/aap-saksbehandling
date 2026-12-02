@@ -30,7 +30,7 @@ const Wrapper = ({ sendInnBeslutning = vi.fn(), antallVurderinger = 1, godkjent 
       <form onSubmit={form.handleSubmit(() => {})}>
         {form.getValues('totrinnsvurderinger').map((_, index) => (
           <section key={index} aria-label={`vurdering-${index}`}>
-            <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} />
+            <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} sendInnBeslutningIsLoading={false} />
           </section>
         ))}
         <button type={'submit'}>Valider</button>

@@ -130,7 +130,11 @@ export const Beslutter = ({
             {fields.map((field, index) => (
               <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
                 {oppsummeringer[field.definisjon]}
-                <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} />
+                <BeslutterForm
+                  index={index}
+                  sendInnBeslutning={sendInnBeslutning}
+                  sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
+                />
               </BeslutterKort>
             ))}
           </FormProvider>
