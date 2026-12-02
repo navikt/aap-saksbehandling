@@ -279,6 +279,10 @@ export function mapTilOppgaveBehandlingstypeTekst(behandlingsType: OppgaveBehand
       return 'Aktivitetsplikt § 11-9';
     case 'FORDELING':
       return 'Fordeling';
+    case 'UTENLANDSOPPHOLD':
+      return 'Opphold i utlandet';
+    case 'UNDER_18':
+      return 'Søknad fra person under 18 år';
   }
   exhaustiveCheck(behandlingsType);
 }
