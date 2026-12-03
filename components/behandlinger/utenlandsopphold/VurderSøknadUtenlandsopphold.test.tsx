@@ -34,7 +34,7 @@ const manuellMedVedtattOpphold: SøknadOmUtenlandsoppholdGrunnlag = {
   kanEndreVedtatte: true,
 };
 
-async function velgUtfall(utfall: 'Ja, godkjent' | 'Nei, ikke godkjent' | 'Delvis godkjent' | 'Ingen endring') {
+async function velgUtfall(utfall: 'Ja, godkjent' | 'Nei, ikke godkjent' | 'Delvis godkjent' | 'Skal ikke vurderes') {
   await user.click(screen.getByRole('radio', { name: utfall }));
 }
 
@@ -282,12 +282,12 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     expect(capturedRequest).toBeNull();
   });
 
-  it('sender ingen endring uten opphold', async () => {
+  it('sender skal ikke vurderes uten opphold', async () => {
     render(
       <VurderSøknadUtenlandsopphold grunnlag={grunnlagMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />
     );
 
-    await velgUtfall('Ingen endring');
+    await velgUtfall('Skal ikke vurderes');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Ingenting å endre');
     await send();
 
