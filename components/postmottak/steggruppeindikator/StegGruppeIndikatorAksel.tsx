@@ -46,6 +46,10 @@ export const StegGruppeIndikatorAksel = ({
   flytRespons: BehandlingFlytOgTilstand;
 }) => {
   const visningsListe = stegGrupper.filter((steg) => steg.skalVises);
+  if (visningsListe.length <= 1) {
+    return null;
+  }
+
   const aktivtStegNummer = visningsListe.findIndex((steg) => steg.stegGruppe === flytRespons.aktivGruppe) + 1;
 
   return (
