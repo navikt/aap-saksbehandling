@@ -1,12 +1,17 @@
 'use client';
 
+import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
+import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
+import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { VStack } from '@navikt/ds-react';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { EtableringEgenVirksomhetInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
-interface Props {
+interface DetaljerProps {
   innhold: EtableringEgenVirksomhetInnhold;
   fom?: string | null;
 }
@@ -17,7 +22,7 @@ const eierskapTekst: Record<NonNullable<EtableringEgenVirksomhetInnhold['brukerE
   NEI: 'Nei',
 };
 
-export const EtableringEgenVirksomhetVisning = ({ innhold, fom }: Props) => (
+const EtableringEgenVirksomhetDetaljer = ({ innhold, fom }: DetaljerProps) => (
   <VStack gap="space-20">
     <SpørsmålOgSvar spørsmål="Navn på virksomhet" svar={innhold.virksomhetNavn} />
     {fom && <SpørsmålOgSvar spørsmål="Vurderingen gjelder fra" svar={formaterDatoForFrontend(fom)} />}
@@ -53,3 +58,29 @@ export const EtableringEgenVirksomhetVisning = ({ innhold, fom }: Props) => (
     )}
   </VStack>
 );
+
+interface Props {
+  kort: VilkårsoppsummeringKort;
+}
+
+export const EtableringEgenVirksomhetOppsummering = ({ kort }: Props) =>
+  kort.perioder.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      {periode.innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
+        <EtableringEgenVirksomhetDetaljer innhold={periode.innhold} fom={periode.fom} />
+      ) : (
+        <Begrunnelse innhold={periode.innhold} />
+      )}
+      <TidligereVurderinger>
+        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
+          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
+            {tidligere.innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
+              <EtableringEgenVirksomhetDetaljer innhold={tidligere.innhold} fom={tidligere.fom} />
+            ) : (
+              <Begrunnelse innhold={tidligere.innhold} />
+            )}
+          </TidligereVurdering>
+        ))}
+      </TidligereVurderinger>
+    </Vurderingsperiode>
+  ));

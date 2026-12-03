@@ -1,5 +1,10 @@
 'use client';
 
+import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
+import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
+import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
@@ -7,7 +12,7 @@ import type { AndreStatligeYtelserInnhold } from 'lib/types/vilkaarsoppsummering
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { storForbokstavOgMellomromForUnderstrek } from 'lib/utils/string';
 
-export const AndreStatligeYtelserVisning = ({ innhold }: { innhold: AndreStatligeYtelserInnhold }) => (
+const AndreStatligeYtelserDetaljer = ({ innhold }: { innhold: AndreStatligeYtelserInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
       spørsmål="Vurder om brukeren har andre statlige ytelser som kan gi fradrag fra AAP etterbetaling."
@@ -40,3 +45,29 @@ export const AndreStatligeYtelserVisning = ({ innhold }: { innhold: AndreStatlig
     )}
   </VStack>
 );
+
+interface Props {
+  kort: VilkårsoppsummeringKort;
+}
+
+export const AndreStatligeYtelserOppsummering = ({ kort }: Props) =>
+  kort.perioder.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      {periode.innhold.type === 'AndreStatligeYtelserInnhold' ? (
+        <AndreStatligeYtelserDetaljer innhold={periode.innhold} />
+      ) : (
+        <Begrunnelse innhold={periode.innhold} />
+      )}
+      <TidligereVurderinger>
+        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
+          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
+            {tidligere.innhold.type === 'AndreStatligeYtelserInnhold' ? (
+              <AndreStatligeYtelserDetaljer innhold={tidligere.innhold} />
+            ) : (
+              <Begrunnelse innhold={tidligere.innhold} />
+            )}
+          </TidligereVurdering>
+        ))}
+      </TidligereVurderinger>
+    </Vurderingsperiode>
+  ));

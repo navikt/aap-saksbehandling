@@ -1,11 +1,16 @@
 'use client';
 
+import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
+import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
+import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { VStack } from '@navikt/ds-react';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import type { BeregningstidspunktInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-interface Props {
+interface DetaljerProps {
   innhold: BeregningstidspunktInnhold;
 }
 
@@ -34,7 +39,7 @@ const årsakYtterligereNedsattTekst: Record<
   IKKE_BETYDNING_IKKE_RELEVANT: 'Ikke betydning / ikke relevant',
 };
 
-export const BeregningstidspunktVisning = ({ innhold }: Props) => (
+const BeregningstidspunktDetaljer = ({ innhold }: DetaljerProps) => (
   <VStack gap="space-20">
     <SpørsmålOgSvar spørsmål="Vilkårsvurdering" svar={innhold.begrunnelse} />
     <SpørsmålOgSvar
@@ -64,3 +69,29 @@ export const BeregningstidspunktVisning = ({ innhold }: Props) => (
     )}
   </VStack>
 );
+
+interface Props {
+  kort: VilkårsoppsummeringKort;
+}
+
+export const BeregningstidspunktOppsummering = ({ kort }: Props) =>
+  kort.perioder.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      {periode.innhold.type === 'BeregningstidspunktInnhold' ? (
+        <BeregningstidspunktDetaljer innhold={periode.innhold} />
+      ) : (
+        <Begrunnelse innhold={periode.innhold} />
+      )}
+      <TidligereVurderinger>
+        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
+          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
+            {tidligere.innhold.type === 'BeregningstidspunktInnhold' ? (
+              <BeregningstidspunktDetaljer innhold={tidligere.innhold} />
+            ) : (
+              <Begrunnelse innhold={tidligere.innhold} />
+            )}
+          </TidligereVurdering>
+        ))}
+      </TidligereVurderinger>
+    </Vurderingsperiode>
+  ));

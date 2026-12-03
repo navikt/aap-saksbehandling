@@ -1,5 +1,10 @@
 'use client';
 
+import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
+import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
+import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { BodyShort, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
@@ -7,7 +12,7 @@ import type { RefusjonskravInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterPeriode } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
-export const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhold }) => (
+const RefusjonskravDetaljer = ({ innhold }: { innhold: RefusjonskravInnhold }) => (
   <VStack gap="space-16">
     {innhold.ytelser.length > 0 && (
       <VStack gap="space-8">
@@ -47,3 +52,29 @@ export const RefusjonskravVisning = ({ innhold }: { innhold: RefusjonskravInnhol
     />
   </VStack>
 );
+
+interface Props {
+  kort: VilkårsoppsummeringKort;
+}
+
+export const RefusjonskravOppsummering = ({ kort }: Props) =>
+  kort.perioder.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      {periode.innhold.type === 'RefusjonskravInnhold' ? (
+        <RefusjonskravDetaljer innhold={periode.innhold} />
+      ) : (
+        <Begrunnelse innhold={periode.innhold} />
+      )}
+      <TidligereVurderinger>
+        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
+          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
+            {tidligere.innhold.type === 'RefusjonskravInnhold' ? (
+              <RefusjonskravDetaljer innhold={tidligere.innhold} />
+            ) : (
+              <Begrunnelse innhold={tidligere.innhold} />
+            )}
+          </TidligereVurdering>
+        ))}
+      </TidligereVurderinger>
+    </Vurderingsperiode>
+  ));

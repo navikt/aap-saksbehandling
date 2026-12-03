@@ -715,7 +715,7 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    expect(screen.getByRole('region', { name: 'Fradrag ved andre statlige ytelser, kort 1' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Andre ytelser til avregning, kort 0' })).toBeVisible();
     await user.click(screen.getAllByRole('button', { expanded: false })[0]);
 
     expect(screen.getByText('Har fått dagpenger.')).toBeVisible();
@@ -1115,8 +1115,16 @@ describe('Vilkårsoppsummering', () => {
     expect(() =>
       customRender(
         <Vilkårsinnhold
-          avklaringsbehovKode={ukjentKode}
-          periode={{ innhold: { type: 'TekstInnhold', begrunnelse: 'Ukjent vurdering.' } }}
+          kort={{
+            avklaringsbehovKode: ukjentKode,
+            perioder: [
+              {
+                erNy: false,
+                innhold: { type: 'TekstInnhold', begrunnelse: 'Ukjent vurdering.' },
+                tidligereVurderinger: [],
+              },
+            ],
+          }}
         />
       )
     ).toThrow('Skal ikke nå hit');

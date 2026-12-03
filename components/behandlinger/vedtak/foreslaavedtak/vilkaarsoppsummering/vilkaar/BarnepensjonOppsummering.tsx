@@ -1,5 +1,10 @@
 'use client';
 
+import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
+import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
+import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
@@ -8,7 +13,7 @@ import { formaterDatoMedMånedOgÅr } from 'lib/utils/date';
 import { formaterTilNok } from 'lib/utils/string';
 import { beregnDagsats } from 'components/behandlinger/samordning/barnepensjon/BarnepensjonTabell';
 
-export const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
+const BarnepensjonDetaljer = ({ innhold }: { innhold: BarnepensjonInnhold }) => (
   <VStack gap="space-16">
     <SpørsmålOgSvar
       spørsmål="Vurder samordning med barnepensjon"
@@ -43,3 +48,29 @@ export const BarnepensjonVisning = ({ innhold }: { innhold: BarnepensjonInnhold 
     )}
   </VStack>
 );
+
+interface Props {
+  kort: VilkårsoppsummeringKort;
+}
+
+export const BarnepensjonOppsummering = ({ kort }: Props) =>
+  kort.perioder.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      {periode.innhold.type === 'BarnepensjonInnhold' ? (
+        <BarnepensjonDetaljer innhold={periode.innhold} />
+      ) : (
+        <Begrunnelse innhold={periode.innhold} />
+      )}
+      <TidligereVurderinger>
+        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
+          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
+            {tidligere.innhold.type === 'BarnepensjonInnhold' ? (
+              <BarnepensjonDetaljer innhold={tidligere.innhold} />
+            ) : (
+              <Begrunnelse innhold={tidligere.innhold} />
+            )}
+          </TidligereVurdering>
+        ))}
+      </TidligereVurderinger>
+    </Vurderingsperiode>
+  ));

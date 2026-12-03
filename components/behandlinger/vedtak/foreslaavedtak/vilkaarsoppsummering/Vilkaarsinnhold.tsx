@@ -1,256 +1,116 @@
 'use client';
 
-import { BodyLong } from '@navikt/ds-react';
-import { LovvalgOgMedlemskapTidligereVurdering } from 'components/behandlinger/lovvalg/lovvalgogmedlemskapperiodisert/LovvalgOgMedlemskapTidligereVurdering';
-import { OppholdskravTidligereVurdering } from 'components/behandlinger/oppholdskrav/OppholdskravTidligereVurdering';
-import { Avslag11_27TidligereVurdering } from 'components/behandlinger/samordning/avslag11_27/avslag11_27tidligerevurdering/Avslag11_27TidligereVurdering';
-import { BistandsbehovTidligereVurdering } from 'components/behandlinger/sykdom/bistandsbehov/BistandsbehovTidligereVurdering';
-import { OvergangArbeidTidligereVurdering } from 'components/behandlinger/sykdom/overgangarbeid/OvergangArbeidTidligereVurderinger';
-import { OvergangUforeTidligereVurdering } from 'components/behandlinger/sykdom/overgangufore/OvergangUforeTidligereVurdering';
-import { VedtattStudentVurderinger } from 'components/behandlinger/sykdom/student/studentvurdering/VedtattStudentVurderinger';
-import { TidligereSykdomsvurdering } from 'components/behandlinger/sykdom/sykdomsvurdering/TidligereSykdomsvurdering';
-import { OppholdskravSykepengererstatninbgTidligereVurdering } from 'components/behandlinger/sykdom/vurdersykepengeerstatning/SykepengererstatningTidligereVurdering';
-import {
-  tilAvslag11_27vurdering,
-  tilBistandvurdering,
-  tilLovvalgvurdering,
-  tilStudentvurdering,
-  tilSykdomvurdering,
-} from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innholdAdaptere';
-import { AndreStatligeYtelserVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/AndreStatligeYtelserVisning';
-import { ArbeidsevneVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ArbeidsevneVisning';
-import { ArbeidsopptrappingVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ArbeidsopptrappingVisning';
-import { BarnepensjonVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BarnepensjonVisning';
-import { BarnetilleggVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BarnetilleggVisning';
-import { BeregningstidspunktVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/BeregningstidspunktVisning';
-import { EtableringEgenVirksomhetVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/EtableringEgenVirksomhetVisning';
-import { ForutgåendeMedlemskapVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ForutgaaendeMedlemskapVisning';
-import { FritakMeldepliktVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/FritakMeldepliktVisning';
-import { HelseinstitusjonVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/HelseinstitusjonVisning';
-import { IndividuellBegrunnelseVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/IndividuellBegrunnelseVisning';
-import { InntektsbortfallVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/InntektsbortfallVisning';
-import { ManuellInntektVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/ManuellInntektVisning';
-import { RefusjonskravVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/RefusjonskravVisning';
-import { SamordningArbeidsgiverVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningArbeidsgiverVisning';
-import { SamordningGraderingVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningGraderingVisning';
-import { SamordningUføreVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SamordningUforeVisning';
-import { SoningVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SoningVisning';
-import { SykestipendVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/SykestipendVisning';
-import { VedtakslengdeVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/VedtakslengdeVisning';
-import { YrkesskadeinntektVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innhold/YrkesskadeinntektVisning';
-import { YrkesskadeInnholdVisning } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/YrkesskadeInnholdVisning';
-import styles from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering.module.css';
+import { AndreStatligeYtelserOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/AndreStatligeYtelserOppsummering';
+import { ArbeidsevneOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ArbeidsevneOppsummering';
+import { ArbeidsopptrappingOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ArbeidsopptrappingOppsummering';
+import { Avslag11_27Oppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Avslag11_27Oppsummering';
+import { BarnepensjonOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BarnepensjonOppsummering';
+import { BarnetilleggOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BarnetilleggOppsummering';
+import { BeregningstidspunktOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BeregningstidspunktOppsummering';
+import { BistandOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BistandOppsummering';
+import { EtableringEgenVirksomhetOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/EtableringEgenVirksomhetOppsummering';
+import { ForutgåendeMedlemskapOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ForutgaaendeMedlemskapOppsummering';
+import { FritakMeldepliktOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/FritakMeldepliktOppsummering';
+import { HelseinstitusjonOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/HelseinstitusjonOppsummering';
+import { IndividuellBegrunnelseOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/IndividuellBegrunnelseOppsummering';
+import { InntektsbortfallOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/InntektsbortfallOppsummering';
+import { LovvalgOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/LovvalgOppsummering';
+import { ManuellInntektOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ManuellInntektOppsummering';
+import { OppholdskravOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/OppholdskravOppsummering';
+import { OvergangArbeidOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/OvergangArbeidOppsummering';
+import { OvergangUforeOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/OvergangUforeOppsummering';
+import { RefusjonskravOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/RefusjonskravOppsummering';
+import { SamordningArbeidsgiverOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SamordningArbeidsgiverOppsummering';
+import { SamordningGraderingOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SamordningGraderingOppsummering';
+import { SamordningUføreOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SamordningUforeOppsummering';
+import { SoningOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SoningOppsummering';
+import { StudentOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/StudentOppsummering';
+import { SykdomOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SykdomOppsummering';
+import { SykepengeerstatningOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SykepengeerstatningOppsummering';
+import { SykestipendOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/SykestipendOppsummering';
+import { TekstOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/TekstOppsummering';
+import { VedtakslengdeOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/VedtakslengdeOppsummering';
+import { YrkesskadeOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/YrkesskadeOppsummering';
+import { YrkesskadeinntektOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/YrkesskadeinntektOppsummering';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
-import type { VilkårsoppsummeringKort, VilkårsoppsummeringPeriode } from 'lib/types/vilkaarsoppsummering';
+import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
 import { Behovstype } from 'lib/utils/form';
 import { exhaustiveCheck } from 'lib/utils/typescript';
 
 interface Props {
-  avklaringsbehovKode: VilkårsoppsummeringKort['avklaringsbehovKode'];
-  periode: Pick<VilkårsoppsummeringPeriode, 'innhold' | 'fom' | 'tom' | 'status'>;
+  kort: VilkårsoppsummeringKort;
   foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
   samordningGrunnlag?: SamordningGraderingGrunnlag;
 }
 
-export const Vilkårsinnhold = ({
-  avklaringsbehovKode,
-  periode: { innhold, fom, tom, status },
-  foreløpigBehandlingsutfall,
-  samordningGrunnlag,
-}: Props) => {
-  switch (avklaringsbehovKode) {
+export const Vilkårsinnhold = ({ kort, foreløpigBehandlingsutfall, samordningGrunnlag }: Props) => {
+  switch (kort.avklaringsbehovKode) {
     case Behovstype.AVKLAR_SYKDOM_KODE:
-      if (innhold.type === 'SykdomInnhold') {
-        return <TidligereSykdomsvurdering vurdering={tilSykdomvurdering(innhold, { fom, tom })} />;
-      }
-      break;
+      return <SykdomOppsummering kort={kort} />;
     case Behovstype.AVKLAR_BISTANDSBEHOV_KODE:
-      if (innhold.type === 'BistandInnhold') {
-        return <BistandsbehovTidligereVurdering vurdering={tilBistandvurdering(innhold, { fom, tom })} />;
-      }
-      break;
+      return <BistandOppsummering kort={kort} />;
     case Behovstype.AVKLAR_LOVVALG_MEDLEMSKAP:
     case Behovstype.MANUELL_OVERSTYRING_LOVVALG:
-      if (innhold.type === 'LovvalgMedlemskapInnhold') {
-        return <LovvalgOgMedlemskapTidligereVurdering vurdering={tilLovvalgvurdering(innhold, { fom, tom })} />;
-      }
-      break;
+      return <LovvalgOppsummering kort={kort} />;
     case Behovstype.AVKLAR_FORUTGÅENDE_MEDLEMSKAP:
     case Behovstype.MANUELL_OVERSTYRING_MEDLEMSKAP:
-      if (innhold.type === 'ForutgåendeMedlemskapInnhold') {
-        return <ForutgåendeMedlemskapVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <ForutgåendeMedlemskapOppsummering kort={kort} />;
     case Behovstype.OPPHOLDSKRAV_KODE:
-      if (innhold.type === 'OppholdskravInnhold') {
-        return (
-          <OppholdskravTidligereVurdering
-            fraDato={fom ?? ''}
-            begrunnelse={innhold.begrunnelse}
-            land={innhold.land}
-            oppfyller={innhold.oppfylt}
-          />
-        );
-      }
-      break;
+      return <OppholdskravOppsummering kort={kort} />;
     case Behovstype.VURDER_SYKEPENGEERSTATNING_KODE:
-      if (innhold.type === 'SykepengeerstatningInnhold') {
-        return (
-          <OppholdskravSykepengererstatninbgTidligereVurdering
-            fraDato={fom ?? ''}
-            begrunnelse={innhold.begrunnelse}
-            grunn={innhold.grunn}
-            oppfyller={innhold.harRettPå}
-          />
-        );
-      }
-      break;
+      return <SykepengeerstatningOppsummering kort={kort} />;
     case Behovstype.AVKLAR_STUDENT_KODE:
     case Behovstype.AVKLAR_STUDENT_KODE_V2:
-      if (innhold.type === 'StudentInnhold') {
-        return <VedtattStudentVurderinger vurdering={tilStudentvurdering(innhold, { fom, tom })} />;
-      }
-      break;
+      return <StudentOppsummering kort={kort} />;
     case Behovstype.OVERGANG_ARBEID:
-      if (innhold.type === 'OvergangArbeidInnhold') {
-        return (
-          <OvergangArbeidTidligereVurdering
-            fraDato={fom ?? ''}
-            tilDato={tom}
-            begrunnelse={innhold.begrunnelse}
-            oppfyller={innhold.brukerRettPåAAP}
-          />
-        );
-      }
-      break;
+      return <OvergangArbeidOppsummering kort={kort} />;
     case Behovstype.OVERGANG_UFORE:
-      if (innhold.type === 'OvergangUføreInnhold') {
-        return (
-          <OvergangUforeTidligereVurdering
-            fraDato={fom ?? ''}
-            begrunnelse={innhold.begrunnelse}
-            brukerHarSøktOmUføretrygd={innhold.brukerHarSøktOmUføretrygd}
-            brukerHarFåttVedtakOmUføretrygd={innhold.brukerHarFåttVedtakOmUføretrygd}
-            brukerRettPåAAP={innhold.brukerRettPåAAP}
-          />
-        );
-      }
-      break;
+      return <OvergangUforeOppsummering kort={kort} />;
     case Behovstype.YRKESSKADE_KODE:
-      if (innhold.type === 'YrkesskadeInnhold') {
-        return <YrkesskadeInnholdVisning innhold={innhold} />;
-      }
-      break;
+      return <YrkesskadeOppsummering kort={kort} />;
     case Behovstype.FRITAK_MELDEPLIKT_KODE:
-      if (innhold.type === 'FritakMeldepliktInnhold') {
-        return <FritakMeldepliktVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <FritakMeldepliktOppsummering kort={kort} />;
     case Behovstype.ARBEIDSOPPTRAPPING_KODE:
-      if (innhold.type === 'ArbeidsopptrappingInnhold') {
-        return <ArbeidsopptrappingVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <ArbeidsopptrappingOppsummering kort={kort} />;
     case Behovstype.ETABLERING_EGEN_VIRKSOMHET_KODE:
-      if (innhold.type === 'EtableringEgenVirksomhetInnhold') {
-        return <EtableringEgenVirksomhetVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <EtableringEgenVirksomhetOppsummering kort={kort} />;
     case Behovstype.FASTSETT_VEDTAKSLENGDE:
-      if (innhold.type === 'VedtakslengdeInnhold') {
-        return <VedtakslengdeVisning innhold={innhold} />;
-      }
-      break;
+      return <VedtakslengdeOppsummering kort={kort} />;
     case Behovstype.FASTSETT_ARBEIDSEVNE_KODE:
-      if (innhold.type === 'ArbeidsevneInnhold') {
-        return <ArbeidsevneVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <ArbeidsevneOppsummering kort={kort} />;
     case Behovstype.FASTSETT_BEREGNINGSTIDSPUNKT_KODE:
-      if (innhold.type === 'BeregningstidspunktInnhold') {
-        return <BeregningstidspunktVisning innhold={innhold} />;
-      }
-      break;
+      return <BeregningstidspunktOppsummering kort={kort} />;
     case Behovstype.FASTSETT_YRKESSKADEINNTEKT:
-      if (innhold.type === 'YrkesskadeinntektInnhold') {
-        return <YrkesskadeinntektVisning innhold={innhold} />;
-      }
-      break;
+      return <YrkesskadeinntektOppsummering kort={kort} />;
     case Behovstype.FASTSETT_MANUELL_INNTEKT:
-      if (innhold.type === 'ManuellInntektInnhold') {
-        return <ManuellInntektVisning innhold={innhold} />;
-      }
-      break;
+      return <ManuellInntektOppsummering kort={kort} />;
     case Behovstype.VURDER_INNTEKTSBORTFALL:
-      if (innhold.type === 'InntektsbortfallInnhold') {
-        return <InntektsbortfallVisning innhold={innhold} />;
-      }
-      break;
+      return <InntektsbortfallOppsummering kort={kort} />;
     case Behovstype.AVKLAR_BARNETILLEGG_KODE:
-      if (innhold.type === 'BarnetilleggInnhold') {
-        return <BarnetilleggVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <BarnetilleggOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SONINGSFORRHOLD:
-      if (innhold.type === 'SoningInnhold') {
-        return <SoningVisning innhold={innhold} fom={fom} />;
-      }
-      break;
+      return <SoningOppsummering kort={kort} />;
     case Behovstype.AVKLAR_HELSEINSTITUSJON:
-      if (innhold.type === 'HelseinstitusjonInnhold') {
-        return <HelseinstitusjonVisning innhold={innhold} fom={fom} erReduksjon={status === 'REDUKSJON'} />;
-      }
-      break;
+      return <HelseinstitusjonOppsummering kort={kort} />;
     case Behovstype.VURDER_AVSLAG_11_27:
-      if (innhold.type === 'Avslag11_27Innhold') {
-        return <Avslag11_27TidligereVurdering vurdering={tilAvslag11_27vurdering(innhold)} />;
-      }
-      break;
+      return <Avslag11_27Oppsummering kort={kort} />;
     case Behovstype.SYKDOMSVURDERING_BREV_KODE:
-      if ('begrunnelse' in innhold) {
-        return (
-          <IndividuellBegrunnelseVisning
-            begrunnelse={innhold.begrunnelse}
-            foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
-          />
-        );
-      }
-      break;
+      return <IndividuellBegrunnelseOppsummering kort={kort} foreløpigBehandlingsutfall={foreløpigBehandlingsutfall} />;
     case Behovstype.AVKLAR_SAMORDNING_ANDRE_STATLIGE_YTELSER:
-      if (innhold.type === 'AndreStatligeYtelserInnhold') {
-        return <AndreStatligeYtelserVisning innhold={innhold} />;
-      }
-      break;
+      return <AndreStatligeYtelserOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SAMORDNING_ARBEIDSGIVER:
-      if (innhold.type === 'SamordningArbeidsgiverInnhold') {
-        return <SamordningArbeidsgiverVisning innhold={innhold} />;
-      }
-      break;
+      return <SamordningArbeidsgiverOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SAMORDNING_BARNEPENSJON_KODE:
-      if (innhold.type === 'BarnepensjonInnhold') {
-        return <BarnepensjonVisning innhold={innhold} />;
-      }
-      break;
+      return <BarnepensjonOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SAMORDNING_GRADERING:
-      if (innhold.type === 'SamordningGraderingInnhold') {
-        return <SamordningGraderingVisning innhold={innhold} grunnlag={samordningGrunnlag} />;
-      }
-      break;
+      return <SamordningGraderingOppsummering kort={kort} samordningGrunnlag={samordningGrunnlag} />;
     case Behovstype.SAMORDNING_REFUSJONS_KRAV:
-      if (innhold.type === 'RefusjonskravInnhold') {
-        return <RefusjonskravVisning innhold={innhold} />;
-      }
-      break;
+      return <RefusjonskravOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SAMORDNING_SYKESTIPEND_KODE:
-      if (innhold.type === 'SykestipendInnhold') {
-        return <SykestipendVisning innhold={innhold} />;
-      }
-      break;
+      return <SykestipendOppsummering kort={kort} />;
     case Behovstype.AVKLAR_SAMORDNING_UFORE:
-      if (innhold.type === 'SamordningUføreInnhold') {
-        return <SamordningUføreVisning innhold={innhold} />;
-      }
-      break;
+      return <SamordningUføreOppsummering kort={kort} />;
+
     case Behovstype.VURDER_BRUDD_11_7_KODE:
     case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
     case Behovstype.VURDER_BRUDD_11_9_KODE:
@@ -300,11 +160,8 @@ export const Vilkårsinnhold = ({
     case Behovstype.OPPRETT_HENDELSE_PÅ_SAK_KODE:
     case Behovstype.VURDER_TILBAKEKREVING_KODE:
     case Behovstype.VURDER_TILBAKEKREVING_BESLUTTER_KODE:
-      break;
+      return <TekstOppsummering kort={kort} />;
     default:
-      return exhaustiveCheck(avklaringsbehovKode);
+      return exhaustiveCheck(kort.avklaringsbehovKode);
   }
-
-  const begrunnelse = 'begrunnelse' in innhold ? innhold.begrunnelse : null;
-  return begrunnelse ? <BodyLong className={styles.begrunnelse}>{begrunnelse}</BodyLong> : null;
 };
