@@ -30,7 +30,7 @@ export const AlleSakerListe = () => {
   const pathname = usePathname();
   const { replace } = useRouter();
 
-  const { data, mutate, isLoading, isValidating } = useSWR('api/sak/siste/20', clientHentAlleSaker);
+  const { data, mutate, isLoading, isValidating } = useSWR('api/sak/siste', clientHentAlleSaker);
 
   const searchValue = searchParams.get('ident');
 
