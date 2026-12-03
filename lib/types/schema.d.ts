@@ -7993,7 +7993,7 @@ export interface components {
       nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
       slettede?: string[];
       /** @enum {string} */
-      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'INGEN_ENDRING' | 'UNDERKJENT';
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.TjenestepensjonRefusjonskravLøsning': {
       /**
@@ -16686,7 +16686,7 @@ export interface components {
     'no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse': {
       begrunnelse: string;
       /** @enum {string} */
-      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'INGEN_ENDRING' | 'UNDERKJENT';
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
       vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
     'no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse': {

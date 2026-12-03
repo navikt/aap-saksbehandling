@@ -293,7 +293,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
 
     expect(capturedRequest).toMatchObject({
       behov: {
-        utfall: 'INGEN_ENDRING',
+        utfall: 'SKAL_IKKE_VURDERES',
         nyeGodkjente: [],
         nyeUnderkjente: [],
         slettede: [],

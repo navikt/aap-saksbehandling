@@ -138,7 +138,7 @@ export const VurderSøknadUtenlandsopphold = ({
       name="begrunnelse"
       control={form.control}
       label={endre ? 'Begrunnelse' : 'Individuell begrunnelse'}
-      description={endre || utfall === 'INGEN_ENDRING' ? undefined : 'Skriv en begrunnelse til brevet'}
+      description={endre || utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
     />
@@ -239,7 +239,7 @@ export const VurderSøknadUtenlandsopphold = ({
                   <Radio value="GODKJENT">Ja, godkjent</Radio>
                   <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
                   <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
-                  <Radio value="INGEN_ENDRING">Ingen endring</Radio>
+                  <Radio value="SKAL_IKKE_VURDERES">Skal ikke vurderes</Radio>
                 </RadioGroupWrapper>
 
                 {visGodkjente && (
@@ -309,7 +309,7 @@ const utledKnappTekst = (endre: boolean, utfall: SøknadUtenlandsoppholdForm['ut
       return 'Send vedtak om avslag';
     case 'DELVIS_GODKJENT':
       return 'Send vedtak om delvis innvilgelse';
-    case 'INGEN_ENDRING':
+    case 'SKAL_IKKE_VURDERES':
       return 'Lagre og avslutt';
     default:
       return 'Bekreft';
