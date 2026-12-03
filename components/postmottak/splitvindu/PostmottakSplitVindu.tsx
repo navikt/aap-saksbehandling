@@ -1,11 +1,11 @@
 'use client';
 
-import { HGrid } from '@navikt/ds-react';
-import { ReactNode, useState } from 'react';
-import styles from './SplitVindu.module.css';
-import { JournalpostDokumentvisning } from 'components/postmottak/dokumentvisning/JournalpostDokumentvisning';
-import { Dokumentvisning } from 'components/postmottak/dokumentvisning/Dokumentvisning';
+import { ReactNode } from 'react';
 import { Dokument } from 'lib/types/postmottakTypes';
+
+import { Dokumentvisning } from 'components/postmottak/dokumentvisning/Dokumentvisning';
+import { JournalpostDokumentvisning } from 'components/postmottak/dokumentvisning/JournalpostDokumentvisning';
+import { SplitVindu } from 'components/splitvindu/SplitVindu';
 
 interface Props {
   children: ReactNode;
@@ -14,19 +14,17 @@ interface Props {
   dokumenter: Dokument[];
   visAlleJournalposter?: boolean;
 }
-export const SplitVindu = ({
+
+export const PostmottakSplitVindu = ({
   children,
   behandlingsreferanse,
   journalpostId,
   dokumenter,
   visAlleJournalposter = false,
-}: Props) => {
-  const [erUtvidet, settErUtvidet] = useState<boolean>(false);
-
-  return (
-    <HGrid columns={erUtvidet ? '1fr 2fr' : '1fr 1fr'} gap={'space-16'} className={styles.splitVindu}>
-      {children}
-      {visAlleJournalposter ? (
+}: Props) => (
+  <SplitVindu
+    dokumentvisning={({ erUtvidet, settErUtvidet }) =>
+      visAlleJournalposter ? (
         <JournalpostDokumentvisning
           key={behandlingsreferanse}
           behandlingsreferanse={behandlingsreferanse}
@@ -42,7 +40,9 @@ export const SplitVindu = ({
           isExpanded={erUtvidet}
           setIsExpandedAction={settErUtvidet}
         />
-      )}
-    </HGrid>
-  );
-};
+      )
+    }
+  >
+    {children}
+  </SplitVindu>
+);
