@@ -1,6 +1,8 @@
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
-import { VurderSøknadUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VurderSøknadUtenlandsopphold';
+import { StegSuspense } from 'components/stegsuspense/StegSuspense';
+import { VurderSøknadUtenlandsoppholdMedDataFetching } from 'components/behandlinger/utenlandsopphold/VurderSøknadUtenlandsoppholdMedDataFetching';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
+import { getStegData } from 'lib/utils/steg';
 
 interface Props {
   behandlingsreferanse: string;
@@ -8,6 +10,8 @@ interface Props {
 }
 
 export const Utenlandsopphold = ({ behandlingsreferanse, flyt }: Props) => {
+  const stegData = getStegData('SØKNAD_UTENLANDSOPPHOLD', 'VURDER_SØKNAD_UTENLANDSOPPHOLD', flyt);
+
   return (
     <GruppeSteg
       prosessering={flyt.prosessering}
@@ -16,10 +20,9 @@ export const Utenlandsopphold = ({ behandlingsreferanse, flyt }: Props) => {
       behandlingVersjon={flyt.behandlingVersjon}
       aktivtSteg={flyt.aktivtSteg}
     >
-      <VurderSøknadUtenlandsopphold
-        behandlingVersjon={flyt.behandlingVersjon}
-        readOnly={flyt.visning.saksbehandlerReadOnly}
-      />
+      <StegSuspense>
+        <VurderSøknadUtenlandsoppholdMedDataFetching behandlingsreferanse={behandlingsreferanse} stegData={stegData} />
+      </StegSuspense>
     </GruppeSteg>
   );
 };
