@@ -10,7 +10,7 @@ import {
   postmottakHentJournalposterClient,
 } from 'lib/postmottakClientApi';
 import { JournalpostOversikt, JournalposterRespons } from 'lib/types/postmottakTypes';
-import { SplitVindu } from 'components/postmottak/splitvindu/SplitVindu';
+import { PostmottakSplitVindu } from 'components/postmottak/splitvindu/PostmottakSplitVindu';
 
 vi.unmock('swr');
 vi.mock('lib/postmottakClientApi', () => ({
@@ -39,14 +39,14 @@ function svar(data: JournalposterRespons) {
 function visDokumenter(visAlleJournalposter = true) {
   return render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
-      <SplitVindu
+      <PostmottakSplitVindu
         visAlleJournalposter={visAlleJournalposter}
         behandlingsreferanse="behandling"
         journalpostId={11}
         dokumenter={[{ dokumentInfoId: 'felles-id', tittel: 'Søknad' }]}
       >
         Behandlingssteg
-      </SplitVindu>
+      </PostmottakSplitVindu>
     </SWRConfig>
   );
 }

@@ -13,9 +13,17 @@ interface Props {
   dokumenter: Dokument[];
   setIsExpandedAction: (isExpanded: boolean) => void;
   isExpanded: boolean;
+  /** Må være stabil mellom renders (modulfunksjon eller useCallback), ellers hentes dokumentet på nytt. */
+  hentDokument?: (journalpostId: number, dokumentInfoId: string) => Promise<Blob>;
 }
 
-export const Dokumentvisning = ({ journalpostId, dokumenter, setIsExpandedAction, isExpanded }: Props) => {
+export const Dokumentvisning = ({
+  journalpostId,
+  dokumenter,
+  setIsExpandedAction,
+  isExpanded,
+  hentDokument = postmottakHentDokumentClient,
+}: Props) => {
   const [valgtDokumentInfoId, setValgtDokumentInfoId] = useState<string | undefined>(
     dokumenter && dokumenter.length > 0 ? dokumenter[0].dokumentInfoId : undefined
   );
@@ -25,14 +33,14 @@ export const Dokumentvisning = ({ journalpostId, dokumenter, setIsExpandedAction
   useEffect(() => {
     let objectURL: string | undefined;
 
-    const hentDokument = async (dokumentInfoId: string) => {
-      const blob = await postmottakHentDokumentClient(journalpostId, dokumentInfoId);
+    const hentValgtDokument = async (dokumentInfoId: string) => {
+      const blob = await hentDokument(journalpostId, dokumentInfoId);
       objectURL = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
       setDataUri(objectURL);
     };
 
     if (valgtDokumentInfoId) {
-      hentDokument(valgtDokumentInfoId);
+      hentValgtDokument(valgtDokumentInfoId);
     }
 
     return () => {
@@ -40,7 +48,7 @@ export const Dokumentvisning = ({ journalpostId, dokumenter, setIsExpandedAction
         URL.revokeObjectURL(objectURL);
       }
     };
-  }, [valgtDokumentInfoId, journalpostId]);
+  }, [valgtDokumentInfoId, journalpostId, hentDokument]);
 
   return (
     <div className={styles.dokumentvisning}>
