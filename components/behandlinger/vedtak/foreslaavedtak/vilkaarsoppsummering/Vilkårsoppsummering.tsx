@@ -24,7 +24,7 @@ export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlin
       </Heading>
       <VStack gap="space-8">
         {vilkårsoppsummering.kort.map((kort, index) => (
-          <Vilkårskort key={index} kort={kort} nummer={index}>
+          <Vilkårskort key={index} kort={kort} nummer={index + 1}>
             <Vilkårsinnhold
               kort={kort}
               foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
