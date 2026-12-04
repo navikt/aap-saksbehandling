@@ -1,0 +1,45 @@
+import { HGrid, VStack } from '@navikt/ds-react';
+import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
+import { Beslutt1112 } from 'components/unntaksvurdering/Beslutt1112';
+import { UnntaksvurderingBanner } from 'components/unntaksvurdering/UnntaksvurderingBanner';
+import { VurderRelevans } from 'components/unntaksvurdering/VurderRelevans';
+import { VurderVilkar } from 'components/unntaksvurdering/VurderVilkar';
+import {
+  hentRelevansGrunnlag,
+  hentVilkarGrunnlag,
+  hentVurdering1112,
+} from 'lib/services/unntaksvurderingservice/unntaksvurderingservice';
+import { isError } from 'lib/utils/api';
+
+const Page = async (props: { params: Promise<{ arenasaksnummer: string }> }) => {
+  const { arenasaksnummer } = await props.params;
+
+  const [vurdering1112, relevans, vilkar] = await Promise.all([
+    hentVurdering1112(arenasaksnummer),
+    hentRelevansGrunnlag(arenasaksnummer),
+    hentVilkarGrunnlag(arenasaksnummer),
+  ]);
+  if (isError(vurdering1112) || isError(relevans) || isError(vilkar)) {
+    return <ApiException apiResponses={[vurdering1112, relevans, vilkar]} />;
+  }
+
+  const kanVurdere = vurdering1112.data.handlinger?.kanVurdere ?? false;
+  const kanBeslutte = vurdering1112.data.handlinger?.kanBeslutte ?? false;
+
+  return (
+    <>
+      <UnntaksvurderingBanner person={vurdering1112.data.person} />
+      <HGrid columns="4fr 2fr" padding="space-16" gap="space-16" maxWidth="1680px" marginInline="auto">
+        <VStack gap="space-16">
+          <VurderRelevans arenasaksnummer={arenasaksnummer} grunnlag={relevans.data} kanVurdere={kanVurdere} />
+          <VurderVilkar vurdering1112={vurdering1112.data} grunnlag={vilkar.data} kanVurdere={kanVurdere} />
+          {kanBeslutte && <Beslutt1112 arenasaksnummer={arenasaksnummer} />}
+        </VStack>
+        {/* Plass til meny med mer informasjon senere */}
+        <aside />
+      </HGrid>
+    </>
+  );
+};
+
+export default Page;
