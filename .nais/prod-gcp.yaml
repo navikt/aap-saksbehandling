@@ -80,6 +80,7 @@ spec:
         - application: behandlingsflyt
         - application: oppgave
         - application: postmottak-backend
+        - application: unntaksvurdering
         - application: statistikk
         - application: dokumentinnhenting
         - application: tilgang
