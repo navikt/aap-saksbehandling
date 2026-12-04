@@ -153,7 +153,7 @@ export const OpprettOppfølgingsBehandling = ({
               label: 'NAY',
               value: 'NasjonalEnhet',
             },
-            { label: 'Lokalkontor', value: 'Lokalkontor' },
+            { label: 'Nav-kontor', value: 'Lokalkontor' },
           ],
       rules: { required: 'Må sette hvem som skal følge opp.' },
     },
