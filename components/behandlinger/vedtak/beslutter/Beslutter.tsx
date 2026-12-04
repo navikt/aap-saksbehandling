@@ -29,9 +29,13 @@ import {
 } from 'components/behandlinger/vedtak/beslutter/beslutterUtils';
 import { hentFeilmeldingerForForm } from 'lib/utils/formerrors';
 import { FormErrorSummary } from 'components/formerrorsummary/FormErrorSummary';
+import { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
+import { Vilkårskort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vilkaarskort';
+import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
 
 interface Props {
   grunnlag: FatteVedtakGrunnlag;
+  vilkårsoppsummering?: Vilkårsoppsummering;
   readOnly: boolean;
   behandlingsversjon: number;
   initialMellomlagretVurdering?: MellomlagretVurdering;
@@ -48,7 +52,13 @@ export interface BeslutterFormFields {
   totrinnsvurderinger: FormFields[];
 }
 
-export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, initialMellomlagretVurdering }: Props) => {
+export const Beslutter = ({
+  grunnlag,
+  vilkårsoppsummering,
+  readOnly,
+  behandlingsversjon,
+  initialMellomlagretVurdering,
+}: Props) => {
   const innloggetBruker = useInnloggetBruker();
   const { behandlingsreferanse } = useParamsMedType();
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
@@ -110,6 +120,8 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, initialMello
 
   const formErrors = hentFeilmeldingerForForm(form.formState.errors);
 
+  const manuelleVurderteAvklaringsbehov = grunnlag.vurderteAvklaringsbehov;
+
   return (
     <VStack gap={'space-12'}>
       <form autoComplete={'off'} onSubmit={sendInnBeslutning}>
@@ -119,16 +131,40 @@ export const Beslutter = ({ grunnlag, readOnly, behandlingsversjon, initialMello
             <Alert variant={'info'}>Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.</Alert>
           )}
           <FormProvider {...form}>
-            {fields.map((field, index) => (
-              <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
-                <div>Her kommer oppsummering av avklaringsbehovet</div>
-                <BeslutterForm
-                  index={index}
-                  sendInnBeslutning={sendInnBeslutning}
-                  sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
-                />
-              </BeslutterKort>
-            ))}
+            {manuelleVurderteAvklaringsbehov.map((definisjon, kortIndex) => {
+              const index = fields.findIndex((field) => field.definisjon === definisjon);
+              const behøverBeslutning = index !== -1;
+              const innhold = vilkårsoppsummering?.kort.find((kort) => kort.avklaringsbehovKode === definisjon);
+
+              if (!behøverBeslutning && innhold) {
+                return (
+                  <Vilkårskort key={definisjon} kort={innhold} nummer={kortIndex + 1}>
+                    <Vilkårsinnhold kort={innhold} />
+                  </Vilkårskort>
+                );
+              }
+
+              return (
+                <BeslutterKort
+                  key={behøverBeslutning ? fields[index].id : definisjon}
+                  tittel={mapBehovskodeTilBehovstype(definisjon)}
+                  index={behøverBeslutning ? index : undefined}
+                >
+                  {innhold ? (
+                    <Vilkårsinnhold kort={innhold} />
+                  ) : (
+                    <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
+                  )}
+                  {behøverBeslutning && (
+                    <BeslutterForm
+                      index={index}
+                      sendInnBeslutning={sendInnBeslutning}
+                      sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
+                    />
+                  )}
+                </BeslutterKort>
+              );
+            })}
           </FormProvider>
 
           {form.formState.errors.totrinnsvurderinger?.root && (

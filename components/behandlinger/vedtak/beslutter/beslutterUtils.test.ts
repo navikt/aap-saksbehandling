@@ -13,6 +13,7 @@ const grunnlag: FatteVedtakGrunnlag = {
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
   historikk: [],
+  vurderteAvklaringsbehov: ['5003', '5006', '5001'],
   vurderinger: [
     { definisjon: '5003', godkjent: true, begrunnelse: null, grunner: null },
     { definisjon: '5006', godkjent: false, begrunnelse: 'Mangler', grunner: [{ årsak: 'ANNET' }] },

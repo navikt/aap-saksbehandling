@@ -9,14 +9,12 @@ import styles from 'components/behandlinger/vedtak/beslutter/beslutterkort/Beslu
 interface Props {
   tittel: string;
   children: ReactNode;
-  index: number;
+  index?: number;
 }
 
 export const BeslutterKort = ({ tittel, children, index }: Props) => {
   const { flyt } = useFlyt();
   const erAktivtSteg = flyt?.aktivtSteg === 'FATTE_VEDTAK';
-  const form = useFormContext<BeslutterFormFields>();
-  const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
 
   return (
     <Box
@@ -34,7 +32,7 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
           <Heading level={'3'} size={'small'} data-testid="vilkår-heading">
             {tittel}
           </Heading>
-          <StatusTagForBeslutter godkjentFormFieldValue={godkjentFormFieldValue} />
+          {index !== undefined && <StatusTagForBeslutter index={index} />}
         </HStack>
         <VStack style={{ borderTop: '1px solid lightgray' }} paddingBlock={'space-16 space-0'}>
           {children}
@@ -44,7 +42,10 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
   );
 };
 
-function StatusTagForBeslutter({ godkjentFormFieldValue }: { godkjentFormFieldValue: JaEllerNei | undefined }) {
+function StatusTagForBeslutter({ index }: { index: number }) {
+  const form = useFormContext<BeslutterFormFields>();
+  const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
+
   if (godkjentFormFieldValue === undefined) {
     return (
       <Tag variant={'outline'} data-color={'info'} size={'small'}>

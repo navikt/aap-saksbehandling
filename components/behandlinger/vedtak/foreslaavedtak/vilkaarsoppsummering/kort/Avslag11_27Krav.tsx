@@ -37,10 +37,13 @@ export const Avslag11_27Krav = ({
       <HStack gap="space-80" align="center" wrap>
         <HStack gap="space-16" align="center">
           <TasklistIcon fontSize="1.5rem" aria-hidden />
-          <KravFelt tittel="Krav" verdi={krav.søknadsdokument} />
+          <KravFelt tittel="Krav" verdi={krav.søknadsdokument ?? '-'} />
         </HStack>
         <KravFelt tittel="Type" verdi={kravTypeLabels[krav.type] ?? krav.type} />
-        <KravFelt tittel="Søknadsdato" verdi={formaterDatoForFrontend(krav.søknadsdato)} />
+        <KravFelt
+          tittel="Søknadsdato"
+          verdi={krav.søknadsdato ? formaterDatoForFrontend(krav.søknadsdato) : '-'}
+        />
         <KravFelt tittel="Mulig rett fra" verdi={formaterDatoForFrontend(krav.muligRettighetFra)} />
       </HStack>
     </Box>

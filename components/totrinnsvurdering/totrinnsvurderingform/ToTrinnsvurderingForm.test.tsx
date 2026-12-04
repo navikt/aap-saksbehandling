@@ -14,6 +14,7 @@ const user = userEvent.setup();
 const grunnlagUtenVurdering: FatteVedtakGrunnlag = {
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
+  vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
   vurderinger: [
     {
       definisjon: Behovstype.AVKLAR_SYKDOM_KODE,
@@ -25,6 +26,7 @@ const grunnlagUtenVurdering: FatteVedtakGrunnlag = {
 const grunnlagMedAlleGodkjent: FatteVedtakGrunnlag = {
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
+  vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
   vurderinger: [
     {
       definisjon: Behovstype.AVKLAR_SYKDOM_KODE,
@@ -408,6 +410,7 @@ describe('Totrinnsvurdering av vedtaksbrev', () => {
   const grunnlaget: FatteVedtakGrunnlag = {
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
+    vurderteAvklaringsbehov: [Behovstype.SYKDOMSVURDERING_BREV_KODE],
     vurderinger: [
       {
         definisjon: Behovstype.SYKDOMSVURDERING_BREV_KODE,
@@ -500,6 +503,7 @@ describe('mellomlagring', () => {
   const grunnlagMedVurdering: FatteVedtakGrunnlag = {
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
+    vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
     historikk: [],
     vurderinger: [
       {

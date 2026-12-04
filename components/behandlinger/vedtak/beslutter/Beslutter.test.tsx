@@ -6,6 +6,10 @@ import { mapBehovskodeTilBehovstype } from 'lib/utils/form';
 import { Beslutter } from 'components/behandlinger/vedtak/beslutter/Beslutter';
 import * as løsAvklaringsbehovHook from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import * as mellomlagringHook from 'hooks/saksbehandling/MellomlagringHook';
+import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
+import * as saksbehandlingService from 'lib/services/saksbehandlingservice/saksbehandlingService';
+
+vi.mock('server-only', () => ({}));
 
 const user = userEvent.setup();
 
@@ -18,6 +22,7 @@ const lagGrunnlag = (overstyringer: Partial<FatteVedtakGrunnlag> = {}): FatteVed
   harTilgangTilÅSaksbehandle: true,
   historikk: [],
   vurderinger: [{ definisjon: '5003' }, { definisjon: '5006' }, { definisjon: '5001' }],
+  vurderteAvklaringsbehov: ['5003', '5006', '5001'],
   ...overstyringer,
 });
 
@@ -72,6 +77,87 @@ describe('Beslutter', () => {
       expect(screen.getByRole('region', { name: tittel3 })).toBeVisible();
     });
 
+    it('viser kort uten skjema og beslutterstatus for behov som ikke krever beslutning', () => {
+      mockHooks();
+      renderBeslutter({
+        grunnlag: lagGrunnlag({
+          vurderteAvklaringsbehov: ['5003', '5002', '5006', '5001'],
+        }),
+      });
+
+      expect(screen.getAllByRole('region')).toHaveLength(4);
+      const kortUtenBeslutning = kort(mapBehovskodeTilBehovstype('5002'));
+      expect(
+        kortUtenBeslutning.getByText('Ingen oppsummering tilgjengelig for dette avklaringsbehovet.')
+      ).toBeVisible();
+      expect(kortUtenBeslutning.queryByRole('radiogroup')).not.toBeInTheDocument();
+      expect(kortUtenBeslutning.queryByText(/av beslutter/)).not.toBeInTheDocument();
+      expect(kort(tittel1).getByText('Mangler vurdering av beslutter')).toBeVisible();
+    });
+
+    it('viser oppsummering med perioder både med og uten krav om beslutning', async () => {
+      mockHooks();
+      renderBeslutter({
+        grunnlag: lagGrunnlag({
+          vurderinger: [{ definisjon: '5003' }],
+          vurderteAvklaringsbehov: ['5003', '5006'],
+        }),
+        vilkårsoppsummering: {
+          kort: [
+            {
+              avklaringsbehovKode: '5006',
+              perioder: [
+                {
+                  erNy: false,
+                  status: 'OPPFYLT',
+                  tidligereVurderinger: [],
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Trenger bistand.' },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '5003',
+              perioder: [
+                {
+                  fom: '2025-01-01',
+                  tom: '2025-06-30',
+                  erNy: false,
+                  status: 'OPPFYLT',
+                  tidligereVurderinger: [],
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Første sykdomsvurdering.' },
+                },
+                {
+                  fom: '2025-07-01',
+                  tom: '2025-12-31',
+                  erNy: true,
+                  status: 'IKKE_OPPFYLT',
+                  tidligereVurderinger: [],
+                  innhold: { type: 'TekstInnhold', begrunnelse: 'Andre sykdomsvurdering.' },
+                },
+              ],
+            },
+          ],
+        },
+      });
+
+      const sykdom = kort(tittel1);
+      expect(sykdom.getByRole('radiogroup')).toBeVisible();
+      expect(sykdom.queryByText('Trenger bistand.')).not.toBeInTheDocument();
+      const perioder = sykdom.getAllByRole('button', { expanded: false });
+      expect(perioder).toHaveLength(2);
+      for (const periode of perioder) {
+        await user.click(periode);
+      }
+      expect(sykdom.getByText('Første sykdomsvurdering.')).toBeVisible();
+      expect(sykdom.getByText('Andre sykdomsvurdering.')).toBeVisible();
+
+      const bistand = within(screen.getByRole('region', { name: `${tittel2}, kort 2` }));
+      expect(bistand.queryByRole('radiogroup')).not.toBeInTheDocument();
+      expect(bistand.queryByText(/av beslutter/)).not.toBeInTheDocument();
+      await user.click(bistand.getByRole('button', { expanded: false }));
+      expect(bistand.getByText('Trenger bistand.')).toBeVisible();
+    });
+
     it('viser info til beslutter som har jobbet på behandlingen', () => {
       mockHooks();
       customRenderMedRoller(
@@ -86,6 +172,32 @@ describe('Beslutter', () => {
       expect(
         screen.getByText('Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.')
       ).toBeVisible();
+    });
+
+    describe('BeslutterMedDataFetching', () => {
+      it.each(['grunnlag', 'vilkårsoppsummering'])('viser hentefeil for %s uten å åpne skjemaet', async (feilkilde) => {
+        const feil = { type: 'ERROR', status: 500, apiException: { message: 'Kunne ikke hente data.' } } as const;
+        vi.spyOn(saksbehandlingService, 'hentFatteVedtakGrunnlang').mockResolvedValue(
+          feilkilde === 'grunnlag' ? feil : { type: 'SUCCESS', data: lagGrunnlag() }
+        );
+        vi.spyOn(saksbehandlingService, 'hentVilkårsoppsummering').mockResolvedValue(
+          feilkilde === 'vilkårsoppsummering' ? feil : { type: 'SUCCESS', data: { kort: [] } }
+        );
+        const hentMellomlagring = vi.spyOn(saksbehandlingService, 'hentMellomlagring');
+
+        render(
+          await BeslutterMedDataFetching({
+            behandlingsreferanse: '456',
+            behandlingsversjon: 7,
+            readOnly: false,
+            visVentekort: false,
+          })
+        );
+
+        expect(screen.getByText('Kunne ikke hente data.')).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Beslutt vedtak' })).not.toBeInTheDocument();
+        expect(hentMellomlagring).not.toHaveBeenCalled();
+      });
     });
 
     it.each([
@@ -258,6 +370,39 @@ describe('Beslutter', () => {
   });
 
   describe('innsending', () => {
+    it('kobler skjema og status til riktig behov når kortene har en annen rekkefølge enn vurderingene', async () => {
+      const { løsAvklaringsbehov } = mockHooks();
+      renderBeslutter({
+        grunnlag: lagGrunnlag({
+          vurderteAvklaringsbehov: ['5002', '5001', '5006', '5003'],
+        }),
+      });
+
+      expect(screen.getAllByTestId('vilkår-heading').map((heading) => heading.textContent)).toEqual([
+        mapBehovskodeTilBehovstype('5002'),
+        tittel3,
+        tittel2,
+        tittel1,
+      ]);
+
+      await velg(tittel1, 'Ja');
+      await velg(tittel2, 'Nei');
+      await user.type(kort(tittel2).getByRole('textbox', { name: 'Begrunnelse for retur' }), 'Mangler');
+      await user.click(kort(tittel2).getByRole('checkbox', { name: 'Annen returårsak' }));
+
+      expect(kort(tittel1).getByText('Godkjent av beslutter')).toBeVisible();
+      expect(kort(tittel2).getByText('Ikke godkjent av beslutter')).toBeVisible();
+      expect(kort(tittel3).getByText('Mangler vurdering av beslutter')).toBeVisible();
+
+      await sendInn();
+
+      await waitFor(() => expect(løsAvklaringsbehov).toHaveBeenCalledTimes(1));
+      expect(løsAvklaringsbehov.mock.calls[0][0].behov.vurderinger).toEqual([
+        { definisjon: '5003', godkjent: true },
+        { definisjon: '5006', godkjent: false, begrunnelse: 'Mangler', grunner: [{ årsak: 'ANNET' }] },
+      ]);
+    });
+
     it('sender godkjente vurderinger uten grunner og begrunnelse', async () => {
       const { løsAvklaringsbehov, nullstillMellomlagretVurdering } = mockHooks();
       renderBeslutter();

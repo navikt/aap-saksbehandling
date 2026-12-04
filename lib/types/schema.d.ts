@@ -4,45 +4,6 @@
  */
 
 export interface paths {
-  '/api/person/personinformasjon': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.PersoninfoRequest'];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.PersoninfoDTO'];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/person/sykepengeperioder': {
     parameters: {
       query?: never;
@@ -234,45 +195,6 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.BehandlingAvTypeDTO'];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/sak/finn': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.FinnSakForIdentDTO'];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.SaksinfoDTO'][];
           };
         };
       };
@@ -7109,24 +7031,6 @@ export interface components {
        */
       tom: string;
     };
-    'no.nav.aap.behandlingsflyt.PersoninfoDTO': {
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      dødsdato?: string | null;
-      fnr: string;
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      fødselsdato?: string | null;
-      navn: string;
-    };
-    'no.nav.aap.behandlingsflyt.PersoninfoRequest': {
-      /** Format: uuid */
-      personReferanse: string;
-    };
     'no.nav.aap.behandlingsflyt.SamordningDto': {
       dagpengerKilde?: string | null;
       dagpengerYtelseType?: string | null;
@@ -7356,6 +7260,92 @@ export interface components {
       harTilgangTilÅSaksbehandle: boolean;
       historikk: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.flate.Historikk'][];
       vurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.totrinnsvurdering.TotrinnsVurderingResponse'][];
+      vurderteAvklaringsbehov: (
+        | '4101'
+        | '4102'
+        | '4201'
+        | '4301'
+        | '4401'
+        | '5001'
+        | '5002'
+        | '5003'
+        | '5004'
+        | '5005'
+        | '5006'
+        | '5007'
+        | '5008'
+        | '5009'
+        | '5010'
+        | '5011'
+        | '5012'
+        | '5013'
+        | '5014'
+        | '5015'
+        | '5016'
+        | '5017'
+        | '5018'
+        | '5019'
+        | '5020'
+        | '5021'
+        | '5022'
+        | '5023'
+        | '5024'
+        | '5025'
+        | '5026'
+        | '5027'
+        | '5028'
+        | '5029'
+        | '5030'
+        | '5031'
+        | '5032'
+        | '5033'
+        | '5034'
+        | '5035'
+        | '5036'
+        | '5037'
+        | '5038'
+        | '5039'
+        | '5040'
+        | '5041'
+        | '5042'
+        | '5050'
+        | '5051'
+        | '5052'
+        | '5053'
+        | '5054'
+        | '5056'
+        | '5057'
+        | '5058'
+        | '5059'
+        | '5060'
+        | '5096'
+        | '5097'
+        | '5098'
+        | '5099'
+        | '5999'
+        | '6000'
+        | '6001'
+        | '6002'
+        | '6003'
+        | '6004'
+        | '6005'
+        | '6006'
+        | '6007'
+        | '6008'
+        | '6009'
+        | '6010'
+        | '7001'
+        | '8001'
+        | '8002'
+        | '8003'
+        | '8004'
+        | '9001'
+        | '9002'
+        | '9003'
+        | '9004'
+        | '9082'
+        | '9083'
+      )[];
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.flate.Historikk': {
       /** @enum {string} */
@@ -8067,7 +8057,7 @@ export interface components {
       behovstype: '4401';
       nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
       nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
-      slettede?: string[];
+      slettede: string[];
       /** @enum {string} */
       utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
     };
@@ -8275,6 +8265,24 @@ export interface components {
       månedsbeløp: components['schemas']['no.nav.aap.komponenter.verdityper.Beløp'];
       tom?: string | null;
     };
+    'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.AvbruttPåminnelseDto': {
+      avbruttAv: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      avbruttTidspunkt: string;
+      /** Format: uuid */
+      behandlingsReferanse: string;
+      /** Format: uuid */
+      bestillingId: string;
+      navnBehandler: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      tidspunktOpprinneligForespørsel: string;
+    };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.BehandlerDto': {
       adresse?: string | null;
       behandlerRef: string;
@@ -8362,6 +8370,7 @@ export interface components {
       melding: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingDto'];
     };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingerResponse': {
+      avbruttePåminnelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.AvbruttPåminnelseDto'][];
       kommendeMeldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.KommendeMeldingDto'][];
       meldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingMedDokumenterDto'][];
     };
@@ -8891,6 +8900,7 @@ export interface components {
         | 'FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT'
         | 'FORHÅNDSVARSEL_KLAGE_FORMKRAV'
         | 'FORVALTNINGSMELDING'
+        | 'FORVALTNINGSMELDING_KANT_I_KANT'
         | 'INNVILGELSE'
         | 'KLAGE_AVVIST'
         | 'KLAGE_MOTTATT'
@@ -11224,8 +11234,8 @@ export interface components {
        * Format: date
        * @example 2025-04-01
        */
-      søknadsdato: string;
-      søknadsdokument: string;
+      søknadsdato?: string | null;
+      søknadsdokument?: string | null;
       type: string;
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnepensjonInnhold': {
@@ -11716,6 +11726,7 @@ export interface components {
         | '4102'
         | '4201'
         | '4301'
+        | '4401'
         | '5001'
         | '5002'
         | '5003'
@@ -15852,7 +15863,8 @@ export interface components {
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.FagsysteminfoBehovV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.TilbakekrevingHendelseV0']
-      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0'];
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1'];
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.MigreringFraArenaV0': {
       beskrivelse: string;
       /**
@@ -16340,7 +16352,9 @@ export interface components {
       /** @enum {string} */
       grunn: 'AVVENTER_BRUKERUTTALELSE';
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.Uførevedtak': components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0'];
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.Uførevedtak':
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1'];
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0': {
       avslag12_5: boolean;
       /** @enum {string} */
@@ -16358,6 +16372,29 @@ export interface components {
        * @enum {string}
        */
       meldingType: 'UførevedtakV0';
+    };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1': {
+      avslag12_5: boolean;
+      /** @enum {string} */
+      kilde: 'PENSJON';
+      personId: string;
+      /** @enum {string} */
+      resultat: 'AVSL' | 'ENDR' | 'INNV' | 'OPPH';
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      vedtaksdato: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      virkningsdato: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      meldingType: 'UførevedtakV1';
     };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UtenlandsPeriodeDto': {
       /**

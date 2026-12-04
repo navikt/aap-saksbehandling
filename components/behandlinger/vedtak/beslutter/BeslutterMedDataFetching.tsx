@@ -1,5 +1,9 @@
 import { Beslutter } from 'components/behandlinger/vedtak/beslutter/Beslutter';
-import { hentFatteVedtakGrunnlang, hentMellomlagring } from 'lib/services/saksbehandlingservice/saksbehandlingService';
+import {
+  hentFatteVedtakGrunnlang,
+  hentMellomlagring,
+  hentVilkårsoppsummering,
+} from 'lib/services/saksbehandlingservice/saksbehandlingService';
 import { isError } from 'lib/utils/api';
 import { Behovstype } from 'lib/utils/form';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
@@ -17,10 +21,13 @@ export const BeslutterMedDataFetching = async ({
   behandlingsversjon,
   visVentekort,
 }: Props) => {
-  const grunnlag = await hentFatteVedtakGrunnlang(behandlingsreferanse);
+  const [grunnlag, vilkårsoppsummering] = await Promise.all([
+    hentFatteVedtakGrunnlang(behandlingsreferanse),
+    hentVilkårsoppsummering(behandlingsreferanse),
+  ]);
 
-  if (isError(grunnlag)) {
-    return <ApiException apiResponses={[grunnlag]} />;
+  if (isError(grunnlag) || isError(vilkårsoppsummering)) {
+    return <ApiException apiResponses={[grunnlag, vilkårsoppsummering]} />;
   }
 
   const totalReadOnly = readOnly || !grunnlag.data.harTilgangTilÅSaksbehandle;
@@ -37,6 +44,7 @@ export const BeslutterMedDataFetching = async ({
       readOnly={totalReadOnly}
       behandlingsversjon={behandlingsversjon}
       initialMellomlagretVurdering={initialMellomlagretVurdering}
+      vilkårsoppsummering={vilkårsoppsummering.data}
     />
   );
 };
