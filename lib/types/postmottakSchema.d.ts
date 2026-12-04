@@ -1762,6 +1762,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
@@ -2115,6 +2116,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
       strukturertDokumentJson?: string | null;
@@ -2152,6 +2154,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE'
         | null;
@@ -2425,12 +2428,20 @@ export interface components {
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarOverleveringLøsning': {
       begrunnelse?: string | null;
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1341';
       skalOverleveres: boolean;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarSaksnummerLøsning': {
       avsenderMottaker?: components['schemas']['no.nav.aap.postmottak.gateway.AvsenderMottakerDto'];
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1340';
       dokumenter?: components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.ForenkletDokument'][] | null;
       førPåGenerellSak: boolean;
       journalposttittel?: string | null;
@@ -2438,7 +2449,11 @@ export interface components {
       saksnummer?: string | null;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarTemaLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1339';
       skalTilAap: boolean;
       /** @enum {string|null} */
       tema?:
@@ -2474,11 +2489,19 @@ export interface components {
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SamtykkeLøsning': {
       beggeForeldreSamtykket: boolean;
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1345';
       samtykkeJournalpostIder: number[];
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1344';
       fylt17ÅrOg9Måneder?: boolean | null;
       /** @enum {string|null} */
       situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
@@ -2493,7 +2516,11 @@ export interface components {
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning']
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning'];
     'no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1338';
       /** @enum {string} */
       kategori:
         | 'AKTIVITETSKORT'
@@ -2518,6 +2545,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
       strukturertDokument?: string | null;
@@ -2532,7 +2560,11 @@ export interface components {
       tittel: string;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '9001';
     };
     'no.nav.aap.postmottak.flyt.flate.visning.Visning': {
       readOnly: boolean;
