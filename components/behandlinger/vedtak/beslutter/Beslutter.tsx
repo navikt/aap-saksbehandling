@@ -150,18 +150,20 @@ export const Beslutter = ({
                   tittel={mapBehovskodeTilBehovstype(definisjon)}
                   index={behøverBeslutning ? index : undefined}
                 >
-                  {innhold ? (
-                    <Vilkårsinnhold kort={innhold} />
-                  ) : (
-                    <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
-                  )}
-                  {behøverBeslutning && (
-                    <BeslutterForm
-                      index={index}
-                      sendInnBeslutning={sendInnBeslutning}
-                      sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
-                    />
-                  )}
+                  <VStack gap={'space-16'}>
+                    {innhold ? (
+                      <Vilkårsinnhold kort={innhold} />
+                    ) : (
+                      <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
+                    )}
+                    {behøverBeslutning && (
+                      <BeslutterForm
+                        index={index}
+                        sendInnBeslutning={sendInnBeslutning}
+                        sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
+                      />
+                    )}
+                  </VStack>
                 </BeslutterKort>
               );
             })}
