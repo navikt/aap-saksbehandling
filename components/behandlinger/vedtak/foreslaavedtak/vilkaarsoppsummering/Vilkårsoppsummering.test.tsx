@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Vilkårsoppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkårsoppsummering';
+import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 import { customRender } from 'lib/test/CustomRender';
 import { SakContext } from 'context/saksbehandling/SakContext';
@@ -67,14 +68,20 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.queryByText('Vilkårsvurdering')).not.toBeInTheDocument();
   });
 
-  it('viser kortet lukket som standard og viser status og begrunnelse etter åpning', async () => {
+  it('viser periodiserte vurderinger i et fast kort med utvidbare perioder', async () => {
     const user = userEvent.setup();
     customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
 
-    expect(kortKnapp(/Nedsatt arbeidsevne/)).toHaveAttribute('aria-expanded', 'false');
-    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
-    await åpnePerioder(user);
-    expect(kortKnapp(/Nedsatt arbeidsevne/)).toHaveAttribute('aria-expanded', 'true');
+    const kort = within(screen.getByRole('region', { name: /Nedsatt arbeidsevne/ }));
+    expect(kort.getByRole('heading', { name: /Nedsatt arbeidsevne/ })).toBeVisible();
+    expect(kort.getAllByRole('button')).toHaveLength(1);
+    const periodeknapp = kort.getByRole('button');
+    expect(periodeknapp).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Vurderingen er ikke oppfylt.')).not.toBeInTheDocument();
+
+    await user.click(periodeknapp);
+
+    expect(periodeknapp).toHaveAttribute('aria-expanded', 'true');
 
     expect(screen.getByText('Ikke oppfylt')).toBeVisible();
     expect(screen.getByText('Vurderingen er ikke oppfylt.')).toBeVisible();
@@ -83,8 +90,6 @@ describe('Vilkårsoppsummering', () => {
   it('viser spørsmål og svar for §11-5', async () => {
     const user = userEvent.setup();
     customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
-
-    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
 
     await åpnePerioder(user);
 
@@ -119,8 +124,6 @@ describe('Vilkårsoppsummering', () => {
         }}
       />
     );
-
-    await user.click(kortKnapp(/bistand/i));
 
     await åpnePerioder(user);
 
@@ -187,8 +190,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    const kort = screen.getAllByRole('button', { expanded: false });
-    for (const k of kort) await user.click(k);
     await åpnePerioder(user);
 
     expect(screen.getByText('Norsk lovvalg.')).toBeVisible();
@@ -256,8 +257,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    const kort = screen.getAllByRole('button', { expanded: false });
-    for (const k of kort) await user.click(k);
     await åpnePerioder(user);
 
     expect(screen.getByText('Er studiet godkjent av Lånekassen?')).toBeVisible();
@@ -294,7 +293,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
     await åpnePerioder(user);
 
     const spørsmål = screen.getByText('Er studiet godkjent av Lånekassen?');
@@ -390,8 +388,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    const kort = screen.getAllByRole('button', { expanded: false });
-    for (const k of kort) await user.click(k);
     await åpnePerioder(user);
 
     expect(screen.getByText('Skal brukeren få fritak fra meldeplikt?')).toBeVisible();
@@ -466,8 +462,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    const kort = screen.getAllByRole('button', { expanded: false });
-    for (const k of kort) await user.click(k);
     await åpnePerioder(user);
 
     expect(screen.getByText('Oppgi arbeidsevnen som ikke er utnyttet i prosent')).toBeVisible();
@@ -536,8 +530,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    const kort = screen.getAllByRole('button', { expanded: false });
-    for (const k of kort) await user.click(k);
     await åpnePerioder(user);
 
     expect(screen.getByText('Har fosterhjemsordningen vart i to år eller er den av varig karakter?')).toBeVisible();
@@ -587,17 +579,18 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
-    await åpnePerioder(user);
-
     expect(screen.getByText('Nytt krav om AAP')).toBeVisible();
     expect(screen.getByText('123456')).toBeVisible();
     expect(screen.getByText('Mulig rett fra')).toBeVisible();
+    expect(screen.queryByText('Brukeren har full ytelse.')).not.toBeInTheDocument();
+
+    await åpnePerioder(user);
+
     expect(screen.getByText('Har brukeren en annen ytelse som regnes som full ytelse fra folketrygden?')).toBeVisible();
     expect(screen.getByText('Brukeren har full ytelse.')).toBeVisible();
   });
 
-  it('viser foreløpig resultat og individuell begrunnelse', async () => {
+  it('viser vurderinger uten periode i et lukket utvidbart kort', async () => {
     const user = userEvent.setup();
     customRender(
       <Vilkårsoppsummering
@@ -628,8 +621,10 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+    const knapp = screen.getByRole('button', { expanded: false });
+    await user.click(knapp);
 
+    expect(knapp).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Foreløpig resultat')).toBeVisible();
     expect(screen.getByText('Derfor får du AAP / Derfor får du ikke AAP')).toBeVisible();
     expect(screen.getByText('Du får AAP fordi …')).toBeVisible();
@@ -720,7 +715,7 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    expect(screen.getByRole('region', { name: 'Fradrag ved andre statlige ytelser, kort 1' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Andre ytelser til avregning, kort 1' })).toBeVisible();
     await user.click(screen.getAllByRole('button', { expanded: false })[0]);
 
     expect(screen.getByText('Har fått dagpenger.')).toBeVisible();
@@ -936,7 +931,6 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
-    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
     await åpnePerioder(user);
 
     expect(screen.getByText(/^a: Ja, brukeren har vært medlem i folketrygden i minst ett år/)).toBeVisible();
@@ -978,8 +972,6 @@ describe('Vilkårsoppsummering', () => {
         }}
       />
     );
-
-    await user.click(kortKnapp(/bistand/i));
 
     await åpnePerioder(user);
 
@@ -1038,28 +1030,103 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser tidligere vurderinger når de åpnes', async () => {
     const user = userEvent.setup();
-    customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
-
-    await user.click(kortKnapp(/Nedsatt arbeidsevne/));
+    const kort = eksempel.kort[0];
+    const periode = kort.perioder[0];
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          kort: [
+            {
+              ...kort,
+              perioder: [
+                {
+                  ...periode,
+                  tidligereVurderinger: [
+                    ...periode.tidligereVurderinger,
+                    {
+                      fom: '2023-01-01',
+                      tom: '2023-12-31',
+                      status: 'OPPFYLT',
+                      innhold: {
+                        type: 'SykdomInnhold',
+                        begrunnelse: 'Tidligere sykdomsvurdering.',
+                        harSkadeSykdomEllerLyte: true,
+                        harNedsattArbeidsevne: 'NEI',
+                        bidiagnoser: [],
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
 
     await åpnePerioder(user);
     expect(screen.getByText('Vurdert av Kari Saksbehandler, 10.03.2025')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Tidligere vurderinger' }));
 
     expect(screen.getByText('Tidligere vurdering.')).toBeVisible();
+    expect(screen.getByText('Tidligere sykdomsvurdering.')).toBeVisible();
+    expect(screen.getAllByText('Hoveddiagnose')).toHaveLength(2);
     expect(screen.getByText('Vurdert av Ola Nordmann, Nav Arbeid og ytelser Innlandet, 01.12.2024')).toBeVisible();
   });
 
-  it('viser standardtittel for ukjent kode', () => {
-    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
-    customRender(
-      <Vilkårsoppsummering
-        vilkårsoppsummering={{
-          kort: [{ avklaringsbehovKode: ukjentKode, perioder: [] }],
-        }}
-      />
-    );
+  it.each(['5002', '5029'] as const)(
+    'viser periode og begrunnelse for kode %s med standard tekstvisning',
+    async (kode) => {
+      const user = userEvent.setup();
+      customRender(
+        <Vilkårsoppsummering
+          vilkårsoppsummering={{
+            kort: [
+              {
+                avklaringsbehovKode: kode,
+                perioder: [
+                  {
+                    fom: '2025-01-01',
+                    status: 'OPPFYLT',
+                    erNy: true,
+                    innhold: { type: 'TekstInnhold', begrunnelse: 'Vurdering uten egen innholdsvisning.' },
+                    tidligereVurderinger: [],
+                  },
+                ],
+              },
+            ],
+          }}
+        />
+      );
 
-    expect(kortKnapp(/Vurdering/)).toBeVisible();
+      expect(screen.getByText('Oppfylt')).toBeVisible();
+      expect(screen.getByText('Ny')).toBeVisible();
+      expect(screen.queryByText('Vurdering uten egen innholdsvisning.')).not.toBeInTheDocument();
+
+      await åpnePerioder(user);
+
+      expect(screen.getByText('Vurdering uten egen innholdsvisning.')).toBeVisible();
+    }
+  );
+
+  it('kaster feil dersom en ukjent behovskode mottas', () => {
+    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
+
+    expect(() =>
+      customRender(
+        <Vilkårsinnhold
+          kort={{
+            avklaringsbehovKode: ukjentKode,
+            perioder: [
+              {
+                erNy: false,
+                innhold: { type: 'TekstInnhold', begrunnelse: 'Ukjent vurdering.' },
+                tidligereVurderinger: [],
+              },
+            ],
+          }}
+        />
+      )
+    ).toThrow('Skal ikke nå hit');
   });
 });
