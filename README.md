@@ -7,9 +7,11 @@ Dette er frontend-applikasjonen for saksbehandling av arbeidsavklaringspenger (A
 Dette oppsettet forutsetter at du har følgende programvare installert:
 
 - Node.js
-- pnpm (installer fra prosjektmappen med `npm install --global "$(node --print 'require("./package.json").packageManager')"`).
-  Kommandoen bruker versjonen som er låst i `package.json`.
+- `pnpm`
 - Docker med colima og docker-compose
+
+Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`. 
+Alternativt kan du installere pnpm manuelt: https://pnpm.io/installation
 
 ### Sett opp GitHub token
 
@@ -138,10 +140,20 @@ Eksempler på faktiske eventer sendt til Umami:
 
 ```json
 // loggUmamiVarighet("STEG_YRKESSKADE_VARIGHET", start, stop)
-{ "type": "VARIGHET", "name": "STEG_YRKESSKADE_VARIGHET", "varighet_sekunder": 42 }
+{
+  "type": "VARIGHET",
+  "name": "STEG_YRKESSKADE_VARIGHET",
+  "varighet_sekunder": 42
+}
 
 // loggUmamiEksternLenkeKlikk("BESLUTTER", "Se vedtak i Gosys", "https://gosys...")
-{ "type": "LENKE_KLIKK", "name": "EKSTERN_LENKE_KLIKK", "lenketekst": "Se vedtak i Gosys", "destinasjon": "https://gosys...", "steg": "BESLUTTER" }
+{
+  "type": "LENKE_KLIKK",
+  "name": "EKSTERN_LENKE_KLIKK",
+  "lenketekst": "Se vedtak i Gosys",
+  "destinasjon": "https://gosys...",
+  "steg": "BESLUTTER"
+}
 ```
 
 ## Kode generert av GitHub Copilot
