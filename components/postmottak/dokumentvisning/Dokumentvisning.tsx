@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BodyShort, Button, HStack, Tabs, Tooltip } from '@navikt/ds-react';
+import { Alert } from 'components/alert/Alert';
 import { Dokument } from 'lib/types/postmottakTypes';
 import { ExpandIcon, ShrinkIcon } from '@navikt/aksel-icons';
 
@@ -29,14 +30,25 @@ export const Dokumentvisning = ({
   );
 
   const [dataUri, setDataUri] = useState<string>();
+  const [feil, setFeil] = useState(false);
 
   useEffect(() => {
     let objectURL: string | undefined;
+    let avbrutt = false;
 
     const hentValgtDokument = async (dokumentInfoId: string) => {
-      const blob = await hentDokument(journalpostId, dokumentInfoId);
-      objectURL = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-      setDataUri(objectURL);
+      setFeil(false);
+      try {
+        const blob = await hentDokument(journalpostId, dokumentInfoId);
+        if (avbrutt) return;
+        objectURL = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        setDataUri(objectURL);
+      } catch {
+        if (!avbrutt) {
+          setDataUri(undefined);
+          setFeil(true);
+        }
+      }
     };
 
     if (valgtDokumentInfoId) {
@@ -44,6 +56,7 @@ export const Dokumentvisning = ({
     }
 
     return () => {
+      avbrutt = true;
       if (objectURL) {
         URL.revokeObjectURL(objectURL);
       }
@@ -80,7 +93,8 @@ export const Dokumentvisning = ({
           </Tabs.List>
         </Tabs>
       </HStack>
-      {dataUri && (
+      {feil && <Alert variant="error">Kunne ikke hente dokumentet.</Alert>}
+      {dataUri && !feil && (
         <div className={styles.pdf}>
           <iframe className={styles.iframe} src={dataUri} title="Dokumentvisning" />
         </div>

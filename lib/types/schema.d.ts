@@ -17676,12 +17676,24 @@ export interface components {
     };
     'no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse': {
       begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
+      behandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
       harTilgangTilÅSaksbehandle: boolean;
+      /**
+       * Journalposten med søknaden om utenlandsopphold som opprettet denne behandlingen.
+       * `null` når behandlingen er opprettet manuelt. Er alltid også med i
+       * [behandledeSøknaderOmUtenlandsoppholdJournalpostIder].
+       */
+      journalpostId?: string | null;
       kanEndreVedtatte: boolean;
       nyeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       nyeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       slettedeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       slettedeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      /**
+       * Journalpost-ID-er til søknader om utenlandsopphold som er mottatt på saken, men ikke
+       * knyttet til noen behandling ennå (status `MOTTATT`, står i kø). Utelater søknaden som behandles nå.
+       */
+      ubehandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
       vedtatteBegrunnelser: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'][];
       vedtatteGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
       vedtatteUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
