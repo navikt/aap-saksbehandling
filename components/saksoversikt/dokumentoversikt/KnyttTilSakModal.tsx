@@ -1,10 +1,10 @@
 import { Button, Dialog, VStack } from '@navikt/ds-react';
-import { useId, useState } from 'react';
-import { isError, isSuccess } from 'lib/utils/api';
-import { clientKnyttTilAnnenSak } from 'lib/dokumentClientApi';
 import { Alert } from 'components/alert/Alert';
-import { useConfigForm } from 'components/form/FormHook';
 import { FormField } from 'components/form/FormField';
+import { useConfigForm } from 'components/form/FormHook';
+import { clientKnyttTilAnnenSak } from 'lib/dokumentClientApi';
+import { isError, isSuccess } from 'lib/utils/api';
+import { useId, useState } from 'react';
 
 export interface KnyttTilAnnenSakRequest {
   bruker: {
@@ -58,11 +58,13 @@ export const KnyttTilSakModal = ({
     onClose();
   };
 
+  const skalVelgeTema = tema !== 'AAP';
+
   const knyttTilAktivSak = async ({ temavalg }: { temavalg: string }) => {
     setIsLoading(true);
     setError(undefined);
 
-    if (!temavalg && tema !== 'AAP') {
+    if (skalVelgeTema && !temavalg) {
       setError('Du må velge hvilket tema journalposten skal knyttes til.');
       setIsLoading(false);
       return;
@@ -101,13 +103,17 @@ export const KnyttTilSakModal = ({
         </Dialog.Header>
         <Dialog.Body>
           <VStack gap="space-16">
-            <Alert variant="info">
-              Når du knytter en journalpost til en annen sak lager du en kopi av journalposten.
-            </Alert>
-
             <form id={formId} onSubmit={form.handleSubmit(knyttTilAktivSak)}>
-              {tema !== 'AAP' && <FormField form={form} formField={formFields.temavalg} readOnly={isLoading} />}
+              {skalVelgeTema && <FormField form={form} formField={formFields.temavalg} readOnly={isLoading} />}
             </form>
+
+            {((skalVelgeTema && !!form.watch('temavalg')) || tema === 'AAP') && (
+              <Alert variant="info">
+                Når du knytter en journalpost til sak lager du en kopi av journalposten som knyttes til denne saken.
+                <br />
+                Journalposten vil knyttes til sak {saksnummer} med tema {form.watch('temavalg') || tema}.
+              </Alert>
+            )}
           </VStack>
         </Dialog.Body>
 
