@@ -2,7 +2,6 @@ import type { UmamiHendelserVarighetEvent } from 'lib/utils/umami/hendelserVarig
 import type { UmamiLenkeKlikkEvent } from 'lib/utils/umami/lenkeKlikk';
 import type { UmamiNavigeringEvent } from 'lib/utils/umami/navigering';
 import type { UmamiVarighetEvent } from 'lib/utils/umami/varighet';
-import { UmamiSykdomsvurderingEvent } from 'lib/utils/umami/sykdomsvurdering';
 import type { UmamiBehandlerdialogEvent } from 'lib/utils/umami/behandlerdialog';
 
 /**
@@ -17,5 +16,4 @@ export type UmamiKelvinEvent =
   | UmamiHendelserVarighetEvent
   | UmamiLenkeKlikkEvent
   | UmamiNavigeringEvent
-  | UmamiSykdomsvurderingEvent
   | UmamiBehandlerdialogEvent;
