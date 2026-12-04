@@ -26,7 +26,12 @@ describe('viser riktig tekst (og ikon) for de forskjellige statusene', () => {
     { status: undefined, expectedText: 'Sender ...', expectedIcon: null },
   ] as const)('renders "$expectedText" for status $status', ({ status, expectedText, expectedIcon }) => {
     render(
-      <Melding melding={{ ...melding, meldingStatus: status }} dokumentInfoIdListe={[]} behandlingsreferanse="456" />
+      <Melding
+        melding={{ ...melding, meldingStatus: status }}
+        dokumentInfoIdListe={[]}
+        behandlingsreferanse="456"
+        refetchDialogmeldinger={async () => {}}
+      />
     );
 
     expect(screen.getByText(expectedText, { ignore: 'script, style, title' })).toBeVisible();
