@@ -2494,7 +2494,6 @@ export interface components {
        * @enum {string}
        */
       behovstype: '1345';
-      samtykkeJournalpostIder: number[];
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning': {
       /**
@@ -2688,7 +2687,6 @@ export interface components {
     };
     'no.nav.aap.postmottak.under18.Under18SamtykkeVurdering': {
       beggeForeldreSamtykket: boolean;
-      samtykkeJournalpostIder: components['schemas']['no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId'][];
     };
     'no.nav.aap.postmottak.under18.Under18Søknadsavklaring': {
       fylt17ÅrOg9Måneder?: boolean | null;
