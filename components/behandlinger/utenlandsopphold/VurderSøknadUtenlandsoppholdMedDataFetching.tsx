@@ -7,6 +7,7 @@ import { isError } from 'lib/utils/api';
 import { Behovstype } from 'lib/utils/form';
 import { StegData } from 'lib/utils/steg';
 
+import { UtenlandsoppholdSplitVindu } from 'components/behandlinger/utenlandsopphold/UtenlandsoppholdSplitVindu';
 import { VurderSøknadUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VurderSøknadUtenlandsopphold';
 
 interface Props {
@@ -30,11 +31,16 @@ export const VurderSøknadUtenlandsoppholdMedDataFetching = async ({ behandlings
   );
 
   return (
-    <VurderSøknadUtenlandsopphold
-      grunnlag={grunnlag.data}
-      initialMellomlagretVurdering={initialMellomlagretVurdering}
-      behandlingVersjon={stegData.behandlingVersjon}
-      readOnly={readOnly}
-    />
+    <UtenlandsoppholdSplitVindu
+      journalpostId={grunnlag.data.journalpostId ?? null}
+      behandledeJournalpostIder={grunnlag.data.behandledeSøknaderOmUtenlandsoppholdJournalpostIder}
+    >
+      <VurderSøknadUtenlandsopphold
+        grunnlag={grunnlag.data}
+        initialMellomlagretVurdering={initialMellomlagretVurdering}
+        behandlingVersjon={stegData.behandlingVersjon}
+        readOnly={readOnly}
+      />
+    </UtenlandsoppholdSplitVindu>
   );
 };
