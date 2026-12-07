@@ -48,6 +48,7 @@ export const AlleOppgaverTabell = ({
   erNySakEtterOpphørKø,
 }: Props) => {
   const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
+  const visMaksdatoKolonne = visMaksdatoSykepenger || erNySakEtterOpphørKø;
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
 
   const toggleValgtRad = (oppgaveId: number) => {
@@ -101,7 +102,7 @@ export const AlleOppgaverTabell = ({
             <Table.ColumnHeader sortKey={'OPPRETTET_TIDSPUNKT'} sortable={true}>
               Oppg. opprettet
             </Table.ColumnHeader>
-            {visMaksdatoSykepenger && (
+            {visMaksdatoKolonne && (
               <Table.ColumnHeader sortKey={erNySakEtterOpphørKø ? 'MAKSDATO_ARENA' : 'MAKSDATO_SP'} sortable={true}>
                 {erNySakEtterOpphørKø ? 'Maksdato' : 'Maksdato SP'}
               </Table.ColumnHeader>
@@ -200,7 +201,7 @@ export const AlleOppgaverTabell = ({
                 <Table.DataCell textSize={'small'}>
                   {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
                 </Table.DataCell>
-                {visMaksdatoSykepenger && (
+                {visMaksdatoKolonne && (
                   <Table.DataCell textSize={'small'}>
                     {erNySakEtterOpphørKø
                       ? utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)

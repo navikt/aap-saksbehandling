@@ -47,6 +47,7 @@ export const LedigeOppgaverTabell = ({
   erNySakEtterOpphørKø,
 }: Props) => {
   const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
+  const visMaksdatoKolonne = visMaksdatoSykepenger || erNySakEtterOpphørKø;
   const [feilmelding, setFeilmelding] = useState<string>();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
@@ -107,7 +108,7 @@ export const LedigeOppgaverTabell = ({
             <Table.ColumnHeader sortKey={'OPPRETTET_TIDSPUNKT'} sortable={true}>
               Oppg. opprettet
             </Table.ColumnHeader>
-            {visMaksdatoSykepenger && (
+            {visMaksdatoKolonne && (
               <Table.ColumnHeader sortKey={erNySakEtterOpphørKø ? 'MAKSDATO_ARENA' : 'MAKSDATO_SP'} sortable={true}>
                 {erNySakEtterOpphørKø ? 'Maksdato' : 'Maksdato SP'}
               </Table.ColumnHeader>
@@ -197,7 +198,7 @@ export const LedigeOppgaverTabell = ({
                 <Table.DataCell textSize={'small'}>
                   {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
                 </Table.DataCell>
-                {visMaksdatoSykepenger && (
+                {visMaksdatoKolonne && (
                   <Table.DataCell textSize={'small'}>
                     {erNySakEtterOpphørKø
                       ? utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)
