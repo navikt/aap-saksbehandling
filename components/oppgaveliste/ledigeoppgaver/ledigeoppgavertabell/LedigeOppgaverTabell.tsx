@@ -25,6 +25,7 @@ import { SynkroniserEnhetModal } from 'components/oppgaveliste/synkroniserenhetm
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { TildelOppgaveModal } from 'components/tildeloppgavemodal/TildelOppgaveModal';
 import { utledMaksdatoFraSykepenger } from 'lib/utils/sykepengermaksdato';
+import { utledKravdatoFraArena, utledMaksdatoFraArena } from 'lib/utils/nysaketteropphør';
 
 interface Props {
   oppgaver: OppgaveMedKontekst[];
@@ -33,6 +34,7 @@ interface Props {
   sort: ScopedBackendSortState<SortBy> | undefined;
   aktivKø: AktivKø | undefined;
   visBeløpKolonne: boolean;
+  erNySakEtterOpphørKø: boolean;
 }
 
 export const LedigeOppgaverTabell = ({
@@ -42,8 +44,10 @@ export const LedigeOppgaverTabell = ({
   sort,
   aktivKø,
   visBeløpKolonne,
+  erNySakEtterOpphørKø,
 }: Props) => {
   const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
+  const visMaksdatoSykepengerKolonne = visMaksdatoSykepenger && !erNySakEtterOpphørKø;
   const [feilmelding, setFeilmelding] = useState<string>();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
@@ -104,11 +108,17 @@ export const LedigeOppgaverTabell = ({
             <Table.ColumnHeader sortKey={'OPPRETTET_TIDSPUNKT'} sortable={true}>
               Oppg. opprettet
             </Table.ColumnHeader>
-            {visMaksdatoSykepenger && (
+            {visMaksdatoSykepengerKolonne && (
               <Table.ColumnHeader sortKey={'MAKSDATO_SP'} sortable={true}>
                 Maksdato SP
               </Table.ColumnHeader>
             )}
+            {erNySakEtterOpphørKø && (
+              <Table.ColumnHeader sortKey={'MAKSDATO_ARENA'} sortable={true}>
+                Maksdato
+              </Table.ColumnHeader>
+            )}
+            {erNySakEtterOpphørKø && <Table.ColumnHeader>Kravdato</Table.ColumnHeader>}
             {visBeløpKolonne && (
               <Table.ColumnHeader sortKey={'TILBAKEKREVINGS_BELOP'} sortable={true}>
                 Beløp
@@ -193,9 +203,19 @@ export const LedigeOppgaverTabell = ({
                 <Table.DataCell textSize={'small'}>
                   {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
                 </Table.DataCell>
-                {visMaksdatoSykepenger && (
+                {visMaksdatoSykepengerKolonne && (
                   <Table.DataCell textSize={'small'}>
                     {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                  </Table.DataCell>
+                )}
+                {erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)}
+                  </Table.DataCell>
+                )}
+                {erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledKravdatoFraArena(oppgave.nySakEtterOpphørArena)}
                   </Table.DataCell>
                 )}
                 {visBeløpKolonne && (
