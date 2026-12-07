@@ -22,6 +22,9 @@ const tomtGrunnlag: SøknadOmUtenlandsoppholdGrunnlag = {
   nyeUnderkjente: [],
   slettedeGodkjente: [],
   slettedeUnderkjente: [],
+  journalpostId: null,
+  behandledeSøknaderOmUtenlandsoppholdJournalpostIder: [],
+  ubehandledeSøknaderOmUtenlandsoppholdJournalpostIder: [],
 };
 
 const grunnlagMedVedtattOpphold: SøknadOmUtenlandsoppholdGrunnlag = {
