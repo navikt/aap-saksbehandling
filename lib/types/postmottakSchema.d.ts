@@ -622,6 +622,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/{referanse}/grunnlag/under18/foreldreansvar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.ForeldreansvarDto'][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}/grunnlag/under18': {
     parameters: {
       query?: never;
@@ -1705,7 +1743,13 @@ export interface components {
       journalpostId: number;
       journalpostStatus: string;
       /** @enum {string} */
-      scenario: 'ANNET_RELEVANT_DOKUMENT' | 'DIGITAL_SØKNAD' | 'LEGEERKLÆRING' | 'PAPIRSØKNAD' | 'UTENLANDSK_ORGNR';
+      scenario:
+        | 'ANNET_RELEVANT_DOKUMENT'
+        | 'DIGITAL_SØKNAD'
+        | 'LEGEERKLÆRING'
+        | 'PAPIRSØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
+        | 'UTENLANDSK_ORGNR';
       tema: string;
       temaGammelt?: string | null;
     };
@@ -1762,6 +1806,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
@@ -2115,6 +2160,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
       strukturertDokumentJson?: string | null;
@@ -2152,6 +2198,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE'
         | null;
@@ -2170,6 +2217,32 @@ export interface components {
     'no.nav.aap.postmottak.api.faktagrunnlag.tema.JournalpostMetadata': {
       brevkode?: string | null;
       journalfoerendeEnhet?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.BostedsadresseDto': {
+      coAdressenavn?: string | null;
+      matrikkeladresse?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.MatrikkeladresseDto'];
+      ukjentBosted?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.UkjentBostedDto'];
+      utenlandskAdresse?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.UtenlandskAdresseDto'];
+      vegadresse?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.VegadresseDto'];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.ForeldreansvarDto': {
+      ansvar?: string | null;
+      bostedsadresser: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.BostedsadresseDto'][];
+      harLesetilgang: boolean;
+      navn?: components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.NavnDto'];
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.MatrikkeladresseDto': {
+      kommunenummer?: string | null;
+      postnummer?: string | null;
+      tilleggsnavn?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.NavnDto': {
+      etternavn?: string | null;
+      fornavn?: string | null;
+      mellomnavn?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.UkjentBostedDto': {
+      bostedskommune?: string | null;
     };
     'no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18BehandlingDto': {
       /** @enum {string} */
@@ -2220,6 +2293,22 @@ export interface components {
        * @example 2025-04-01
        */
       frist?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.UtenlandskAdresseDto': {
+      adressenavnNummer?: string | null;
+      bySted?: string | null;
+      bygningEtasjeLeilighet?: string | null;
+      landkode: string;
+      postboksNummerNavn?: string | null;
+      postkode?: string | null;
+      regionDistriktOmråde?: string | null;
+    };
+    'no.nav.aap.postmottak.api.faktagrunnlag.under18.VegadresseDto': {
+      adressenavn?: string | null;
+      husbokstav?: string | null;
+      husnummer?: string | null;
+      postnummer?: string | null;
+      tilleggsnavn?: string | null;
     };
     'no.nav.aap.postmottak.api.flyt.AvklaringsbehovDTO': {
       definisjon: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'];
@@ -2425,12 +2514,20 @@ export interface components {
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarOverleveringLøsning': {
       begrunnelse?: string | null;
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1341';
       skalOverleveres: boolean;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarSaksnummerLøsning': {
       avsenderMottaker?: components['schemas']['no.nav.aap.postmottak.gateway.AvsenderMottakerDto'];
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1340';
       dokumenter?: components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.ForenkletDokument'][] | null;
       førPåGenerellSak: boolean;
       journalposttittel?: string | null;
@@ -2438,7 +2535,11 @@ export interface components {
       saksnummer?: string | null;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarTemaLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1339';
       skalTilAap: boolean;
       /** @enum {string|null} */
       tema?:
@@ -2474,11 +2575,18 @@ export interface components {
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SamtykkeLøsning': {
       beggeForeldreSamtykket: boolean;
-      behovstype: string;
-      samtykkeJournalpostIder: number[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1345';
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1344';
       fylt17ÅrOg9Måneder?: boolean | null;
       /** @enum {string|null} */
       situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
@@ -2493,7 +2601,11 @@ export interface components {
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning']
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning'];
     'no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1338';
       /** @enum {string} */
       kategori:
         | 'AKTIVITETSKORT'
@@ -2518,6 +2630,7 @@ export interface components {
         | 'PDL_HENDELSE_FOLKEREGISTERIDENT'
         | 'SYKEPENGE_VEDTAK_HENDELSE'
         | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
       strukturertDokument?: string | null;
@@ -2532,7 +2645,11 @@ export interface components {
       tittel: string;
     };
     'no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning': {
-      behovstype: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '9001';
     };
     'no.nav.aap.postmottak.flyt.flate.visning.Visning': {
       readOnly: boolean;
@@ -2656,7 +2773,6 @@ export interface components {
     };
     'no.nav.aap.postmottak.under18.Under18SamtykkeVurdering': {
       beggeForeldreSamtykket: boolean;
-      samtykkeJournalpostIder: components['schemas']['no.nav.aap.postmottak.kontrakt.journalpost.JournalpostId'][];
     };
     'no.nav.aap.postmottak.under18.Under18Søknadsavklaring': {
       fylt17ÅrOg9Måneder?: boolean | null;
