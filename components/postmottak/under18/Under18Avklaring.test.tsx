@@ -151,7 +151,7 @@ it('viser felles feil ved innsending', () => {
   expect(screen.getByRole('button', { name: 'Lagre svar' })).toBeVisible();
 });
 
-it('kan registrere samtykke uten journalposter', async () => {
+it('kan registrere samtykke', async () => {
   const user = userEvent.setup();
   visUnder18('SAMTYKKE');
   expect(screen.queryByText('Opprett ny sak')).not.toBeInTheDocument();
@@ -166,23 +166,21 @@ it('kan registrere samtykke uten journalposter', async () => {
       behov: {
         behovstype: '1345',
         beggeForeldreSamtykket: true,
-        samtykkeJournalpostIder: [],
       },
     })
   );
 });
 
 it.each([{ søknader: [{ journalpostId: 12 }] }, { søknader: [{ journalpostId: 11 }, { journalpostId: 12 }] }])(
-  'sender valgte søknadsjournalposter og tidligere valgte journalposter uavhengig av samtykkesvaret',
+  'registrerer manglende samtykke uten å velge søknadsjournalposter',
   async ({ søknader }) => {
     const user = userEvent.setup();
     visUnder18('SAMTYKKE', {
       ...grunnlag,
-      samtykkevurdering: { beggeForeldreSamtykket: false, samtykkeJournalpostIder: [11] },
+      samtykkevurdering: { beggeForeldreSamtykket: false },
       søknader,
     });
-    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
-    await user.click(screen.getByRole('checkbox', { name: /Journalpost 12/ }));
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     await user.click(
       within(screen.getByRole('radiogroup', { name: samtykkespørsmål })).getByRole('radio', { name: 'Nei' })
     );
@@ -196,7 +194,6 @@ it.each([{ søknader: [{ journalpostId: 12 }] }, { søknader: [{ journalpostId: 
         behov: {
           behovstype: '1345',
           beggeForeldreSamtykket: false,
-          samtykkeJournalpostIder: [11, 12],
         },
       })
     );
@@ -277,11 +274,7 @@ it('krever bekreftet henleggelse når alderssvaret endres til nei for FYLT_18', 
 
 it('viser tidligere samtykke uten redigeringsknapper når behandlingen er skrivebeskyttet', async () => {
   const user = userEvent.setup();
-  visUnder18(
-    'SAMTYKKE',
-    { ...grunnlag, samtykkevurdering: { beggeForeldreSamtykket: true, samtykkeJournalpostIder: [] } },
-    true
-  );
+  visUnder18('SAMTYKKE', { ...grunnlag, samtykkevurdering: { beggeForeldreSamtykket: true } }, true);
   const spørsmål = screen.getByRole('radiogroup', {
     name: /Er samtykket vedlagt og signert av foreldre med foreldreansvar/,
   });
@@ -300,7 +293,7 @@ it('kan endre og avbryte en tidligere vurdering med de vanlige knappene', async 
   const user = userEvent.setup();
   visUnder18(
     'SAMTYKKE',
-    { ...grunnlag, samtykkevurdering: { beggeForeldreSamtykket: false, samtykkeJournalpostIder: [] } },
+    { ...grunnlag, samtykkevurdering: { beggeForeldreSamtykket: false } },
     false,
     'OPPRETT_UNDER18_SAK'
   );
