@@ -2456,7 +2456,7 @@ export interface components {
       )[];
       beskrivelse: string;
       ekskluderteEnheter: string[];
-      ekskluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      ekskluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
       endretAv?: string | null;
       /**
        * Format: date-time
@@ -2466,7 +2466,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       inkluderteEnheter: string[];
-      inkluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      inkluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
       navn: string;
       opprettetAv: string;
       /**
@@ -2481,7 +2481,7 @@ export interface components {
       /** @enum {string} */
       filtermodus: 'EKSKLUDER' | 'INKLUDER';
       /** @enum {string} */
-      type: 'AVSLAG_11_5' | 'HASTER';
+      type: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
     };
     'no.nav.aap.oppgave.drift.OppgaveDriftsinfoDTO': {
       avklaringsbehovKode: string;
@@ -2823,7 +2823,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
       opprettetAv?: string | null;
       opprettetAvNavn?: string | null;
       /**
@@ -2838,7 +2838,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
       opprettetAv: string;
       opprettetAvNavn?: string | null;
       /**
@@ -2852,7 +2852,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
     };
     'no.nav.aap.oppgave.mottattdokument.DokumenterLestDto': {
       /** Format: uuid */
@@ -2877,7 +2877,7 @@ export interface components {
       erPåVent: boolean;
       personNavn?: string | null;
       reservertAvIdent?: string | null;
-      typeMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      typeMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
     };
     'no.nav.aap.oppgave.søk.SøkRequest': {
       søketekst: string;
