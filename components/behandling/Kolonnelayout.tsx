@@ -27,7 +27,9 @@ export const Kolonnelayout = ({
   kabalKlageresultat,
   rettighetsinfo,
 }: Props) => {
-  const [erSaksbehandlingsoversiktExpanded, setErSaksbehandlingsoversiktExpanded] = useState(true);
+  const [erSaksbehandlingsoversiktExpanded, setErSaksbehandlingsoversiktExpanded] = useState(
+    () => behandling.type !== 'Utenlandsopphold'
+  );
 
   const columns = !visTotrinnsvurdering && !erSaksbehandlingsoversiktExpanded ? '12fr 1fr' : '4fr 2fr';
 
