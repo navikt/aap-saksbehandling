@@ -16,7 +16,6 @@ interface FormFields {
   aldersvurdering: JaEllerNei;
   bekreftHenleggelse: string[];
   svar: JaEllerNei;
-  samtykkeJournalpostIder: string[];
 }
 
 interface Props {
@@ -39,8 +38,6 @@ export function Under18Avklaring({
   const samtykke = steg === 'AVKLAR_UNDER18_SAMTYKKE';
   const opprinneligForUng = aldersgruppe === 'FOR_UNG';
   const { visningModus, formReadOnly, visningActions } = usePostmottakVilkårskortVisning(readOnly, steg);
-  const tidligere = grunnlag.samtykkevurdering?.samtykkeJournalpostIder ?? [];
-  const journalposter = [...new Set([...grunnlag.søknader.map(({ journalpostId }) => journalpostId), ...tidligere])];
   const { formFields, form } = useConfigForm<FormFields>(
     {
       aldersvurdering: {
@@ -82,15 +79,6 @@ export function Under18Avklaring({
             'Velg ja eller nei.',
         },
       },
-      samtykkeJournalpostIder: {
-        type: 'checkbox',
-        label: 'Hvilke journalposter dokumenterer samtykket? (valgfritt)',
-        defaultValue: tidligere.map(String),
-        options: journalposter.map((id) => ({
-          value: String(id),
-          label: `Journalpost ${id}${tidligere.includes(id) ? ' (tidligere valgt)' : ''}`,
-        })),
-      },
     },
     { readOnly: formReadOnly }
   );
@@ -116,7 +104,6 @@ export function Under18Avklaring({
           ? {
               behovstype: Behovstype.AVKLAR_UNDER18_SAMTYKKE,
               beggeForeldreSamtykket: data.svar === JaEllerNei.Ja,
-              samtykkeJournalpostIder: data.samtykkeJournalpostIder.map(Number),
             }
           : {
               behovstype: Behovstype.AVKLAR_UNDER18_SØKNAD,
@@ -159,9 +146,6 @@ export function Under18Avklaring({
           ) : (
             <FormField form={form} formField={formFields.svar} />
           ))}
-        {samtykke && journalposter.length > 0 && (
-          <FormField form={form} formField={formFields.samtykkeJournalpostIder} />
-        )}
         {samtykke && svar === JaEllerNei.Ja && (
           <InfoCard data-color="info" size="small" className={styles.faktaboks}>
             <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>

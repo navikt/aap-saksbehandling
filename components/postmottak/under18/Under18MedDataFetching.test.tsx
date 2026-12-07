@@ -22,7 +22,7 @@ const grunnlag: Under18Grunnlag = {
     prosesseringFeilet: false,
   },
   aldersgrunnlag: { aldersgruppe: 'SAMTYKKE', fødselsdato: '2009-01-01' },
-  samtykkevurdering: { beggeForeldreSamtykket: true, samtykkeJournalpostIder: [] },
+  samtykkevurdering: { beggeForeldreSamtykket: true },
   søknader: [],
 };
 const under18Flyt: BehandlingFlytOgTilstand['flyt'] = [
