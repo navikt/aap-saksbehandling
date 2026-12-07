@@ -63,7 +63,7 @@ describe('opprett oppfølgingsbehandling', () => {
     await user.type(datotekstboks, '13.02.2100');
 
     await user.click(screen.getByRole('combobox', { name: 'Hvem følger opp?' }));
-    await user.click(screen.getByRole('option', { name: 'Lokalkontor' }));
+    await user.click(screen.getByRole('option', { name: 'Nav-kontor' }));
 
     const beskrivelse = screen.getByRole('textbox', { name: 'Hva skal følges opp?' });
     await user.type(beskrivelse, 'Dette er en ny beskrivelse');
@@ -103,7 +103,7 @@ describe('opprett oppfølgingsbehandling', () => {
     expect(checkboxNay).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('combobox', { name: 'Hvem følger opp?' }));
-    await user.click(screen.getByRole('option', { name: 'Lokalkontor' }));
+    await user.click(screen.getByRole('option', { name: 'Nav-kontor' }));
 
     const checkboxLokal = screen.getByText('Reserver oppgaven til meg');
     expect(checkboxLokal).toBeVisible();
@@ -118,7 +118,7 @@ describe('opprett oppfølgingsbehandling', () => {
     await user.type(datotekstboks, '13.02.2100');
 
     await user.click(screen.getByRole('combobox', { name: 'Hvem følger opp?' }));
-    await user.click(screen.getByRole('option', { name: 'Lokalkontor' }));
+    await user.click(screen.getByRole('option', { name: 'Nav-kontor' }));
 
     const beskrivelse = screen.getByRole('textbox', { name: 'Hva skal følges opp?' });
     await user.type(beskrivelse, 'Dette er en ny beskrivelse');

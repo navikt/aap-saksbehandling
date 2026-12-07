@@ -10,6 +10,7 @@ import {
   ArbeidsevneGrunnlag,
   ArbeidsopptrappingGrunnlagResponse,
   BehandlingEgenskaper,
+  SøknadOmUtenlandsoppholdGrunnlag,
   AutomatiskLovvalgOgMedlemskapVurdering,
   AvbrytAktivitetspliktbehandlingGrunnlag,
   AvbrytRevurderingGrunnlag,
@@ -34,6 +35,7 @@ import {
   FastlegeResponse,
   FatteVedtakGrunnlag,
   FlytProsessering,
+  ForenkletBehandling,
   ForeløpigBehandlingsutfall,
   ForeslåVedtakGrunnlag,
   ForeslåVedtakVedtakslengdeGrunnlag,
@@ -211,6 +213,11 @@ export const migrerArenasak = async (saksnummerArena: string, ident: string) => 
 export const hentSiste = async (antall: number) => {
   const url = `${saksbehandlingApiBaseUrl}/api/sak/siste/${antall}`;
   return await apiFetch<SaksinfoDTO[]>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentSisteBehandlinger = async (antall: number) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/siste/${antall}`;
+  return await apiFetch<ForenkletBehandling[]>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentAlleNavEnheter = async (behandlingsreferanse: string, input: NavEnhetRequest) => {
@@ -497,6 +504,11 @@ export const hentAktivitetsplikt11_7Grunnlag = async (behandlingsreferanse: stri
 export const hentAktivitetsplikt11_9Grunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/aktivitetsplikt/${behandlingsreferanse}/grunnlag/brudd-11-9`;
   return await apiFetch<Aktivitetsplikt11_9Grunnlag>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentSøknadOmUtenlandsoppholdGrunnlag = async (behandlingsreferanse: string) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/soknad-om-utenlandsopphold`;
+  return await apiFetch<SøknadOmUtenlandsoppholdGrunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentRettighetsinfo = async (saksnummer: string) => {

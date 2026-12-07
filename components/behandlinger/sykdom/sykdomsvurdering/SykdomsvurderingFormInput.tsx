@@ -16,7 +16,6 @@ import type { SykdomsvurderingerForm } from 'components/behandlinger/sykdom/sykd
 import { SykdomsvurderingDiagnosesøk } from 'components/behandlinger/sykdom/sykdomsvurdering/SykdomsvurderingDiagnosesøk';
 import { SykdomsvurderingNedsattArbeidsevneDetaljer } from 'components/behandlinger/sykdom/sykdomsvurdering/SykdomsvurderingNedsattArbeidsevneDetaljer';
 import { DiagnoserDefaultOptions } from 'components/behandlinger/sykdom/sykdomsvurdering/diagnoseUtil';
-import { defaultBegrunnelse } from 'components/behandlinger/sykdom/sykdomsvurdering/sykdomsvurdering-utils';
 import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrapper';
 import { RadioGroupJaNei } from 'components/form/radiogroupjanei/RadioGroupJaNei';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
@@ -96,13 +95,7 @@ export const SykdomsvurderingFormInput = ({
         control={form.control}
         label={vilkårsvurderingLabel}
         description={`Skriv en vurdering som svarer på de fire vilkårene i § 11-5`}
-        rules={{
-          required: 'Du må gjøre en vilkårsvurdering',
-          validate: {
-            kanIkkeVæreDefaultBegrunnelse: (value) =>
-              (value as string).trim() !== defaultBegrunnelse.trim() || 'Du må skrive en egen vilkårsvurdering',
-          },
-        }}
+        rules={{ required: 'Du må gjøre en vilkårsvurdering' }}
         readOnly={readonly}
       />
       <RadioGroupJaNei

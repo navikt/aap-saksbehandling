@@ -1,4 +1,5 @@
 import { render, screen } from 'lib/test/CustomRender';
+import { TestVisningBasePath } from 'lib/types/testvisning';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -14,7 +15,7 @@ const user = userEvent.setup();
 
 describe('UtviklerverktoyTabs', () => {
   it('viser begge fanene, med Opprett sak valgt som standard', () => {
-    render(<UtviklerverktoyTabs />);
+    render(<UtviklerverktoyTabs basePath={TestVisningBasePath.SAK} />);
 
     expect(screen.getByText('Utviklerverktøy')).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Opprett sak' })).toHaveAttribute('aria-selected', 'true');
@@ -139,7 +140,7 @@ describe('UtviklerverktoyTabs', () => {
   });
 
   it('bytter til Simuler journalpost-hendelse-panelet ved klikk på fanen', async () => {
-    render(<UtviklerverktoyTabs />);
+    render(<UtviklerverktoyTabs basePath={TestVisningBasePath.SAK} />);
 
     await user.click(screen.getByRole('tab', { name: 'Simuler journalpost-hendelse' }));
 
