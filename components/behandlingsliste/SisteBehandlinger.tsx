@@ -1,7 +1,6 @@
 'use client';
 
-import Link from 'next/link';
-import useSWR from 'swr';
+import { EyeIcon } from '@navikt/aksel-icons';
 import { Button, InlineMessage, Loader, Table, VStack } from '@navikt/ds-react';
 import { clientHentSisteBehandlinger } from 'lib/clientApi';
 import { isError, isSuccess } from 'lib/utils/api';
@@ -12,14 +11,13 @@ import {
 } from 'lib/utils/behandling';
 import { formaterDatoMedTidspunktForFrontend } from 'lib/utils/date';
 import { mapTypeBehandlingTilTekst } from 'lib/utils/oversettelser';
-import { EyeIcon } from '@navikt/aksel-icons';
+import Link from 'next/link';
+import useSWR from 'swr';
 
 const STANDARD_ANTALL = 30;
 
 export const SisteBehandlinger = () => {
-  const { data, isLoading } = useSWR(`api/behandling/siste/${STANDARD_ANTALL}`, () =>
-    clientHentSisteBehandlinger(STANDARD_ANTALL)
-  );
+  const { data, isLoading } = useSWR(`api/behandling/siste`, () => clientHentSisteBehandlinger(STANDARD_ANTALL));
 
   return (
     <>
