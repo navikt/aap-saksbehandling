@@ -49,6 +49,7 @@ export const Behandlerdialog = ({
               melding={meldingMedDokumentliste.melding}
               dokumentInfoIdListe={meldingMedDokumentliste.dokumentIdListe}
               behandlingsreferanse={behandlingsreferanse}
+              refetchDialogmeldinger={refetchDialogmeldingerClient}
             />
           ))}
         </VStack>

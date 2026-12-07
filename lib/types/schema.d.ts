@@ -680,6 +680,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/siste/{antall}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description antall */
+          antall: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO'][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}': {
     parameters: {
       query?: never;
@@ -1166,6 +1204,44 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['no.nav.aap.meldeplikt.FritakMeldepliktGrunnlagResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/behandling/{referanse}/grunnlag/soknad-om-utenlandsopphold': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse'];
           };
         };
       };
@@ -7983,11 +8059,17 @@ export interface components {
       vurdering?: string | null;
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SøknadUtenlandsoppholdLøsning': {
+      begrunnelse: string;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
       behovstype: '4401';
+      nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      slettede?: string[];
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.TjenestepensjonRefusjonskravLøsning': {
       /**
@@ -8023,6 +8105,19 @@ export interface components {
        * @enum {string}
        */
       behovstype: '5019';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
     };
     /**
      * @deprecated
@@ -14543,6 +14638,140 @@ export interface components {
         | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
         | 'VURDER_YRKESSKADE';
     };
+    'no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO': {
+      /** @enum {string} */
+      aktivtSteg:
+        | 'ARBEIDSOPPTRAPPING'
+        | 'AVBRYT_AKTIVITETSPLIKTBEHANDLING'
+        | 'AVBRYT_REVURDERING'
+        | 'AVKLAR_MIGRERINGSDATO'
+        | 'AVKLAR_OPPFØLGING'
+        | 'AVKLAR_STUDENT'
+        | 'AVKLAR_STUDENT_V2'
+        | 'AVKLAR_STØNADSPERIODE'
+        | 'AVKLAR_SYKDOM'
+        | 'BARNETILLEGG'
+        | 'BEHANDLENDE_ENHET'
+        | 'BEKREFT_VURDERINGER_OPPFØLGING'
+        | 'BEREGN_TILKJENT_YTELSE'
+        | 'BREV'
+        | 'DU_ER_ET_ANNET_STED'
+        | 'EFFEKTUER_11_7'
+        | 'ETABLERING_EGEN_VIRKSOMHET'
+        | 'FASTSETT_ARBEIDSEVNE'
+        | 'FASTSETT_BEREGNINGSTIDSPUNKT'
+        | 'FASTSETT_GRUNNLAG'
+        | 'FASTSETT_MELDEPERIODER'
+        | 'FASTSETT_RETTIGHETSTYPE'
+        | 'FASTSETT_SYKDOMSVILKÅRET'
+        | 'FASTSETT_UTTAK'
+        | 'FASTSETT_VEDTAKSLENGDE'
+        | 'FATTE_VEDTAK'
+        | 'FORESLÅ_VEDTAK'
+        | 'FORESLÅ_VEDTAK_VEDTAKSLENGDE'
+        | 'FORMKRAV'
+        | 'FRITAK_MELDEPLIKT'
+        | 'FULLMEKTIG'
+        | 'IKKE_OPPFYLT_MELDEPLIKT'
+        | 'IVERKSETT_BRUDD'
+        | 'IVERKSETT_KONSEKVENS'
+        | 'IVERKSETT_VEDTAK'
+        | 'KLAGEBEHANDLING_KONTOR'
+        | 'KLAGEBEHANDLING_NAY'
+        | 'KLAGEBEHANDLING_OPPSUMMERING'
+        | 'KRAV'
+        | 'KVALITETSSIKRING'
+        | 'MANGLENDE_LIGNING'
+        | 'OMGJØRING'
+        | 'OPPRETTHOLDELSE'
+        | 'OPPRETT_REVURDERING'
+        | 'OVERGANG_ARBEID'
+        | 'OVERGANG_UFORE'
+        | 'PÅKLAGET_BEHANDLING'
+        | 'REFUSJON_KRAV'
+        | 'SAMORDNING_ANDRE_STATLIGE_YTELSER'
+        | 'SAMORDNING_ARBEIDSGIVER'
+        | 'SAMORDNING_AVSLAG'
+        | 'SAMORDNING_BARNEPENSJON'
+        | 'SAMORDNING_GRADERING'
+        | 'SAMORDNING_SYKESTIPEND'
+        | 'SAMORDNING_TJENESTEPENSJON_REFUSJONSKRAV'
+        | 'SAMORDNING_UFØRE'
+        | 'SEND_FORVALTNINGSMELDING'
+        | 'SIMULERING'
+        | 'START_BEHANDLING'
+        | 'START_OPPFØLGINGSBEHANDLING'
+        | 'SVAR_FRA_ANDREINSTANS'
+        | 'SYKDOMSVURDERING_BREV'
+        | 'SØKNAD'
+        | 'TREKK_KLAGE'
+        | 'UDEFINERT'
+        | 'VIS_GRUNNLAG'
+        | 'VURDER_AKTIVITETSPLIKT_11_7'
+        | 'VURDER_AKTIVITETSPLIKT_11_9'
+        | 'VURDER_ALDER'
+        | 'VURDER_AVSLAG_11_27'
+        | 'VURDER_BISTANDSBEHOV'
+        | 'VURDER_INNTEKTSBORTFALL'
+        | 'VURDER_LOVVALG'
+        | 'VURDER_MEDLEMSKAP'
+        | 'VURDER_OPPHOLDSKRAV'
+        | 'VURDER_RETTIGHETSPERIODE'
+        | 'VURDER_SYKEPENGEERSTATNING'
+        | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
+        | 'VURDER_YRKESSKADE';
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      opprettet: string;
+      /** Format: uuid */
+      referanse: string;
+      saksnummer: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer'];
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'IVERKSETTES' | 'OPPRETTET' | 'UTREDES';
+      /** @enum {string} */
+      type:
+        | 'Aktivitetsplikt'
+        | 'Aktivitetsplikt11_9'
+        | 'Førstegangsbehandling'
+        | 'Klage'
+        | 'OppfølgingsBehandling'
+        | 'Revurdering'
+        | 'SvarFraAndreinstans'
+        | 'Tilbakekreving'
+        | 'Utenlandsopphold';
+      /** @enum {string|null} */
+      årsakTilOpprettelse?:
+        | 'AKTIVITETSMELDING'
+        | 'AKTIVITETSPLIKT'
+        | 'AKTIVITETSPLIKT_11_9'
+        | 'ANNET_RELEVANT_DOKUMENT'
+        | 'BARNETILLEGG_SATSENDRING'
+        | 'ENDRING_I_REGISTERDATA'
+        | 'FAGSYSTEMINFO_BEHOV_HENDELSE'
+        | 'FASTSATT_PERIODE_PASSERT'
+        | 'FRITAK_MELDEPLIKT'
+        | 'G_REGULERING'
+        | 'HELSEOPPLYSNINGER'
+        | 'KLAGE'
+        | 'KORRIGER_SØKNADSDATO'
+        | 'MANUELL_OPPRETTELSE'
+        | 'MELDEKORT'
+        | 'MIGRERING_FRA_ARENA'
+        | 'MIGRER_RETTIGHETSPERIODE'
+        | 'OMGJØRING_ETTER_KLAGE'
+        | 'OMGJØRING_ETTER_SVAR_FRA_KLAGEINSTANS'
+        | 'OPPFØLGINGSOPPGAVE'
+        | 'OPPFØLGINGSOPPGAVE_SAMORDNING_GRADERING'
+        | 'SVAR_FRA_KLAGEINSTANS'
+        | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
+        | 'TILBAKEKREVING_HENDELSE'
+        | 'UFØRE_VEDTAK_HENDELSE'
+        | 'UTVID_VEDTAKSLENGDE'
+        | null;
+    };
     'no.nav.aap.behandlingsflyt.flyt.Prosessering': {
       /** @enum {string} */
       status: 'FEILET' | 'FERDIG' | 'JOBBER';
@@ -16155,7 +16384,7 @@ export interface components {
       tilDatoLocalDate?: string | null;
       utenlandsId?: string | null;
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': Record<string, never>;
+    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': string;
     'no.nav.aap.behandlingsflyt.pip.IdenterDTO': {
       barn: string[];
       søker: string[];
@@ -17444,6 +17673,50 @@ export interface components {
       utbetalingsdato: string;
       /** @enum {string} */
       utbetalingsperiodeType: 'ENDRET' | 'NY' | 'UENDRET';
+    };
+    'no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse': {
+      begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
+      behandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
+      harTilgangTilÅSaksbehandle: boolean;
+      /**
+       * Journalposten med søknaden om utenlandsopphold som opprettet denne behandlingen.
+       * `null` når behandlingen er opprettet manuelt. Er alltid også med i
+       * [behandledeSøknaderOmUtenlandsoppholdJournalpostIder].
+       */
+      journalpostId?: string | null;
+      kanEndreVedtatte: boolean;
+      nyeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      /**
+       * Journalpost-ID-er til søknader om utenlandsopphold som er mottatt på saken, men ikke
+       * knyttet til noen behandling ennå (status `MOTTATT`, står i kø). Utelater søknaden som behandles nå.
+       */
+      ubehandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
+      vedtatteBegrunnelser: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'][];
+      vedtatteGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      vedtatteUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse': {
+      begrunnelse: string;
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
     'no.nav.aap.verdityper.dokument.JournalpostId': {
       identifikator: string;

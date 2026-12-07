@@ -1,7 +1,8 @@
 'use client';
 
 import { Heading, VStack } from '@navikt/ds-react';
-import { hentKortKomponent } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/kortRegister';
+import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
+import { Vilkårskort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vilkaarskort';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 
@@ -22,19 +23,15 @@ export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlin
         Vilkårsvurdering
       </Heading>
       <VStack gap="space-8">
-        {vilkårsoppsummering.kort.map((kort, index) => {
-          const Kort = hentKortKomponent(kort.avklaringsbehovKode);
-          return (
-            <Kort
-              key={`${kort.avklaringsbehovKode}-${index}`}
+        {vilkårsoppsummering.kort.map((kort, index) => (
+          <Vilkårskort key={index} kort={kort} nummer={index + 1}>
+            <Vilkårsinnhold
               kort={kort}
-              id={`vilkaarsoppsummering-kort-${index}`}
-              nummer={index + 1}
               foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
               samordningGrunnlag={samordningGrunnlag}
             />
-          );
-        })}
+          </Vilkårskort>
+        ))}
       </VStack>
     </VStack>
   );

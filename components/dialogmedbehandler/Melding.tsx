@@ -14,9 +14,10 @@ interface Props {
   melding: MeldingDto;
   dokumentInfoIdListe: DokumentInfoDto[];
   behandlingsreferanse: string;
+  refetchDialogmeldinger: () => Promise<unknown>;
 }
 
-export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse }: Props) => {
+export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, refetchDialogmeldinger }: Props) => {
   const {
     innkommendeUtgående,
     dokumentasjonsType,
@@ -46,6 +47,8 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse }: 
       await sendPåminnelsePåDialogmelding(dialogmeldingId, behandlingsreferanse);
 
       loggUmamiBehandlerdialogKlikk('BEHANDLERDIALOG_SEND_MANUELL_PÅMINNELSE');
+
+      await refetchDialogmeldinger();
     }
   };
 

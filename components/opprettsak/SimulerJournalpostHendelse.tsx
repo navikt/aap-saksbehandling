@@ -95,6 +95,7 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
         { value: 'PAPIRSØKNAD', label: 'Papirsøknad' },
         { value: 'ANNET_RELEVANT_DOKUMENT', label: 'Annet relevant dokument' },
         { value: 'UTENLANDSK_ORGNR', label: 'Utenlandsk orgnr (krever journalpoststatus JOURNALFOERT)' },
+        { value: 'SØKNAD_UTENLANDSOPPHOLD', label: 'Søknad om å beholde AAP i utlandet' },
       ],
     },
   });
