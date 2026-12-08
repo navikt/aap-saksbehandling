@@ -25,8 +25,6 @@ export const VedtaksPeriodeRad = ({ vedtaksPeriode, stansOpphør, erAvslagUtenVi
   const stansOpphørVurdering = finnStansOpphørVurdering(vedtaksPeriode.periode, stansOpphør);
   const stansOpphørType = stansOpphørVurdering?.type;
   const erEndret = !vedtaksPeriode.erNy && vedtaksPeriode.tidligerePerioder.length > 0;
-  const erStansEllerOpphør =
-    vedtaksPeriode.utfall === 'IKKE_OPPFYLT' && (stansOpphørType === 'STANS' || stansOpphørType === 'OPPHØR');
 
   const { fom, tom } = vedtaksPeriode.periode;
   const kunFomEndret = vedtaksPeriode.tidligerePerioder.find((p) => p.fom !== fom && p.tom === tom);
@@ -34,7 +32,7 @@ export const VedtaksPeriodeRad = ({ vedtaksPeriode, stansOpphør, erAvslagUtenVi
   const perioderMedBeggeDatoerEndret = vedtaksPeriode.tidligerePerioder.filter((p) => p.fom !== fom && p.tom !== tom);
 
   return (
-    <Table.Row className={finnRadKlasse(vedtaksPeriode.erNy, erEndret, erStansEllerOpphør)}>
+    <Table.Row className={erEndret ? styles.endret : vedtaksPeriode.erNy ? styles.ny : undefined}>
       <Table.DataCell>
         <HStack gap={'space-8'} align={'center'} wrap={false}>
           {vedtaksPeriode.erNy && <NyEndretTag type="Ny" kunNyTagger={kunNyTagger} />}
@@ -92,22 +90,6 @@ function finnStansOpphørVurdering(
   return stansOpphør
     .find((s) => s.stansOpphørFraOgMed >= periode.fom && s.stansOpphørFraOgMed <= periode.tom)
     ?.historikk.at(0);
-}
-
-function finnRadKlasse(erNy: boolean, erEndret: boolean, erStansEllerOpphør: boolean) {
-  if (erEndret) {
-    return styles.endret;
-  }
-  if (erNy && erStansEllerOpphør) {
-    return styles.stansOpphørNy;
-  }
-  if (erNy) {
-    return styles.ny;
-  }
-  if (erStansEllerOpphør) {
-    return styles.stansOpphør;
-  }
-  return undefined;
 }
 
 function finnTypeTekst(vedtaksPeriode: Periode, stansOpphørVurdering?: StansOpphørVurdering) {
