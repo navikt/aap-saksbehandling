@@ -2,6 +2,8 @@
 
 import { ChevronRightIcon } from '@navikt/aksel-icons';
 import { BodyShort, CopyButton, HStack, Label, Link, Tag } from '@navikt/ds-react';
+import { Alert } from 'components/alert/Alert';
+import { FlerePersonerVarsel } from 'components/flerepersonervarsel/FlerePersonerVarsel';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { useSakPersonInformasjon } from 'hooks/saksbehandling/SakPersoninformasjonHook';
 import { OppgaveVisningsinformasjon } from 'lib/types/oppgaveTypes';
@@ -95,153 +97,157 @@ export const SaksinfoBanner = ({
   const oppgaveTildelingStatus = hentOppgaveTildeling();
 
   return (
-    <div className={styles.saksinfobanner}>
-      <div className={styles.saksinfo}>
-        <HStack gap={'space-8'} align="center">
-          <Label size="small">
-            <Link href={`/saksbehandling/sak/${sak.saksnummer}`} title="Tilbake til saksoversikt">
-              {storForbokstavIHvertOrd(personInformasjon.navn)}
-            </Link>
-          </Label>
+    <div>
+      <div className={styles.saksinfobanner}>
+        <div className={styles.saksinfo}>
+          <HStack gap={'space-8'} align="center">
+            <Label size="small">
+              <Link href={`/saksbehandling/sak/${sak.saksnummer}`} title="Tilbake til saksoversikt">
+                {storForbokstavIHvertOrd(personInformasjon.navn)}
+              </Link>
+            </Label>
 
-          <BodyShort textColor="subtle" size="small">
-            ({personInformasjon.fødselsdato ? kalkulerAlder(new Date(personInformasjon.fødselsdato)) : 'Alder ukjent'})
-          </BodyShort>
+            <BodyShort textColor="subtle" size="small">
+              ({personInformasjon.fødselsdato ? kalkulerAlder(new Date(personInformasjon.fødselsdato)) : 'Alder ukjent'}
+              )
+            </BodyShort>
 
-          <CopyButton
-            copyText={sak?.ident}
-            size="xsmall"
-            text={sak?.ident}
-            iconPosition="right"
-            className={styles.copybutton}
-          />
-
-          {personInformasjon.dødsdato && (
-            <Tag variant="strong" size="small" data-color="neutral">
-              Døde {formaterDatoForFrontend(personInformasjon.dødsdato)}
-            </Tag>
-          )}
-
-          {behandling && (
-            <>
-              <ChevronRightIcon className={styles.chevron} />
-              <BodyShort size={'small'}>
-                Sak
-                <CopyButton
-                  copyText={sak.saksnummer}
-                  size={'xsmall'}
-                  text={sak.saksnummer}
-                  iconPosition="right"
-                  className={styles.copybutton}
-                />
-              </BodyShort>
-              <ChevronRightIcon className={styles.chevron} />
-
-              <BodyShort size={'small'}>{behandling.type}</BodyShort>
-              <Behandlingsstatus status={behandling.status} />
-            </>
-          )}
-        </HStack>
-      </div>
-      {behandling && (
-        <HStack>
-          {antallTreff > 0 && (
-            <div className={styles.oppgavestatus}>
-              <GosysOppgaverPopOver oppgaver={oppgaver} antallTreff={antallTreff} saksnummer={sak.saksnummer} />
-            </div>
-          )}
-
-          {adressebeskyttelser?.map((adressebeskyttelse) => (
-            <div key={adressebeskyttelse} className={styles.oppgavestatus}>
-              <AdressebeskyttelseStatus adressebeskyttelsesGrad={adressebeskyttelse} />
-            </div>
-          ))}
-          {oppgaveVisningsinfo?.tilhørerUtlandEnhet && (
-            <div className={styles.oppgavestatus}>
-              <Tag variant="strong" size="small" data-color="info">
-                Utland
-              </Tag>
-            </div>
-          )}
-          {visHarUlesteDokumenter && (
-            <div className={styles.oppgavestatus}>
-              <SvarFraBehandler
-                behandlingReferanse={behandling.referanse}
-                oppdaterVisHarUlesteDokumenter={settVisHarUlesteDokumenter}
-              />
-            </div>
-          )}
-          {behandlingEgenskaper?.harArenaHistorikk && !behandlingEgenskaper?.erMigrertFraArena && (
-            <div className={styles.oppgavestatus}>
-              <ArenaStatus />
-            </div>
-          )}
-          {behandlingEgenskaper?.erMigrertFraArena && (
-            <div className={styles.oppgavestatus}>
-              <MigrertFraArenaStatus />
-            </div>
-          )}
-          {behandlingEgenskaper?.erKantIKantMedArena && (
-            <div className={styles.oppgavestatus}>
-              <KantIKantMedArenaStatus />
-            </div>
-          )}
-          {oppgaveTildelingStatus && (
-            <div className={styles.oppgavestatus}>
-              <OppgaveStatus oppgaveStatus={oppgaveTildelingStatus} />
-            </div>
-          )}
-          {oppgaveVisningsinfo?.utløptVenteInfo && (
-            <div className={styles.oppgavestatus}>
-              <UtløptVentefristBoks
-                frist={oppgaveVisningsinfo.utløptVenteInfo.påVentTil}
-                årsak={oppgaveVisningsinfo.utløptVenteInfo.påVentÅrsak}
-                begrunnelse={oppgaveVisningsinfo.utløptVenteInfo.venteBegrunnelse}
-              />
-            </div>
-          )}
-          {oppgaveStatus && (
-            <div className={styles.oppgavestatus}>
-              <OppgaveStatus oppgaveStatus={oppgaveStatus} />
-            </div>
-          )}
-          {oppgaveVisningsinfo?.returInformasjon?.status && (
-            <div className={styles.oppgavestatus}>
-              <ReturStatus returStatus={oppgaveVisningsinfo.returInformasjon.status} />
-            </div>
-          )}
-          {oppgaveVisningsinfo?.markeringer?.map((markering) => (
-            <div className={styles.oppgavestatus} key={markering.markeringType}>
-              <MarkeringInfoboks markering={markering} referanse={behandling.referanse} showLabel={true} />
-            </div>
-          ))}
-          {visUforeTag && oppgaveVisningsinfo?.uførevedtakinfo && (
-            <div className={styles.oppgavestatus}>
-              <UførevedtakInfoBoks
-                oppdaterVisUforeTag={() => settUføreTagSkjult(true)}
-                behandlingsReferanse={behandling.referanse}
-                virkningsdato={oppgaveVisningsinfo.uførevedtakinfo.virkningsdato}
-                resultat={oppgaveVisningsinfo.uførevedtakinfo.resultat}
-              />
-            </div>
-          )}
-          {oppgaveVisningsinfo?.forespørselSendtTilBehandler && (
-            <div className={styles.oppgavestatus}>
-              <ForespørselSendtInfoboks />
-            </div>
-          )}
-          {!behandlingErAvsluttet && (
-            <SaksmenyDropdown
-              flyt={flyt}
-              visning={visning}
-              behandling={behandling}
-              reservertAvIdent={oppgaveVisningsinfo?.reservertAvIdent}
-              brukerInformasjon={brukerInformasjon}
-              behandlingEgenskaper={behandlingEgenskaper}
+            <CopyButton
+              copyText={sak?.ident}
+              size="xsmall"
+              text={sak?.ident}
+              iconPosition="right"
+              className={styles.copybutton}
             />
-          )}
-        </HStack>
-      )}
+
+            {personInformasjon.dødsdato && (
+              <Tag variant="strong" size="small" data-color="neutral">
+                Døde {formaterDatoForFrontend(personInformasjon.dødsdato)}
+              </Tag>
+            )}
+
+            {behandling && (
+              <>
+                <ChevronRightIcon className={styles.chevron} />
+                <BodyShort size={'small'}>
+                  Sak
+                  <CopyButton
+                    copyText={sak.saksnummer}
+                    size={'xsmall'}
+                    text={sak.saksnummer}
+                    iconPosition="right"
+                    className={styles.copybutton}
+                  />
+                </BodyShort>
+                <ChevronRightIcon className={styles.chevron} />
+
+                <BodyShort size={'small'}>{behandling.type}</BodyShort>
+                <Behandlingsstatus status={behandling.status} />
+              </>
+            )}
+          </HStack>
+        </div>
+        {behandling && (
+          <HStack>
+            {antallTreff > 0 && (
+              <div className={styles.oppgavestatus}>
+                <GosysOppgaverPopOver oppgaver={oppgaver} antallTreff={antallTreff} saksnummer={sak.saksnummer} />
+              </div>
+            )}
+
+            {adressebeskyttelser?.map((adressebeskyttelse) => (
+              <div key={adressebeskyttelse} className={styles.oppgavestatus}>
+                <AdressebeskyttelseStatus adressebeskyttelsesGrad={adressebeskyttelse} />
+              </div>
+            ))}
+            {oppgaveVisningsinfo?.tilhørerUtlandEnhet && (
+              <div className={styles.oppgavestatus}>
+                <Tag variant="strong" size="small" data-color="info">
+                  Utland
+                </Tag>
+              </div>
+            )}
+            {visHarUlesteDokumenter && (
+              <div className={styles.oppgavestatus}>
+                <SvarFraBehandler
+                  behandlingReferanse={behandling.referanse}
+                  oppdaterVisHarUlesteDokumenter={settVisHarUlesteDokumenter}
+                />
+              </div>
+            )}
+            {behandlingEgenskaper?.harArenaHistorikk && !behandlingEgenskaper?.erMigrertFraArena && (
+              <div className={styles.oppgavestatus}>
+                <ArenaStatus />
+              </div>
+            )}
+            {behandlingEgenskaper?.erMigrertFraArena && (
+              <div className={styles.oppgavestatus}>
+                <MigrertFraArenaStatus />
+              </div>
+            )}
+            {behandlingEgenskaper?.erKantIKantMedArena && (
+              <div className={styles.oppgavestatus}>
+                <KantIKantMedArenaStatus />
+              </div>
+            )}
+            {oppgaveTildelingStatus && (
+              <div className={styles.oppgavestatus}>
+                <OppgaveStatus oppgaveStatus={oppgaveTildelingStatus} />
+              </div>
+            )}
+            {oppgaveVisningsinfo?.utløptVenteInfo && (
+              <div className={styles.oppgavestatus}>
+                <UtløptVentefristBoks
+                  frist={oppgaveVisningsinfo.utløptVenteInfo.påVentTil}
+                  årsak={oppgaveVisningsinfo.utløptVenteInfo.påVentÅrsak}
+                  begrunnelse={oppgaveVisningsinfo.utløptVenteInfo.venteBegrunnelse}
+                />
+              </div>
+            )}
+            {oppgaveStatus && (
+              <div className={styles.oppgavestatus}>
+                <OppgaveStatus oppgaveStatus={oppgaveStatus} />
+              </div>
+            )}
+            {oppgaveVisningsinfo?.returInformasjon?.status && (
+              <div className={styles.oppgavestatus}>
+                <ReturStatus returStatus={oppgaveVisningsinfo.returInformasjon.status} />
+              </div>
+            )}
+            {oppgaveVisningsinfo?.markeringer?.map((markering) => (
+              <div className={styles.oppgavestatus} key={markering.markeringType}>
+                <MarkeringInfoboks markering={markering} referanse={behandling.referanse} showLabel={true} />
+              </div>
+            ))}
+            {visUforeTag && oppgaveVisningsinfo?.uførevedtakinfo && (
+              <div className={styles.oppgavestatus}>
+                <UførevedtakInfoBoks
+                  oppdaterVisUforeTag={() => settUføreTagSkjult(true)}
+                  behandlingsReferanse={behandling.referanse}
+                  virkningsdato={oppgaveVisningsinfo.uførevedtakinfo.virkningsdato}
+                  resultat={oppgaveVisningsinfo.uførevedtakinfo.resultat}
+                />
+              </div>
+            )}
+            {oppgaveVisningsinfo?.forespørselSendtTilBehandler && (
+              <div className={styles.oppgavestatus}>
+                <ForespørselSendtInfoboks />
+              </div>
+            )}
+            {!behandlingErAvsluttet && (
+              <SaksmenyDropdown
+                flyt={flyt}
+                visning={visning}
+                behandling={behandling}
+                reservertAvIdent={oppgaveVisningsinfo?.reservertAvIdent}
+                brukerInformasjon={brukerInformasjon}
+                behandlingEgenskaper={behandlingEgenskaper}
+              />
+            )}
+          </HStack>
+        )}
+      </div>
+      <FlerePersonerVarsel personReferanse={personInformasjon.personReferanse} />
     </div>
   );
 };
