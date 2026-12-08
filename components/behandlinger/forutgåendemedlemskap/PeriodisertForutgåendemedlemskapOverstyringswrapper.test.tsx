@@ -11,6 +11,7 @@ const automatiskLovvalgOgMedlemskapVurdering: AutomatiskLovvalgOgMedlemskapVurde
 };
 
 const tomtGrunnlag: PeriodisertForutgåendeMedlemskapGrunnlag = {
+  delvurderinger: [],
   ikkeRelevantePerioder: [],
   behøverVurderinger: [],
   harTilgangTilÅSaksbehandle: false,
