@@ -2,7 +2,7 @@
 
 import { Heading, VStack } from '@navikt/ds-react';
 import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
-import { Vilkårskort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vilkaarskort';
+import { VilkårsoppsummeringKort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/VilkaarsoppsummeringKort';
 import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlingsutfall, samordningGrunnlag }: Props) => {
-  if (!vilkårsoppsummering?.kort.length) {
+  if (!vilkårsoppsummering?.avklaringsbehov.length) {
     return null;
   }
 
@@ -23,14 +23,14 @@ export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlin
         Vilkårsvurdering
       </Heading>
       <VStack gap="space-8">
-        {vilkårsoppsummering.kort.map((kort, index) => (
-          <Vilkårskort key={index} kort={kort} nummer={index + 1}>
+        {vilkårsoppsummering.avklaringsbehov.map((avklaringsbehov, index) => (
+          <VilkårsoppsummeringKort key={index} avklaringsbehovVurdering={avklaringsbehov} nummer={index + 1}>
             <Vilkårsinnhold
-              kort={kort}
+              avklaringsbehov={avklaringsbehov}
               foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
               samordningGrunnlag={samordningGrunnlag}
             />
-          </Vilkårskort>
+          </VilkårsoppsummeringKort>
         ))}
       </VStack>
     </VStack>

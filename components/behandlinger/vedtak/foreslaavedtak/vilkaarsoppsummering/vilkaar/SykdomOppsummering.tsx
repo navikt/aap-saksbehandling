@@ -6,15 +6,15 @@ import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedta
 import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
 import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
+import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  kort: VilkårsoppsummeringKort;
+  AvklaringsbehovVurderinger: AvklaringsbehovVurdering;
 }
 
-export const SykdomOppsummering = ({ kort }: Props) =>
-  kort.perioder.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
+export const SykdomOppsummering = ({ AvklaringsbehovVurderinger }: Props) =>
+  AvklaringsbehovVurderinger.vurderinger.map((periode, index) => (
+    <Vurderingsperiode key={index} kort={AvklaringsbehovVurderinger} periode={periode}>
       {periode.innhold.type === 'SykdomInnhold' ? (
         <TidligereSykdomsvurdering vurdering={tilSykdomvurdering(periode.innhold, periode)} />
       ) : (

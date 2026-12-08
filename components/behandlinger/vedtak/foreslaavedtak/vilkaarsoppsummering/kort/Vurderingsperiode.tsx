@@ -7,11 +7,11 @@ import { VurderingStatusTag } from 'components/periodisering/VurderingStatusTag'
 import { VurdertAvAnsattDetail } from 'components/vurdertav/VurdertAvAnsattDetail';
 import { parseISO } from 'date-fns';
 import type { ReactNode } from 'react';
-import type { VilkårsoppsummeringKort, VilkårsoppsummeringPeriode } from 'lib/types/vilkaarsoppsummering';
+import type { AvklaringsbehovVurdering, PeriodeVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  kort: VilkårsoppsummeringKort;
-  periode: VilkårsoppsummeringPeriode;
+  kort: AvklaringsbehovVurdering;
+  periode: PeriodeVurdering;
   children: ReactNode;
 }
 
@@ -46,7 +46,7 @@ export const Vurderingsperiode = ({ kort, periode, children }: Props) => {
         kvalitetssikretAv: kort.kvalitetssikretAv ?? undefined,
         besluttetAv: kort.besluttetAv ?? undefined,
       }}
-      customTag={periode.erNy ? <Tag size="xsmall">Ny</Tag> : undefined}
+      customTag={periode.vurdertIDenneBehandlingen ? <Tag size="xsmall">Ny</Tag> : undefined}
     >
       {innhold}
     </PeriodeKort>
