@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { BodyShort, Button, HGrid, HStack, InfoCard } from '@navikt/ds-react';
+import { BodyShort, Button, Heading, HGrid, HStack, InfoCard, VStack } from '@navikt/ds-react';
 import { postmottakSimulerJournalpostHendelseClient } from 'lib/postmottakClientApi';
 import { isSuccess } from 'lib/utils/api';
 import { Alert } from 'components/alert/Alert';
@@ -129,8 +129,9 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
   };
 
   return (
-    <>
-      <InfoCard data-color="info">
+    <VStack gap={'space-16'}>
+      <Heading size={'small'}>Simuler journalpost hendelse</Heading>
+      <InfoCard data-color="info" size={"small"}>
         <InfoCard.Header>
           <InfoCard.Title>Postmottak må kjøre</InfoCard.Title>
         </InfoCard.Header>
@@ -140,30 +141,32 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
         </InfoCard.Content>
       </InfoCard>
       <form onSubmit={form.handleSubmit(handleSubmit)}>
-        <HGrid columns={2} gap="space-16">
-          <FormField form={form} formField={formFields.journalpostId} />
-          <FormField form={form} formField={formFields.fnr} />
-          <HStack gap="space-8" align="end">
-            <FormField form={form} formField={formFields.fødselsdato} />
-            {alder && (
-              <BodyShort>
-                {alder.years ?? 0} år og {alder.months ?? 0} måneder
-              </BodyShort>
-            )}
-          </HStack>
-          <FormField form={form} formField={formFields.tema} />
-          <FormField form={form} formField={formFields.temaGammelt} />
-          <FormField form={form} formField={formFields.journalpostStatus} />
-          <FormField form={form} formField={formFields.hendelsesType} />
-          <FormField form={form} formField={formFields.scenario} />
-        </HGrid>
+        <VStack gap={'space-16'}>
+          <HGrid columns={2} gap="space-16">
+            <FormField form={form} formField={formFields.journalpostId} />
+            <FormField form={form} formField={formFields.fnr} />
+            <HStack gap="space-8" align="end">
+              <FormField form={form} formField={formFields.fødselsdato} />
+              {alder && (
+                <BodyShort>
+                  {alder.years ?? 0} år og {alder.months ?? 0} måneder
+                </BodyShort>
+              )}
+            </HStack>
+            <FormField form={form} formField={formFields.tema} />
+            <FormField form={form} formField={formFields.temaGammelt} />
+            <FormField form={form} formField={formFields.journalpostStatus} />
+            <FormField form={form} formField={formFields.hendelsesType} />
+            <FormField form={form} formField={formFields.scenario} />
+          </HGrid>
 
-        {message && <Alert variant="info">{message}</Alert>}
+          {message && <Alert variant="info">{message}</Alert>}
 
-        <Button className={'fit-content'} loading={isLoading}>
-          Simuler journalpost-hendelse
-        </Button>
+          <Button className={'fit-content'} loading={isLoading}>
+            Simuler journalpost-hendelse
+          </Button>
+        </VStack>
       </form>
-    </>
+    </VStack>
   );
 };
