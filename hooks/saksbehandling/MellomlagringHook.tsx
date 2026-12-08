@@ -12,7 +12,7 @@ import { useFlyt } from 'hooks/saksbehandling/FlytHook';
 import { useBekreftVurderingerGrunnlag } from 'hooks/saksbehandling/BekrefteVurderingerHook';
 
 /**
- * Sjekker om skjemaet er likt fasiten. Bare feltene som finnes i skjemaet sammenlignes, fordi skjema med
+ * Sjekker om skjemaet er likt default values i skjemaet. Bare feltene som finnes i skjemaet sammenlignes, fordi skjema med
  * `shouldUnregister: true` mangler felt som ikke er på skjermen.
  */
 function erLikOpprinneligSkjema(nåVerdierFraSkjema: unknown, opprinneligeVerdier: unknown): boolean {
