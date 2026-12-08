@@ -1074,7 +1074,7 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByText('Vurdert av Ola Nordmann, Nav Arbeid og ytelser Innlandet, 01.12.2024')).toBeVisible();
   });
 
-  it.each(['5002', '5029'] as const)(
+  it.each(['4401', '5002', '5029'] as const)(
     'viser periode og begrunnelse for kode %s med standard tekstvisning',
     async (kode) => {
       const user = userEvent.setup();

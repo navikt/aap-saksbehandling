@@ -12,6 +12,7 @@ fetchMock.enableMocks();
 const user = userEvent.setup();
 
 const grunnlagUtenVurdering: FatteVedtakGrunnlag = {
+  vurderteAvklaringsbehov: [],
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
   vurderinger: [
@@ -23,6 +24,7 @@ const grunnlagUtenVurdering: FatteVedtakGrunnlag = {
 };
 
 const grunnlagMedAlleGodkjent: FatteVedtakGrunnlag = {
+  vurderteAvklaringsbehov: [],
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
   vurderinger: [
@@ -406,6 +408,7 @@ it('skal ikke vise en feilmelding dersom hastemarkeringsboksen ikke blir vurdert
 
 describe('Totrinnsvurdering av vedtaksbrev', () => {
   const grunnlaget: FatteVedtakGrunnlag = {
+    vurderteAvklaringsbehov: [],
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
     vurderinger: [
@@ -498,6 +501,7 @@ describe('mellomlagring', () => {
   };
 
   const grunnlagMedVurdering: FatteVedtakGrunnlag = {
+    vurderteAvklaringsbehov: [],
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
     historikk: [],
