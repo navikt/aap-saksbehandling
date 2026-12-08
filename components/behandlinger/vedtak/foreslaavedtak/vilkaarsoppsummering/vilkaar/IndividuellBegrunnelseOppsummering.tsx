@@ -4,7 +4,7 @@ import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedta
 import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
 import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
+import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 import { VStack } from '@navikt/ds-react';
 import { ForeløpigBehandlingsutfallOppsummering } from 'components/behandlingsutfall/ForeløpigBehandlingsutfallOppsummering';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
@@ -26,12 +26,12 @@ const IndividuellBegrunnelseDetaljer = ({
 );
 
 interface Props {
-  kort: VilkårsoppsummeringKort;
+  kort: AvklaringsbehovVurdering;
   foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
 }
 
 export const IndividuellBegrunnelseOppsummering = ({ kort, foreløpigBehandlingsutfall }: Props) =>
-  kort.perioder.map((periode, index) => (
+  kort.vurderinger.map((periode, index) => (
     <Vurderingsperiode key={index} kort={kort} periode={periode}>
       {'begrunnelse' in periode.innhold ? (
         <IndividuellBegrunnelseDetaljer

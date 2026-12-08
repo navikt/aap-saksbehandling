@@ -12,7 +12,7 @@ interface Props {
   children: ReactNode;
 }
 
-export const Vilkårskort = ({ avklaringsbehovVurdering, nummer, children }: Props) => {
+export const VilkårsoppsummeringKort = ({ avklaringsbehovVurdering, nummer, children }: Props) => {
   const tittel = mapBehovskodeTilBehovstype(avklaringsbehovVurdering.avklaringsbehovKode);
   const ariaLabel = `${tittel}, kort ${nummer}`;
 
