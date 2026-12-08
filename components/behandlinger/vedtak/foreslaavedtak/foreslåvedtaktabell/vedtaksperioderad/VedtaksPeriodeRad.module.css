@@ -12,25 +12,8 @@
   height: 1.5rem;
 }
 
-.ny {
-  background-color: var(--ax-bg-accent-soft);
-}
-
-.endret {
-  background-color: var(--ax-bg-warning-soft);
-}
-
-.stansOpphør {
-  background-color: var(--ax-bg-danger-soft);
-}
-
-.stansOpphørNy {
-  background-color: var(--ax-bg-danger-soft);
-}
-
 .ny > td:first-of-type,
-.endret > td:first-of-type,
-.stansOpphørNy > td:first-of-type {
+.endret > td:first-of-type {
   padding-left: var(--ax-space-16);
   box-shadow: inset 5px 0 var(--ax-border-info-strong);
 }

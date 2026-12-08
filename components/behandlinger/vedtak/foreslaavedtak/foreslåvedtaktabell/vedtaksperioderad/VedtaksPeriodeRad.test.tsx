@@ -142,7 +142,7 @@ describe('VedtaksPeriodeRad', () => {
     });
   });
 
-  describe('radfarge', () => {
+  describe('radmarkering', () => {
     const rad = () => screen.getByRole('row');
 
     it.each([
@@ -154,23 +154,22 @@ describe('VedtaksPeriodeRad', () => {
       expect(rad().className).toMatch(klasse);
     });
 
-    it('ny periode med stans får stansOpphørNy', () => {
+    it('ny periode med stans får samme markering som andre nye perioder', () => {
       renderRad(
         { ...ikkeOppfyltPeriode, erNy: true },
         { stansOpphør: [stansOpphørVed('2024-07-01', stansVurdering())] }
       );
 
-      expect(rad().className).toMatch(/stansOpphørNy/);
+      expect(rad().className).toMatch(/ny/);
     });
 
-    it('eksisterende periode med stans får stansOpphør', () => {
+    it('eksisterende periode med stans har ingen markering', () => {
       renderRad(ikkeOppfyltPeriode, { stansOpphør: [stansOpphørVed('2024-07-01', stansVurdering())] });
 
-      expect(rad().className).toMatch(/stansOpphør/);
-      expect(rad().className).not.toMatch(/stansOpphørNy/);
+      expect(rad().className).not.toMatch(/ny|endret|stansOpphør/);
     });
 
-    it('uendret innvilget periode har ingen fargeklasse', () => {
+    it('uendret innvilget periode har ingen markering', () => {
       renderRad();
 
       expect(rad().className).not.toMatch(/ny|endret|stansOpphør/);
