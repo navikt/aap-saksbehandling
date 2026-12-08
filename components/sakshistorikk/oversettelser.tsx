@@ -25,6 +25,8 @@ export type HistorikkEvent =
   | 'SØKNAD_TRUKKET'
   | 'MARKERING_HASTER_OPPRETTET'
   | 'MARKERING_HASTER_FJERNET'
+  | 'MARKERING_KLAR_TIL_BEHANDLING_OPPRETTET'
+  | 'MARKERING_KLAR_TIL_BEHANDLING_FJERNET'
   | 'MARKERING_AVSLAG_SYKDOM_OPPRETTET'
   | 'MARKERING_AVSLAG_SYKDOM_FJERNET';
 
@@ -68,6 +70,10 @@ export function mapEventTilString(historikkEvent: HistorikkEvent) {
       return 'Markering "Avslag § 11-5" lagt til';
     case 'MARKERING_AVSLAG_SYKDOM_FJERNET':
       return 'Markering "Avslag § 11-5" fjernet';
+    case 'MARKERING_KLAR_TIL_BEHANDLING_OPPRETTET':
+      return 'Markering "Klar til behandling" lagt til';
+    case 'MARKERING_KLAR_TIL_BEHANDLING_FJERNET':
+      return 'Markering "Klar til behandling" fjernet';
   }
   exhaustiveCheck(historikkEvent);
 }
@@ -111,6 +117,10 @@ export function mapEventTilIkon(historikkEvent: HistorikkEvent) {
     case 'MARKERING_AVSLAG_SYKDOM_OPPRETTET':
       return null;
     case 'MARKERING_AVSLAG_SYKDOM_FJERNET':
+      return null;
+    case 'MARKERING_KLAR_TIL_BEHANDLING_OPPRETTET':
+      return null;
+    case 'MARKERING_KLAR_TIL_BEHANDLING_FJERNET':
       return null;
   }
   exhaustiveCheck(historikkEvent);
