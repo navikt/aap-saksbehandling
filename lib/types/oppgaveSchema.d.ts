@@ -629,6 +629,8 @@ export interface paths {
             | 'BEHANDLINGSTYPE'
             | 'BEHANDLING_OPPRETTET'
             | 'HASTEMARKERT_DATO'
+            | 'KRAVDATO_ARENA'
+            | 'MAKSDATO_ARENA'
             | 'MAKSDATO_SP'
             | 'OPPRETTET_TIDSPUNKT'
             | 'PERSONIDENT'
@@ -1983,6 +1985,7 @@ export interface components {
        */
       hendelsesTidspunkt: string;
       mottattDokumenter: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.MottattDokumentDto'][];
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto'];
       /**
        * Format: date-time
        * @example 2025-04-01T12:30:00
@@ -2168,6 +2171,19 @@ export interface components {
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
+    };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.TilbakekrevingsbehandlingOppdatertHendelse': {
       /** @enum {string} */
       behandlingStatus:
@@ -2325,6 +2341,19 @@ export interface components {
     'no.nav.aap.oppgave.HarMottattDokument': {
       /** @enum {string} */
       dokumentType: 'DIALOGMELDING' | 'LEGEERKLÆRING';
+    };
+    'no.nav.aap.oppgave.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
     };
     'no.nav.aap.oppgave.OppdaterPåminnelseRequest': {
       påminnelseAvbrutt?: boolean | null;
@@ -2673,6 +2702,7 @@ export interface components {
       behandlingOpprettet: string;
       behandlingskontekst: components['schemas']['no.nav.aap.oppgave.BehandlingskontekstResponse'];
       gjenståendeSykedager?: components['schemas']['no.nav.aap.oppgave.GjenståendeSykedagerDto'];
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.oppgave.NySakEtterOpphørArenaDto'];
       oppgaveMetadata: components['schemas']['no.nav.aap.oppgave.liste.OppgaveMetadataResponse'];
       oppgavelisteTags: components['schemas']['no.nav.aap.oppgave.liste.OppgavelisteTagsResponse'];
       personOgEnhet: components['schemas']['no.nav.aap.oppgave.liste.PersonOgEnhetResponse'];
@@ -2704,6 +2734,8 @@ export interface components {
         | 'BEHANDLINGSTYPE'
         | 'BEHANDLING_OPPRETTET'
         | 'HASTEMARKERT_DATO'
+        | 'KRAVDATO_ARENA'
+        | 'MAKSDATO_ARENA'
         | 'MAKSDATO_SP'
         | 'OPPRETTET_TIDSPUNKT'
         | 'PERSONIDENT'
