@@ -4,7 +4,7 @@ import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedta
 import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
 import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { VilkårsoppsummeringKort } from 'lib/types/vilkaarsoppsummering';
+import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
@@ -42,11 +42,11 @@ const SamordningArbeidsgiverDetaljer = ({ innhold }: { innhold: SamordningArbeid
 );
 
 interface Props {
-  kort: VilkårsoppsummeringKort;
+  kort: AvklaringsbehovVurdering;
 }
 
 export const SamordningArbeidsgiverOppsummering = ({ kort }: Props) =>
-  kort.perioder.map((periode, index) => (
+  kort.vurderinger.map((periode, index) => (
     <Vurderingsperiode key={index} kort={kort} periode={periode}>
       {periode.innhold.type === 'SamordningArbeidsgiverInnhold' ? (
         <SamordningArbeidsgiverDetaljer innhold={periode.innhold} />

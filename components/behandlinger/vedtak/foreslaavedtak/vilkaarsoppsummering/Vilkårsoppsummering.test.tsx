@@ -9,10 +9,10 @@ import type { SamordningGraderingGrunnlag } from 'lib/types/types';
 import { describe, expect, it } from 'vitest';
 
 const eksempel: VilkårsoppsummeringType = {
-  kort: [
+  avklaringsbehov: [
     {
       avklaringsbehovKode: '5003',
-      perioder: [
+      vurderinger: [
         {
           fom: '2025-01-01',
           tom: '2025-12-31',
@@ -25,7 +25,7 @@ const eksempel: VilkårsoppsummeringType = {
             erNedsettelseIArbeidsevneMerEnnHalvparten: false,
             bidiagnoser: [],
           },
-          erNy: true,
+          vurdertIDenneBehandlingen: true,
           vurdertAv: {
             ident: 'Z999999',
             ansattnavn: 'Kari Saksbehandler',
@@ -63,7 +63,7 @@ const kortKnapp = (navn: RegExp) => within(screen.getByRole('region', { name: na
 
 describe('Vilkårsoppsummering', () => {
   it('rendrer ingenting når listen er tom', () => {
-    customRender(<Vilkårsoppsummering vilkårsoppsummering={{ kort: [] }} />);
+    customRender(<Vilkårsoppsummering vilkårsoppsummering={{ avklaringsbehov: [] }} />);
 
     expect(screen.queryByText('Vilkårsvurdering')).not.toBeInTheDocument();
   });
@@ -102,14 +102,14 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5006',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'BistandInnhold',
                     begrunnelse: 'Trenger bistand.',
@@ -137,14 +137,14 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5017',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'LovvalgMedlemskapInnhold',
                     lovvalgBegrunnelse: 'Norsk lovvalg.',
@@ -158,11 +158,11 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5035',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'IKKE_OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: { type: 'OppholdskravInnhold', begrunnelse: 'Bor i Sverige.', oppfylt: false, land: 'SWE' },
                   tidligereVurderinger: [],
                 },
@@ -170,11 +170,11 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5007',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'IKKE_OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'SykepengeerstatningInnhold',
                     begrunnelse: 'Ingen rett.',
@@ -204,14 +204,14 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5037',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'StudentInnhold',
                     begrunnelse: 'Studiet er avbrutt.',
@@ -225,11 +225,11 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5032',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: { type: 'OvergangArbeidInnhold', begrunnelse: 'Arbeidssøker.', brukerRettPåAAP: true },
                   tidligereVurderinger: [],
                 },
@@ -237,11 +237,11 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5031',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'IKKE_OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'OvergangUføreInnhold',
                     begrunnelse: 'Har søkt.',
@@ -269,14 +269,14 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5037',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'IKKE_OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'StudentInnhold',
                     begrunnelse: 'Studiet er ikke godkjent.',
@@ -307,13 +307,13 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5013',
-              perioder: [
+              vurderinger: [
                 {
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: {
                     type: 'YrkesskadeInnhold',
                     begrunnelse: 'Skaden gir nedsatt arbeidsevne.',
@@ -353,14 +353,14 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser spørsmål og svar for fritak, etablering og vedtakslengde', async () => {
     const user = userEvent.setup();
-    const periode = { fom: '2025-01-01', erNy: true, tidligereVurderinger: [] };
+    const periode = { fom: '2025-01-01', vurdertIDenneBehandlingen: true, tidligereVurderinger: [] };
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5005',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   status: 'OPPFYLT',
@@ -370,7 +370,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5058',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   status: 'OPPFYLT',
@@ -396,14 +396,14 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser spørsmål og svar for arbeidsevne, beregningstidspunkt, inntekt og inntektsbortfall', async () => {
     const user = userEvent.setup();
-    const periode = { fom: '2025-01-01', erNy: true, tidligereVurderinger: [] };
+    const periode = { fom: '2025-01-01', vurdertIDenneBehandlingen: true, tidligereVurderinger: [] };
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5004',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   innhold: { type: 'ArbeidsevneInnhold', begrunnelse: 'Kan jobbe litt.', arbeidsevne: 40 },
@@ -412,7 +412,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5008',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   innhold: {
@@ -426,7 +426,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5014',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   innhold: {
@@ -441,7 +441,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '7001',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   innhold: { type: 'ManuellInntektInnhold', begrunnelse: 'Endret inntekt.', år: 2023, beløp: 300000 },
@@ -450,7 +450,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5040',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   innhold: { type: 'InntektsbortfallInnhold', begrunnelse: 'Har rett.', rettTilUttak: true },
@@ -479,14 +479,14 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser spørsmål og svar for barnetillegg, soning og helseinstitusjon', async () => {
     const user = userEvent.setup();
-    const periode = { fom: '2025-02-01', erNy: true, tidligereVurderinger: [] };
+    const periode = { fom: '2025-02-01', vurdertIDenneBehandlingen: true, tidligereVurderinger: [] };
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5009',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   status: 'OPPFYLT',
@@ -501,7 +501,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5010',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   status: 'STANS',
@@ -511,7 +511,7 @@ describe('Vilkårsoppsummering', () => {
             },
             {
               avklaringsbehovKode: '5011',
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   status: 'REDUKSJON',
@@ -546,14 +546,14 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5042',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-02-01',
                   status: 'IKKE_OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'Avslag11_27Innhold',
@@ -604,13 +604,13 @@ describe('Vilkårsoppsummering', () => {
           ],
         }}
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5053',
-              perioder: [
+              vurderinger: [
                 {
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: { type: 'TekstInnhold', begrunnelse: 'Du får AAP fordi …' },
                 },
@@ -636,15 +636,15 @@ describe('Vilkårsoppsummering', () => {
       <SakContext value={{ sak: { saksnummer: '1', periode: { fom: '2025-01-01', tom: '2026-01-01' } } as never }}>
         <Vilkårsoppsummering
           vilkårsoppsummering={{
-            kort: [
+            avklaringsbehov: [
               {
                 avklaringsbehovKode: '5012',
-                perioder: [
+                vurderinger: [
                   {
                     fom: null,
                     tom: null,
                     status: null,
-                    erNy: true,
+                    vurdertIDenneBehandlingen: true,
                     tidligereVurderinger: [],
                     innhold: {
                       type: 'SamordningGraderingInnhold',
@@ -692,15 +692,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5027',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'AndreStatligeYtelserInnhold',
@@ -729,15 +729,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5034',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'SykestipendInnhold',
@@ -764,15 +764,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5036',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'BarnepensjonInnhold',
@@ -799,15 +799,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5024',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'SamordningUføreInnhold',
@@ -834,15 +834,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5030',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'SamordningArbeidsgiverInnhold',
@@ -869,15 +869,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5056',
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'RefusjonskravInnhold',
@@ -906,15 +906,15 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5020',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-02-01',
                   tom: null,
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   tidligereVurderinger: [],
                   innhold: {
                     type: 'ForutgåendeMedlemskapInnhold',
@@ -941,7 +941,7 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5006',
               kvalitetssikretAv: {
@@ -958,11 +958,11 @@ describe('Vilkårsoppsummering', () => {
                 erRetur: true,
                 kilde: 'SAKSBEHANDLER',
               },
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   status: 'OPPFYLT',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   innhold: { type: 'TekstInnhold', begrunnelse: 'Begrunnelse.' },
                   tidligereVurderinger: [],
                 },
@@ -984,7 +984,7 @@ describe('Vilkårsoppsummering', () => {
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5053',
               kvalitetssikretAv: {
@@ -999,12 +999,12 @@ describe('Vilkårsoppsummering', () => {
                 dato: '2025-03-12',
                 kilde: 'SAKSBEHANDLER',
               },
-              perioder: [
+              vurderinger: [
                 {
                   fom: null,
                   tom: null,
                   status: null,
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   vurdertAv: {
                     ident: 'Z111111',
                     ansattnavn: 'Ola Saksbehandler',
@@ -1030,15 +1030,15 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser tidligere vurderinger når de åpnes', async () => {
     const user = userEvent.setup();
-    const kort = eksempel.kort[0];
-    const periode = kort.perioder[0];
+    const kort = eksempel.avklaringsbehov[0];
+    const periode = kort.vurderinger[0];
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
-          kort: [
+          avklaringsbehov: [
             {
               ...kort,
-              perioder: [
+              vurderinger: [
                 {
                   ...periode,
                   tidligereVurderinger: [
@@ -1074,21 +1074,21 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByText('Vurdert av Ola Nordmann, Nav Arbeid og ytelser Innlandet, 01.12.2024')).toBeVisible();
   });
 
-  it.each(['5002', '5029'] as const)(
+  it.each(['4401', '5002', '5029'] as const)(
     'viser periode og begrunnelse for kode %s med standard tekstvisning',
     async (kode) => {
       const user = userEvent.setup();
       customRender(
         <Vilkårsoppsummering
           vilkårsoppsummering={{
-            kort: [
+            avklaringsbehov: [
               {
                 avklaringsbehovKode: kode,
-                perioder: [
+                vurderinger: [
                   {
                     fom: '2025-01-01',
                     status: 'OPPFYLT',
-                    erNy: true,
+                    vurdertIDenneBehandlingen: true,
                     innhold: { type: 'TekstInnhold', begrunnelse: 'Vurdering uten egen innholdsvisning.' },
                     tidligereVurderinger: [],
                   },
@@ -1110,16 +1110,16 @@ describe('Vilkårsoppsummering', () => {
   );
 
   it('kaster feil dersom en ukjent behovskode mottas', () => {
-    const ukjentKode = '88888' as VilkårsoppsummeringType['kort'][number]['avklaringsbehovKode'];
+    const ukjentKode = '88888' as VilkårsoppsummeringType['avklaringsbehov'][number]['avklaringsbehovKode'];
 
     expect(() =>
       customRender(
         <Vilkårsinnhold
-          kort={{
+          avklaringsbehov={{
             avklaringsbehovKode: ukjentKode,
-            perioder: [
+            vurderinger: [
               {
-                erNy: false,
+                vurdertIDenneBehandlingen: false,
                 innhold: { type: 'TekstInnhold', begrunnelse: 'Ukjent vurdering.' },
                 tidligereVurderinger: [],
               },

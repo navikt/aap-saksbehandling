@@ -3,14 +3,14 @@ import type { components } from 'lib/types/schema';
 export type Vilkårsoppsummering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårsoppsummeringResponse'];
 
-export type VilkårsoppsummeringKort =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårskortDto'];
+export type AvklaringsbehovVurdering =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AvklaringsbehovVurderingerDto'];
 
-export type VilkårsoppsummeringPeriode =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårsperiodeDto'];
+export type PeriodeVurdering =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto'];
 
-export type VilkårsoppsummeringStatus = NonNullable<
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårsperiodeDto']['status']
+export type PeriodevurderingStatus = NonNullable<
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto']['status']
 >;
 
 type Pakke = 'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering';
