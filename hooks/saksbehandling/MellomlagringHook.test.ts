@@ -119,6 +119,40 @@ describe('autosave', () => {
     expect(lagreMock).not.toHaveBeenCalled();
   });
 
+  it('lagrer ikke etter at brukeren har skrevet noe og så trykket avbryt (reset uten sletting)', async () => {
+    const { result } = renderMellomlagring();
+
+    brukerSkriver(result, 'Ny tekst');
+    act(() => result.current.form.reset(startverdier));
+    await gåFremITid(3000);
+
+    expect(lagreMock).not.toHaveBeenCalled();
+  });
+
+  it('avbryter ventende lagring når brukeren skriver tilbake til startverdien', async () => {
+    const { result } = renderMellomlagring();
+
+    brukerSkriver(result, 'Ny tekst');
+    brukerSkriver(result, startverdier.begrunnelse);
+    await gåFremITid(3000);
+
+    expect(lagreMock).not.toHaveBeenCalled();
+  });
+
+  it('lagrer når brukeren skriver tilbake til startverdien etter at et utkast er lagret', async () => {
+    const { result } = renderMellomlagring();
+
+    brukerSkriver(result, 'Ny tekst');
+    await gåFremITid(3000);
+    brukerSkriver(result, startverdier.begrunnelse);
+    await gåFremITid(3000);
+
+    expect(lagreMock).toHaveBeenCalledTimes(2);
+    expect(lagreMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ data: JSON.stringify({ begrunnelse: startverdier.begrunnelse }) })
+    );
+  });
+
   it('setter mellomlagretVurdering fra svaret etter lagring', async () => {
     const { result } = renderMellomlagring();
 

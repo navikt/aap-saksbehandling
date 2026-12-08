@@ -45,7 +45,7 @@ export function useMellomlagring<T extends object>(
   const { flyt } = useFlyt();
   const { refetchBekreftVurderingerGrunnlagClient } = useBekreftVurderingerGrunnlag();
 
-  // Det vi sist ba om å lagre. Brukes for å ikke lagre det samme to ganger.
+  // Det vi sist sendte til lagring. Brukes for å ikke lagre det samme to ganger.
   const sistLagredeVerdierRef = useRef<unknown>(undefined);
 
   const [mellomlagretVurdering, setMellomlagretVurdering] = useState<MellomlagretVurdering | undefined>(
@@ -54,6 +54,7 @@ export function useMellomlagring<T extends object>(
 
   const lagreMellomlagring = useCallback(
     async (vurdering: object) => {
+      sistLagredeVerdierRef.current = cloneDeep(vurdering);
       const res = await clientLagreMellomlagring({
         avklaringsbehovkode: behovstype,
         behandlingsReferanse: behandlingsreferanse,
@@ -89,17 +90,18 @@ export function useMellomlagring<T extends object>(
         isDirty: true,
       },
       callback: ({ values, isDirty, defaultValues }) => {
-        /**
-         * Vi lagrer bare hvis skjemaet er annerledes enn både startverdiene og det vi sist lagret.
-         * Da unngår vi lagring ved reset, når felt forsvinner fra skjermen og etter at behovet er løst.
-         */
-        const harBrukerEndretNoe =
-          !erLikOpprinneligSkjema(values, defaultValues) &&
-          !erLikOpprinneligSkjema(values, sistLagredeVerdierRef.current) &&
-          isDirty;
+        const harAlleredeLagretUtkast = sistLagredeVerdierRef.current !== undefined;
+        const verdierViSammenlignerMed = harAlleredeLagretUtkast ? sistLagredeVerdierRef.current : defaultValues;
 
-        if (harBrukerEndretNoe && isDirty) {
-          sistLagredeVerdierRef.current = cloneDeep(values);
+        // Skjemaet er tilbake til det som allerede er lagret (eller startverdiene), så en ventende lagring er unødvendig.
+        // Dette dekker også reset, når felt forsvinner fra skjermen og når behovet er løst.
+        if (erLikOpprinneligSkjema(values, verdierViSammenlignerMed)) {
+          debouncedLagreMellomlagring.cancel();
+          return;
+        }
+
+        // Når vi allerede har lagret et utkast må også endringer tilbake til startverdiene lagres
+        if (isDirty || harAlleredeLagretUtkast) {
           debouncedLagreMellomlagring(values);
         }
       },
