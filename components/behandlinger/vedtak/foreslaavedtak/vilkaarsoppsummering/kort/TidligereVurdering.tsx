@@ -6,11 +6,11 @@ import styles from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsum
 import { VurderingStatusTag } from 'components/periodisering/VurderingStatusTag';
 import type { ReactNode } from 'react';
 import type { VurdertAvAnsatt } from 'lib/types/types';
-import type { VilkårsoppsummeringPeriode } from 'lib/types/vilkaarsoppsummering';
+import type { PeriodeVurdering } from 'lib/types/vilkaarsoppsummering';
 import { formatDatoMedMånedsnavn, formaterDatoForFrontend } from 'lib/utils/date';
 
 interface Props {
-  vurdering: VilkårsoppsummeringPeriode['tidligereVurderinger'][number];
+  vurdering: PeriodeVurdering['tidligereVurderinger'][number];
   children: ReactNode;
 }
 

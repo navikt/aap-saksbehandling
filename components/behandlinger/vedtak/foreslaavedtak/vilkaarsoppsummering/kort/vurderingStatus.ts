@@ -1,7 +1,7 @@
 import { VurderingStatus } from 'components/periodisering/VurderingStatusTag';
-import type { VilkårsoppsummeringStatus } from 'lib/types/vilkaarsoppsummering';
+import type { PeriodevurderingStatus } from 'lib/types/vilkaarsoppsummering';
 
-const vurderingStatusMap: Record<VilkårsoppsummeringStatus, VurderingStatus> = {
+const vurderingStatusMap: Record<PeriodevurderingStatus, VurderingStatus> = {
   OPPFYLT: VurderingStatus.Oppfylt,
   OPPFYLT_VED_ARSAKSSAMMENHENG: VurderingStatus.OppfyltVedÅrsakssammenheng,
   IKKE_OPPFYLT: VurderingStatus.IkkeOppfylt,
@@ -15,6 +15,6 @@ const vurderingStatusMap: Record<VilkårsoppsummeringStatus, VurderingStatus> = 
   VEDTAKSPERIODE_MANUELL: VurderingStatus.VedtaksperiodeManuell,
 };
 
-export function mapStatus(status?: VilkårsoppsummeringStatus | null): VurderingStatus | null {
+export function mapStatus(status?: PeriodevurderingStatus | null): VurderingStatus | null {
   return status ? (vurderingStatusMap[status] ?? null) : null;
 }
