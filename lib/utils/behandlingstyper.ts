@@ -24,7 +24,6 @@ export const OppgaveStatuser: ValuePair[] = [
   { label: 'Retur fra saksbehandler', value: 'RETUR_FRA_SAKSBEHANDLER' },
   { label: 'Hastesak', value: 'ER_HASTESAK' },
   { label: 'Ventefrist utløpt', value: 'VENTEFRIST_UTLØPT' },
-  { label: 'Klar til behandling', value: 'KLAR_TIL_BEHANDLING' },
 ];
 
 export const Tilleggsstatuser: ValuePair[] = [
