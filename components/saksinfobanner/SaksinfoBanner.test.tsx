@@ -157,7 +157,7 @@ describe('SaksinfoBanner på behandling siden', () => {
       Roller.SAKSBEHANDLER_NASJONAL,
     ]);
     await user.click(screen.getByRole('button', { name: 'Saksmeny' }));
-    expect(screen.getByRole('button', { name: 'Trekk søknad' })).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: 'Trekk søknad' })).toBeVisible();
   });
 
   it('menyvalg for å trekke søknad vises ikke hvis bruker ikke har saksbehandlertilgang', async () => {
@@ -210,8 +210,8 @@ describe('SaksinfoBanner på behandling siden', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Saksmeny' }));
-    expect(screen.getByRole('button', { name: 'Vurder § 22-13 syvende ledd' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Korriger søknadsdato (§ 22-13 femte ledd)' })).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: 'Vurder § 22-13 syvende ledd' })).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: 'Korriger søknadsdato (§ 22-13 femte ledd)' })).toBeVisible();
   });
 
   it('menyvalg for § 22-13 vises ikke når behandlingen er kant i kant med Arena', async () => {
@@ -253,7 +253,7 @@ describe('SaksinfoBanner på behandling siden', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Saksmeny' }));
-    expect(screen.getByText('Marker som haster')).toBeVisible();
+    expect(screen.getByText('Marker behandlingen')).toBeVisible();
   });
 
   it('skal ikke vise Arena-tag når brukeren ikke har AAP-Arena-historikk', () => {
