@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  AutomatiskLovvalgOgMedlemskapVurdering,
   BeregningTidspunktGrunnlag,
+  ForutgåendeDelvurderingForKrav,
   MellomlagretVurdering,
   PeriodisertForutgåendeMedlemskapGrunnlag,
   RettighetsperiodeGrunnlag,
@@ -16,7 +16,7 @@ interface Props {
   behandlingsreferanse: string;
   behandlingVersjon: number;
   readOnly: boolean;
-  automatiskVurdering: AutomatiskLovvalgOgMedlemskapVurdering;
+  delvurderinger: ForutgåendeDelvurderingForKrav[];
   grunnlag: PeriodisertForutgåendeMedlemskapGrunnlag;
   harAvklaringsbehov: boolean;
   visOverstyrKnapp: boolean;
@@ -30,7 +30,7 @@ interface Props {
 
 export const PeriodisertForutgåendemedlemskapOverstyringswrapper = ({
   children,
-  automatiskVurdering,
+  delvurderinger,
   grunnlag,
   harAvklaringsbehov,
   behandlingVersjon,
@@ -45,7 +45,7 @@ export const PeriodisertForutgåendemedlemskapOverstyringswrapper = ({
   return (
     <>
       <AutomatiskVurderingForutgåendeMedlemskap
-        vurdering={automatiskVurdering}
+        delvurderinger={delvurderinger}
         setOverstyring={setOverstyring}
         visOverstyrKnapp={visOverstyrKnapp}
         visOverstyringsBehov={overstyring}

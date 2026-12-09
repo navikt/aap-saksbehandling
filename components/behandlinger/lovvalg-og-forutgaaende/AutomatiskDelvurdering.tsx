@@ -1,6 +1,6 @@
 import { ReadMore, VStack } from '@navikt/ds-react';
 import { AutomatiskLovvalgOgMedlemskapVurdering } from 'lib/types/types';
-import { TilhørighetsVurderingTabeller } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/TilhørighetsVurderingTabeller';
+import { TilhørighetsVurderingTabeller } from 'components/behandlinger/lovvalg-og-forutgaaende/TilhørighetsVurderingTabeller';
 
 interface Props {
   delvurdering?: AutomatiskLovvalgOgMedlemskapVurdering;

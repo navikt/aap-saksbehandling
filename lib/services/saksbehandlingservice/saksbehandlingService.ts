@@ -706,11 +706,6 @@ export const hentForeslåVedtakVedtakslengdeGrunnlag = async (behandlingsreferan
   return await apiFetch<ForeslåVedtakVedtakslengdeGrunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
-export const hentForutgåendeMedlemskapsVurdering = async (behandlingsreferanse: string) => {
-  const url = `${saksbehandlingApiBaseUrl}/api/lovvalgmedlemskap/forutgaaendevurdering/${behandlingsreferanse}`;
-  return await apiFetch<AutomatiskLovvalgOgMedlemskapVurdering>(url, saksbehandlingApiScope, 'GET');
-};
-
 export const hentAutomatiskLovvalgOgMedlemskapVurdering = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/lovvalgmedlemskap/vurdering/${behandlingsreferanse}`;
   return await apiFetch<AutomatiskLovvalgOgMedlemskapVurdering>(url, saksbehandlingApiScope, 'GET');
