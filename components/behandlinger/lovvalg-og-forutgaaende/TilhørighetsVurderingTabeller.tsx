@@ -1,6 +1,6 @@
 import { BodyShort, VStack } from '@navikt/ds-react';
 import { AutomatiskLovvalgOgMedlemskapVurdering } from 'lib/types/types';
-import { TilhørighetsVurderingTabell } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/TilhørighetsVurderingTabell';
+import { TilhørighetsVurderingTabell } from 'components/behandlinger/lovvalg-og-forutgaaende/TilhørighetsVurderingTabell';
 
 interface Props {
   vurdering: AutomatiskLovvalgOgMedlemskapVurdering;

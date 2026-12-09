@@ -466,6 +466,9 @@ export type AutomatiskLovvalgOgMedlemskapVurdering =
 export type DelvurderingForKrav =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.lovvalgmedlemskap.grunnlag.DelvurderingForKravResponse'];
 
+export type ForutgåendeDelvurderingForKrav =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.ForutgåendeDelvurderingForKravResponse'];
+
 export type tilhørighetVurdering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilk\u00E5r.medlemskap.Tilh\u00F8righetVurdering'];
 

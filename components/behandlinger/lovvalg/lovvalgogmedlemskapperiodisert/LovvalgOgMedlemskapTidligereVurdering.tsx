@@ -1,7 +1,7 @@
 import { VStack } from '@navikt/ds-react';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { PeriodisertManuellVurderingForLovvalgMedlemskapResponse } from 'lib/types/types';
-import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/AutomatiskDelvurdering';
+import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg-og-forutgaaende/AutomatiskDelvurdering';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 
 type Props = {

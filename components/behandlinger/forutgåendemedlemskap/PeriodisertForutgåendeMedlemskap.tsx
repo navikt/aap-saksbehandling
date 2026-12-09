@@ -2,7 +2,6 @@ import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import {
   hentBeregningstidspunktVurdering,
   hentForutgåendeMedlemskapGrunnlag,
-  hentForutgåendeMedlemskapsVurdering,
   hentMellomlagring,
   hentYrkesskadeVurderingGrunnlag,
 } from 'lib/services/saksbehandlingservice/saksbehandlingService';
@@ -20,20 +19,14 @@ interface Props {
   flyt: BehandlingFlytOgTilstand;
 }
 export const PeriodisertForutgåendeMedlemskap = async ({ behandlingsreferanse, flyt }: Props) => {
-  const [grunnlag, beregningsperiodeGrunnlag, automatiskVurdering, yrkesskadeVurderingGrunnlag] = await Promise.all([
+  const [grunnlag, beregningsperiodeGrunnlag, yrkesskadeVurderingGrunnlag] = await Promise.all([
     hentForutgåendeMedlemskapGrunnlag(behandlingsreferanse),
     hentBeregningstidspunktVurdering(behandlingsreferanse),
-    hentForutgåendeMedlemskapsVurdering(behandlingsreferanse),
     hentYrkesskadeVurderingGrunnlag(behandlingsreferanse),
   ]);
 
-  if (
-    isError(grunnlag) ||
-    isError(automatiskVurdering) ||
-    isError(yrkesskadeVurderingGrunnlag) ||
-    isError(beregningsperiodeGrunnlag)
-  ) {
-    return <ApiException apiResponses={[grunnlag, automatiskVurdering]} />;
+  if (isError(grunnlag) || isError(yrkesskadeVurderingGrunnlag) || isError(beregningsperiodeGrunnlag)) {
+    return <ApiException apiResponses={[grunnlag, yrkesskadeVurderingGrunnlag, beregningsperiodeGrunnlag]} />;
   }
 
   const behandlingsVersjon = flyt.behandlingVersjon;
@@ -48,16 +41,15 @@ export const PeriodisertForutgåendeMedlemskap = async ({ behandlingsreferanse, 
     vurderMedlemskapSteg.erIkkePåVent
   );
 
+  const nyesteDelvurdering = [...grunnlag.data.delvurderinger]
+    .sort((a, b) => a.relevantDato.localeCompare(b.relevantDato))
+    .at(-1)?.delvurdering;
+  const kanBehandlesAutomatisk = nyesteDelvurdering?.kanBehandlesAutomatisk ?? false;
   const erOverstyrtTilbakeførtVurdering =
-    automatiskVurdering.data.kanBehandlesAutomatisk &&
-    (grunnlag.data.nyeVurderinger.length === 0 || grunnlag.data.overstyrt);
+    kanBehandlesAutomatisk && (grunnlag.data.nyeVurderinger.length === 0 || grunnlag.data.overstyrt);
 
   const visManuellVurdering = skalViseStegForPeriodisertGrunnlag(vurderMedlemskapSteg.avklaringsbehov, grunnlag.data);
-  const visOverstyrKnapp = kanViseOverstyrKnapp(
-    automatiskVurdering.data.kanBehandlesAutomatisk,
-    readOnly,
-    vurderMedlemskapSteg.avklaringsbehov
-  );
+  const visOverstyrKnapp = kanViseOverstyrKnapp(kanBehandlesAutomatisk, readOnly, vurderMedlemskapSteg.avklaringsbehov);
 
   const erOverstyrt = grunnlag?.data.overstyrt || erOverstyrtTilbakeførtVurdering;
   const behovstype =
@@ -78,7 +70,7 @@ export const PeriodisertForutgåendeMedlemskap = async ({ behandlingsreferanse, 
         behovstype={behovstype}
         behandlingVersjon={behandlingsVersjon}
         readOnly={readOnly}
-        automatiskVurdering={automatiskVurdering.data}
+        delvurderinger={grunnlag.data.delvurderinger}
         grunnlag={grunnlag.data}
         harAvklaringsbehov={vurderMedlemskapSteg.avklaringsbehov.length > 0}
         visOverstyrKnapp={visOverstyrKnapp}
