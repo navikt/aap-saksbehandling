@@ -18,6 +18,7 @@ beforeEach(() => {
 function relevantKrav(overrides: Partial<RelevantKrav> = {}): RelevantKrav {
   return {
     type: 'RELEVANT_KRAV',
+    harAvslag11_27: false,
     referanse: 'krav-1',
     journalpostId: { identifikator: 'jp-1' },
     begrunnelse: 'Opprinnelig begrunnelse',
@@ -49,6 +50,7 @@ function grunnlag(overrides: Partial<KravGrunnlag> = {}): KravGrunnlag {
     gjeldendeVurderinger: [...nyeVurderinger, ...vedtatteVurderinger],
     søknader: [],
     søknaderUtenKravvurdering: [],
+    harFlereIkkeAvslåtteKrav: false,
     ...overrides,
   };
 }

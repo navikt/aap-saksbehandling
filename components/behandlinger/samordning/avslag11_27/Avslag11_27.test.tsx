@@ -28,6 +28,7 @@ const brukersYtelse: Avslag11_27Grunnlag['brukersYtelseAlternativer'] = [
 const grunnlagUtenVurdering: Avslag11_27Grunnlag = {
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
+  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -44,6 +45,7 @@ const grunnlagUtenVurdering: Avslag11_27Grunnlag = {
 const grunnlagMedToKravUtenVurdering: Avslag11_27Grunnlag = {
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
+  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -67,6 +69,7 @@ const grunnlagMedToKravUtenVurdering: Avslag11_27Grunnlag = {
 const grunnlagMedVurdering: Avslag11_27Grunnlag = {
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
+  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -94,6 +97,7 @@ const grunnlagMedVurdering: Avslag11_27Grunnlag = {
 const grunnlagMedVedtattOgNyVurdering: Avslag11_27Grunnlag = {
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
+  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
