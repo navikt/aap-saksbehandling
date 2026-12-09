@@ -103,12 +103,12 @@ describe('Beslutter', () => {
           vurderteAvklaringsbehov: ['5003', '5006'],
         }),
         vilkårsoppsummering: {
-          kort: [
+          avklaringsbehov: [
             {
               avklaringsbehovKode: '5006',
-              perioder: [
+              vurderinger: [
                 {
-                  erNy: false,
+                  vurdertIDenneBehandlingen: false,
                   status: 'OPPFYLT',
                   tidligereVurderinger: [],
                   innhold: { type: 'TekstInnhold', begrunnelse: 'Trenger bistand.' },
@@ -117,11 +117,11 @@ describe('Beslutter', () => {
             },
             {
               avklaringsbehovKode: '5003',
-              perioder: [
+              vurderinger: [
                 {
                   fom: '2025-01-01',
                   tom: '2025-06-30',
-                  erNy: false,
+                  vurdertIDenneBehandlingen: false,
                   status: 'OPPFYLT',
                   tidligereVurderinger: [],
                   innhold: { type: 'TekstInnhold', begrunnelse: 'Første sykdomsvurdering.' },
@@ -129,7 +129,7 @@ describe('Beslutter', () => {
                 {
                   fom: '2025-07-01',
                   tom: '2025-12-31',
-                  erNy: true,
+                  vurdertIDenneBehandlingen: true,
                   status: 'IKKE_OPPFYLT',
                   tidligereVurderinger: [],
                   innhold: { type: 'TekstInnhold', begrunnelse: 'Andre sykdomsvurdering.' },
@@ -181,7 +181,7 @@ describe('Beslutter', () => {
           feilkilde === 'grunnlag' ? feil : { type: 'SUCCESS', data: lagGrunnlag() }
         );
         vi.spyOn(saksbehandlingService, 'hentVilkårsoppsummering').mockResolvedValue(
-          feilkilde === 'vilkårsoppsummering' ? feil : { type: 'SUCCESS', data: { kort: [] } }
+          feilkilde === 'vilkårsoppsummering' ? feil : { type: 'SUCCESS', data: { avklaringsbehov: [] } }
         );
         const hentMellomlagring = vi.spyOn(saksbehandlingService, 'hentMellomlagring');
 
