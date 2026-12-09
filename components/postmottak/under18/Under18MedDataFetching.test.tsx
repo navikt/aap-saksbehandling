@@ -1,14 +1,43 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import { render, screen, within } from 'lib/test/CustomRender';
+import { act, render, screen, within } from 'lib/test/CustomRender';
 import userEvent from '@testing-library/user-event';
-import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/postmottakservice';
+import { ReactNode, use } from 'react';
+import {
+  hentFlyt,
+  hentUnder18Foreldreansvar,
+  hentUnder18Grunnlag,
+} from 'lib/services/postmottakservice/postmottakservice';
 import { BehandlingFlytOgTilstand, Under18Grunnlag } from 'lib/types/postmottakTypes';
 import { PostmottakFlytResponse, setPostmottakMockFlytResponse } from 'vitestSetup';
 import { Under18MedDataFetching } from './Under18MedDataFetching';
 
+const foreldreansvarRenderinger = vi.hoisted(() => new Map<string, Promise<ReactNode>>());
+const send = vi.hoisted(() => vi.fn());
+
+vi.mock('hooks/postmottak/PostmottakLøsBehovOgGåTilNesteStegHook', () => ({
+  usePostmottakLøsBehovOgGåTilNesteSteg: () => ({ løsBehovOgGåTilNesteSteg: send, isLoading: false }),
+}));
+
+// DOM-testene bruker use for å rendre den asynkrone serverkomponenten under Suspense.
+vi.mock('./Under18ForeldreansvarMedDataFetching', async (importOriginal) => {
+  const { Under18ForeldreansvarMedDataFetching } =
+    await importOriginal<typeof import('./Under18ForeldreansvarMedDataFetching')>();
+  return {
+    Under18ForeldreansvarMedDataFetching: (props: Parameters<typeof Under18ForeldreansvarMedDataFetching>[0]) => {
+      let innhold = foreldreansvarRenderinger.get(props.behandlingsreferanse);
+      if (!innhold) {
+        innhold = Under18ForeldreansvarMedDataFetching(props);
+        foreldreansvarRenderinger.set(props.behandlingsreferanse, innhold);
+      }
+      return use(innhold);
+    },
+  };
+});
+
 vi.mock('lib/services/postmottakservice/postmottakservice', () => ({
   hentFlyt: vi.fn(),
   hentUnder18Grunnlag: vi.fn(),
+  hentUnder18Foreldreansvar: vi.fn(),
 }));
 
 const grunnlag: Under18Grunnlag = {
@@ -37,8 +66,31 @@ const under18Flyt: BehandlingFlytOgTilstand['flyt'] = [
   },
 ];
 
+async function visUnder18() {
+  const visning = await Under18MedDataFetching({ behandlingsreferanse: '456' });
+  await act(async () => {
+    render(visning);
+  });
+}
+
 beforeEach(() => {
+  foreldreansvarRenderinger.clear();
+  send.mockClear();
+  vi.mocked(hentUnder18Foreldreansvar).mockClear();
   vi.mocked(hentUnder18Grunnlag).mockResolvedValue({ type: 'SUCCESS', status: 200, data: grunnlag });
+  vi.mocked(hentUnder18Foreldreansvar).mockResolvedValue({
+    type: 'SUCCESS',
+    status: 200,
+    data: [
+      { ansvar: 'felles', harLesetilgang: true, bostedsadresser: [] },
+      {
+        ansvar: 'felles',
+        harLesetilgang: false,
+        navn: { fornavn: 'Skjult', etternavn: 'Forelder' },
+        bostedsadresser: [{ vegadresse: { adressenavn: 'Skjult adresse' } }],
+      },
+    ],
+  });
 });
 
 it.each([false, true])('viser skjemaet med flytens readOnly=%s', async (readOnly) => {
@@ -53,33 +105,24 @@ it.each([false, true])('viser skjemaet med flytens readOnly=%s', async (readOnly
   setPostmottakMockFlytResponse(flyt);
   vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
 
-  render(await Under18MedDataFetching({ behandlingsreferanse: '456' }));
+  await visUnder18();
+  expect(await screen.findByText('Felles foreldreansvar')).toBeVisible();
+  expect(JSON.stringify(await foreldreansvarRenderinger.get('456'))).not.toContain('Skjult');
 
   expect(
     screen.getByRole('radiogroup', { name: /Er samtykket vedlagt og signert av foreldre med foreldreansvar/ })
   ).toBeVisible();
-  expect(screen.getByText('01.01.2009')).toBeVisible();
-  const søknad = screen.getByRole('region', { name: 'Avklar søknaden' });
+  expect(screen.getByText(/år og \d+ måned(?:er)? \(01\.01\.2009\)/)).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Avklar søknaden' })).not.toBeInTheDocument();
   const samtykke = screen.getByRole('region', { name: 'Avklar samtykke' });
-  expect(within(søknad).getByRole('radiogroup', { name: /Er brukeren over 17 år og 9 måneder/ })).toBeVisible();
+  expect(within(samtykke).getByText('Felles foreldreansvar')).toBeVisible();
   expect(
     within(samtykke).queryByRole('radiogroup', { name: /Er brukeren over 17 år og 9 måneder/ })
   ).not.toBeInTheDocument();
   if (readOnly) {
-    expect(screen.queryByRole('button', { name: 'Lagre svar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Opprett sak' })).not.toBeInTheDocument();
   } else {
-    expect(within(samtykke).getByRole('button', { name: 'Lagre svar' })).toBeVisible();
-    expect(within(søknad).getByRole('button', { name: 'Endre' })).toBeVisible();
-    expect(within(søknad).queryByRole('button', { name: 'Lagre svar' })).not.toBeInTheDocument();
-    const user = userEvent.setup();
-    await user.click(within(søknad).getByRole('button', { name: 'Endre' }));
-    await user.click(
-      within(within(søknad).getByRole('radiogroup', { name: /Er brukeren over 17 år og 9 måneder/ })).getByRole(
-        'radio',
-        { name: 'Nei' }
-      )
-    );
-    expect(within(søknad).getByRole('button', { name: 'Henlegg søknaden' })).toBeVisible();
+    expect(within(samtykke).getByRole('button', { name: 'Opprett sak' })).toBeVisible();
     expect(within(samtykke).getByRole('radio', { name: 'Ja' })).toBeChecked();
   }
 });
@@ -95,30 +138,119 @@ it('låser skjemaet hvis grunnlaget og flyten har ulike versjoner', async () => 
   setPostmottakMockFlytResponse(flyt);
   vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
 
-  render(await Under18MedDataFetching({ behandlingsreferanse: '456' }));
+  await visUnder18();
 
-  expect(screen.queryByRole('button', { name: 'Lagre svar' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Opprett sak' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Endre' })).not.toBeInTheDocument();
 });
 
-it('låser samtykkekortet før behandlingen har nådd samtykkesteget', async () => {
+it.each(['FOR_UNG', 'FYLT_18'] as const)(
+  'skjuler samtykkekortet når søknaden skal henlegges for %s',
+  async (aldersgruppe) => {
+    vi.mocked(hentUnder18Grunnlag).mockResolvedValue({
+      type: 'SUCCESS',
+      status: 200,
+      data: {
+        ...grunnlag,
+        behandling: { ...grunnlag.behandling, aktivtSteg: 'AVKLAR_UNDER18' },
+        aldersgrunnlag: { aldersgruppe, fødselsdato: '2009-01-01' },
+        søknadsavklaring: {
+          situasjon: aldersgruppe === 'FOR_UNG' ? 'SØKER_FOR_UNG' : 'SØKER_FYLT_18',
+          søkerVilFortsette: false,
+        },
+      },
+    });
+    const flyt: BehandlingFlytOgTilstand = {
+      ...PostmottakFlytResponse,
+      flyt: under18Flyt,
+      aktivGruppe: 'UNDER18',
+      aktivtSteg: 'AVKLAR_UNDER18',
+      behandlingVersjon: 4,
+      visning: { ...PostmottakFlytResponse.visning, typeBehandling: 'Under18', readOnly: false },
+    };
+    setPostmottakMockFlytResponse(flyt);
+    vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
+
+    await visUnder18();
+
+    expect(screen.queryByRole('region', { name: 'Avklar samtykke' })).not.toBeInTheDocument();
+    expect(hentUnder18Foreldreansvar).not.toHaveBeenCalled();
+    expect(
+      within(screen.getByRole('region', { name: 'Avklar søknaden' })).getByRole('button', { name: 'Henlegg' })
+    ).toBeVisible();
+  }
+);
+
+it('viser oversikten og samtykkekortet mens foreldreansvar hentes', async () => {
   const flyt: BehandlingFlytOgTilstand = {
     ...PostmottakFlytResponse,
     flyt: under18Flyt,
     aktivGruppe: 'UNDER18',
-    aktivtSteg: 'AVKLAR_UNDER18',
+    aktivtSteg: 'AVKLAR_UNDER18_SAMTYKKE',
     behandlingVersjon: 4,
     visning: { ...PostmottakFlytResponse.visning, typeBehandling: 'Under18', readOnly: false },
   };
   setPostmottakMockFlytResponse(flyt);
   vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
+  const oppslag = Promise.withResolvers<Awaited<ReturnType<typeof hentUnder18Foreldreansvar>>>();
+  vi.mocked(hentUnder18Foreldreansvar).mockReturnValue(oppslag.promise);
 
-  render(await Under18MedDataFetching({ behandlingsreferanse: '456' }));
+  await visUnder18();
+
+  expect(hentUnder18Foreldreansvar).toHaveBeenCalledWith('456');
+  expect(screen.getByRole('region', { name: 'Under 18 år' })).toBeVisible();
+  const samtykke = screen.getByRole('region', { name: 'Avklar samtykke' });
+  expect(within(samtykke).getByRole('radio', { name: 'Ja' })).toBeChecked();
+  expect(within(samtykke).getByRole('button', { name: 'Opprett sak' })).toBeVisible();
+  expect(screen.queryByText('Ingen opplysninger om foreldreansvar er registrert.')).not.toBeInTheDocument();
+
+  await act(async () => {
+    oppslag.resolve({
+      type: 'SUCCESS',
+      status: 200,
+      data: [{ ansvar: 'felles', harLesetilgang: true, bostedsadresser: [] }],
+    });
+  });
+
+  expect(await within(samtykke).findByText('Felles foreldreansvar')).toBeVisible();
+});
+
+it('beholder tidligere svar og kan sette på vent når foreldreansvar ikke kan hentes', async () => {
+  const user = userEvent.setup();
+  const flyt: BehandlingFlytOgTilstand = {
+    ...PostmottakFlytResponse,
+    flyt: under18Flyt,
+    aktivGruppe: 'UNDER18',
+    aktivtSteg: 'AVKLAR_UNDER18_SAMTYKKE',
+    behandlingVersjon: 4,
+    visning: { ...PostmottakFlytResponse.visning, typeBehandling: 'Under18', readOnly: false },
+  };
+  setPostmottakMockFlytResponse(flyt);
+  vi.mocked(hentFlyt).mockResolvedValue({
+    type: 'SUCCESS',
+    status: 200,
+    data: flyt,
+  });
+  vi.mocked(hentUnder18Foreldreansvar).mockResolvedValue({
+    type: 'ERROR',
+    status: 500,
+    apiException: { message: 'Kunne ikke hente foreldreansvar' },
+  });
+
+  await visUnder18();
 
   const samtykke = screen.getByRole('region', { name: 'Avklar samtykke' });
-  expect(within(samtykke).queryByRole('button', { name: 'Endre' })).not.toBeInTheDocument();
-  expect(within(samtykke).queryByRole('button', { name: 'Lagre svar' })).not.toBeInTheDocument();
-  expect(
-    within(screen.getByRole('region', { name: 'Avklar søknaden' })).getByRole('button', { name: 'Lagre svar' })
-  ).toBeVisible();
+  expect(await within(samtykke).findByText('Kunne ikke hente foreldreansvar')).toBeVisible();
+  expect(screen.getByRole('region', { name: 'Under 18 år' })).toBeVisible();
+  expect(within(samtykke).getByRole('radio', { name: 'Ja' })).toBeChecked();
+  expect(screen.queryByText('Ingen opplysninger om foreldreansvar er registrert.')).not.toBeInTheDocument();
+
+  await user.click(within(samtykke).getByRole('radio', { name: 'Nei' }));
+  await user.click(within(samtykke).getByRole('button', { name: 'Sett på vent' }));
+
+  expect(send).toHaveBeenCalledExactlyOnceWith({
+    referanse: '456',
+    behandlingVersjon: 4,
+    behov: { behovstype: '1345', beggeForeldreSamtykket: false },
+  });
 });

@@ -20,8 +20,8 @@ jobs:
       contents: write
       pull-requests: write
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      SKIP_YARN_COREPACK_CHECK: true
+      # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
+      pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
       RUN_ID: ${{ inputs.run-id }}
     steps:
       - name: Valider run ID
@@ -47,20 +47,18 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.get-postmottak-token.outputs.token }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          node-version: 26
-          registry-url: https://npm.pkg.github.com
-          package-manager-cache: false
-
-      - name: Aktiver Corepack
-        run: corepack enable
+          runtime: node@26
+          cache: true
+          install: false
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Installer avhengigheter
-        run: yarn install --immutable
+        run: pnpm install --frozen-lockfile
 
       - name: Generer postmottak-typer fra openapi.json
-        run: yarn gentypes:postmottak:ci
+        run: pnpm gentypes:postmottak:ci
 
       - name: Fjern midlertidig fil
         run: rm -f openapi.json
@@ -91,7 +89,7 @@ jobs:
           else
             gh pr create --repo navikt/aap-saksbehandling --base main --head "$BRANCH_NAME" \
               --title "AAP-BAU: Oppdater genererte typer fra aap-postmottak-backend" \
-              --body "Automatisk generert PR fra $RUN_URL. \`lib/types/postmottakSchema.d.ts\` er regenerert med \`yarn gentypes:postmottak:ci\`."
+              --body "Automatisk generert PR fra $RUN_URL. \`lib/types/postmottakSchema.d.ts\` er regenerert med \`pnpm gentypes:postmottak:ci\`."
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
