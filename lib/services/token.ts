@@ -5,7 +5,7 @@ import { logError, logWarning } from 'lib/serverutlis/logger';
 import { hentLocalToken } from 'lib/services/localToken';
 import { isLocal } from 'lib/utils/environment';
 
-export type TokenResult = { ok: true; token: string } | { ok: false; error: Error };
+export type TokenResult = { ok: true; token: string } | { ok: false; error: Error; status?: 401 | 403 };
 
 const NUMBER_OF_RETRIES = 3;
 
@@ -22,6 +22,10 @@ const getAzureOboToken = async (
   }
 
   logWarning(`Henting av oboToken for ${url} feilet`, onBehalfOf.error);
+
+  if (onBehalfOf.error.message.includes('AADSTS50105:')) {
+    return { ok: false, error: onBehalfOf.error, status: 403 };
+  }
 
   if (retries === 0) {
     return {
