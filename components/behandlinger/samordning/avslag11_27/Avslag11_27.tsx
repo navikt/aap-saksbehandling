@@ -1,6 +1,6 @@
 'use client';
 
-import { VStack } from '@navikt/ds-react';
+import { BodyShort, Link, VStack } from '@navikt/ds-react';
 import { useAccordionsSignal } from 'hooks/AccordionSignalHook';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
@@ -23,6 +23,11 @@ import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilk
 import { formaterDatoForBackend, formaterDatoForFrontend } from 'lib/utils/date';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { Alert } from 'components/alert/Alert';
+import {
+  finnKravSomMåAvslås,
+  formaterKravSomMåAvslås,
+  lagFeilmeldingKravSomMåAvslås,
+} from 'components/behandlinger/samordning/avslag11_27/avslag11_27Validering';
 
 interface Props {
   grunnlag: Avslag11_27Grunnlag;
@@ -53,7 +58,7 @@ export interface KravMedVurdering extends VurderingFormMeta {
 type DraftFormFields = Partial<Avslag11_27FormFields>;
 
 export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMellomlagretVurdering }: Props) => {
-  const { behandlingsreferanse } = useParamsMedType();
+  const { behandlingsreferanse, saksnummer } = useParamsMedType();
 
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('VURDER_AVSLAG_11_27');
@@ -67,9 +72,11 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
+  const sorterteKrav = [...grunnlag.krav].sort((a, b) => a.søknadsdato.localeCompare(b.søknadsdato));
+
   const defaultValue: DraftFormFields = initialMellomlagretVurdering
     ? JSON.parse(initialMellomlagretVurdering.data)
-    : mapVurderingToDraftFormFields(grunnlag, grunnlag.krav);
+    : mapVurderingToDraftFormFields(grunnlag, sorterteKrav);
 
   const { form } = useConfigForm<Avslag11_27FormFields>({
     avslag11_27vurderinger: {
@@ -90,6 +97,7 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
   );
 
   const [ingenVurderingerValgtFeil, setIngenVurderingerValgtFeil] = useState<boolean>(false);
+  const [kravSomMåAvslåsFeil, setKravSomMåAvslåsFeil] = useState<string | undefined>();
 
   const [deletedReferanser, setDeletedReferanser] = useState<Set<string>>(new Set());
 
@@ -169,9 +177,23 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
     return erGyldig;
   };
 
+  const validerEttKravUtenAvslag = (data: Avslag11_27FormFields): boolean => {
+    const sendteVurderinger = new Map(
+      data.avslag11_27vurderinger
+        .filter(skalSendeVurdering)
+        .map(({ vurdering }) => [
+          vurdering.referanse,
+          vurdering.harAnnenFullYtelse === JaEllerNei.Ja && vurdering.skalAvslås1127 === JaEllerNei.Ja,
+        ])
+    );
+    const kravSomMåAvslås = finnKravSomMåAvslås(grunnlag, sendteVurderinger);
+    setKravSomMåAvslåsFeil(kravSomMåAvslås.length > 0 ? lagFeilmeldingKravSomMåAvslås(kravSomMåAvslås) : undefined);
+    return kravSomMåAvslås.length === 0;
+  };
+
   const handleSubmit: SubmitEventHandler = (event: SubmitEvent) => {
     form.handleSubmit((data) => {
-      if (!validerVurderinger(data)) {
+      if (!validerVurderinger(data) || !validerEttKravUtenAvslag(data)) {
         return;
       }
 
@@ -206,7 +228,7 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
       vilkårTilhørerNavKontor={false}
       mellomlagretVurdering={mellomlagretVurdering}
       onDeleteMellomlagringClick={() =>
-        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, grunnlag.krav)))
+        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, sorterteKrav)))
       }
       visningModus={visningModus}
       visningActions={visningActions}
@@ -220,9 +242,21 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
         );
         setDeletedReferanser(new Set());
         setIngenVurderingerValgtFeil(false);
+        setKravSomMåAvslåsFeil(undefined);
       }}
     >
       <VStack gap={'space-24'}>
+        {grunnlag.kravSomMåAvslås.length > 0 && (
+          <Alert variant="warning">
+            <BodyShort size={'small'}>
+              Krav med søknadsdato{' '}
+              {formaterKravSomMåAvslås(grunnlag.krav.filter((k) => grunnlag.kravSomMåAvslås.includes(k.referanse)))} må
+              få avslag etter § 11-27 før behandlingen kan gå videre. Hvis en av søknadene heller skulle vært en
+              tilleggsopplysning, kan du endre det i{' '}
+              <Link href={`/saksbehandling/sak/${saksnummer}/${behandlingsreferanse}/KRAV`}>kravsteget</Link>.
+            </BodyShort>
+          </Alert>
+        )}
         {kravFields.map((kravField, kravIndex) => {
           const faktiskKrav = grunnlag.krav.find((k) => k.referanse === kravField.vurdering.referanse);
           if (!faktiskKrav) return null;
@@ -232,9 +266,6 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
           );
           const nåværendeVurdering = (grunnlag.vurderinger ?? []).find((v) => v.referanse === faktiskKrav.referanse);
 
-          const sorterteKrav = [...grunnlag.krav].sort(
-            (a, b) => new Date(a.søknadsdato).getTime() - new Date(b.søknadsdato).getTime()
-          );
           const kravSortIndex = sorterteKrav.findIndex((k) => k.referanse === faktiskKrav.referanse);
           const nesteKravSøknadsdato = sorterteKrav[kravSortIndex + 1]?.søknadsdato;
 
@@ -262,6 +293,11 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
         {ingenVurderingerValgtFeil && (
           <Alert variant="error" size="small">
             Du må legge til minst én vurdering.
+          </Alert>
+        )}
+        {kravSomMåAvslåsFeil && (
+          <Alert variant="error" size="small">
+            {kravSomMåAvslåsFeil}
           </Alert>
         )}
       </VStack>

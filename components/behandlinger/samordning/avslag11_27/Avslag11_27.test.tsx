@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from 'lib/test/CustomRender';
 import userEvent from '@testing-library/user-event';
 import createFetchMock from 'vitest-fetch-mock';
@@ -7,6 +7,7 @@ import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
 import { Avslag11_27 } from 'components/behandlinger/samordning/avslag11_27/Avslag11_27';
 import { Avslag11_27Grunnlag, MellomlagretVurdering } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
+import * as clientApi from 'lib/clientApi';
 
 const fetchMock = createFetchMock(vi);
 fetchMock.enableMocks();
@@ -462,5 +463,80 @@ describe('Avslag11_27 - slett og legg til vurdering igjen', () => {
     await user.click(lagreKnapp);
 
     expect(screen.getByText('Du må legge til minst én vurdering.')).toBeVisible();
+  });
+});
+
+describe('Avslag11_27 - ett krav uten avslag', () => {
+  const kravUtenAvslag = (referanse: string): Avslag11_27Grunnlag['vurderinger'] => [
+    {
+      referanse,
+      begrunnelse: 'Ikke annen full ytelse',
+      harAnnenFullYtelse: false,
+      brukersYtelse: null,
+      brukersYtelseTom: null,
+      harArbeidsgiverSykepengerUtbetaling: null,
+      skalAvslås1127: false,
+    },
+  ];
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('viser varsel med krav som må avslås og lenke til kravsteget', () => {
+    render(
+      <Avslag11_27
+        grunnlag={{ ...grunnlagMedToKravUtenVurdering, kravSomMåAvslås: [ref1] }}
+        behandlingVersjon={1}
+        readOnly={false}
+      />
+    );
+
+    expect(screen.getByText(/Krav med søknadsdato/)).toHaveTextContent(
+      'Krav med søknadsdato 15.01.2026 må få avslag etter § 11-27 før behandlingen kan gå videre.'
+    );
+    expect(screen.getByRole('link', { name: 'kravsteget' })).toHaveAttribute('href', expect.stringMatching(/\/KRAV$/));
+  });
+
+  it('viser ikke varsel når ingen krav må avslås', () => {
+    render(<Avslag11_27 grunnlag={grunnlagMedToKravUtenVurdering} behandlingVersjon={1} readOnly={false} />);
+
+    expect(screen.queryByText(/må få avslag etter § 11-27/)).not.toBeInTheDocument();
+  });
+
+  it('sender ikke inn når et eldre krav står uten avslag, og navngir kravet', async () => {
+    const løsBehov = vi.spyOn(clientApi, 'clientLøsBehov');
+
+    render(
+      <Avslag11_27
+        grunnlag={{ ...grunnlagMedToKravUtenVurdering, vurderinger: kravUtenAvslag(ref1) }}
+        behandlingVersjon={1}
+        readOnly={false}
+      />
+    );
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(
+      screen.getByText(
+        'Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato. ' +
+          'Krav med søknadsdato 15.01.2026 må avslås etter § 11-27.'
+      )
+    ).toBeVisible();
+    expect(løsBehov).not.toHaveBeenCalled();
+  });
+
+  it('sender inn når det eldre kravet har avslag, og viser meldingen når backend likevel avviser', async () => {
+    const løsBehov = vi.spyOn(clientApi, 'clientLøsBehov').mockResolvedValue({
+      type: 'ERROR',
+      status: 400,
+      apiException: { message: 'Avvist av backend' },
+    });
+
+    render(<Avslag11_27 grunnlag={grunnlagMedVedtattOgNyVurdering} behandlingVersjon={1} readOnly={false} />);
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(løsBehov).toHaveBeenCalled();
+    expect(await screen.findByText('Avvist av backend')).toBeVisible();
+    expect(screen.queryByText(/Saken kan bare ha ett krav uten avslag/)).not.toBeInTheDocument();
   });
 });
