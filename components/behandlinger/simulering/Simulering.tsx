@@ -1,12 +1,11 @@
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { StegSuspense } from 'components/stegsuspense/StegSuspense';
-import { hentBehandling } from 'lib/services/saksbehandlingservice/saksbehandlingService';
+import { hentSimuleringGrunnlag } from 'lib/services/saksbehandlingservice/saksbehandlingService';
 import { isError } from 'lib/utils/api';
-import { UtbetalingOgSimuleringMedDataFetching } from './utbetalingogsimulering/UtbetalingOgSimuleringMedDataFetching';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
-import { Alert } from 'components/alert/Alert';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { Simuleringsresultat } from 'components/behandlinger/simulering/Simuleringsresultat';
 
 interface Props {
   behandlingsreferanse: string;
@@ -19,9 +18,11 @@ export const Simulering = async ({ behandlingsreferanse, flyt }: Props) => {
   if (!simulering) {
     return <div>Simulering er foreløpig under arbeid</div>;
   }
-  const behandling = await hentBehandling(behandlingsreferanse);
-  if (isError(behandling)) {
-    return <ApiException apiResponses={[behandling]} />;
+  // const behandling = await hentBehandling(behandlingsreferanse);
+  const res = await hentSimuleringGrunnlag(behandlingsreferanse);
+  console.log(res);
+  if (isError(res)) {
+    return <ApiException apiResponses={[res]} />;
   }
 
   return (
@@ -33,13 +34,7 @@ export const Simulering = async ({ behandlingsreferanse, flyt }: Props) => {
       aktivtSteg={flyt.aktivtSteg}
     >
       <StegSuspense>
-        {behandling.data.status === 'UTREDES' || behandling.data.status === 'OPPRETTET' ? (
-          <UtbetalingOgSimuleringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
-        ) : (
-          <Alert variant={'info'}>
-            Simulering kan kun vises etter steget Tilkjent ytelse, og før det er fattet et vedtak.
-          </Alert>
-        )}
+        <Simuleringsresultat grunnlag={res.data} />
       </StegSuspense>
     </GruppeSteg>
   );

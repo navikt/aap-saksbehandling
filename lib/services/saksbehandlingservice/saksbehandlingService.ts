@@ -2,6 +2,7 @@ import { logError, logInfo, logWarning } from 'lib/serverutlis/logger';
 import { apiFetch, apiFetchNoMemoization, apiFetchPdf } from 'lib/services/apiFetch';
 import { CACHE_1_TIME } from 'lib/services/cache';
 import { Enhet } from 'lib/types/oppgaveTypes';
+import { components } from 'lib/types/schema';
 import {
   Aktivitetsplikt11_7Grunnlag,
   Aktivitetsplikt11_9Grunnlag,
@@ -114,6 +115,7 @@ import {
   VenteInformasjon,
   YrkeskadeBeregningGrunnlag,
   YrkesskadeVurderingGrunnlag,
+  SimuleringGrunnlag,
 } from 'lib/types/types';
 import type { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
 import { FetchResponse, isError, isSuccess } from 'lib/utils/api';
@@ -251,6 +253,11 @@ export const hentStønadsperiodeGrunnlag = async (behandlingsreferanse: string) 
 export const hentSykdomsGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/sykdom/sykdom`;
   return await apiFetch<SykdomsGrunnlag>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentSimuleringGrunnlag = async (behandlingsreferanse: string) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/utbetaling/simulering/v2`;
+  return await apiFetch<SimuleringGrunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentBarnetilleggGrunnlag = async (behandlingsreferanse: string) => {
