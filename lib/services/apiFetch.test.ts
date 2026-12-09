@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiFetch, apiFetchNoMemoization } from './apiFetch';
+import { apiFetch, apiFetchNoMemoization, apiFetchPdf } from './apiFetch';
 import { getToken } from 'lib/services/token';
 import { logError, logWarning } from 'lib/serverutlis/logger';
 
@@ -14,6 +14,51 @@ global.fetch = vi.fn();
 const mockUrl = 'https://api.example.com/data';
 const mockScope = 'api://scope';
 const mockToken = 'mock-token';
+
+describe('tokenfeil', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([apiFetch, apiFetchNoMemoization])('%s bevarer tilgangsavvisning uten å kalle backend', async (fetchApi) => {
+    const error = new Error('AADSTS50105: sensitive detaljer fra Entra');
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error, status: 403 });
+
+    expect(await fetchApi(mockUrl, mockScope)).toEqual({
+      type: 'ERROR',
+      status: 403,
+      apiException: {
+        message: 'Du har ikke tilgang til tjenesten. Kontakt brukerstøtte hvis du mener dette er feil.',
+      },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(logWarning).toHaveBeenCalledWith(`Uthenting av token feilet for ${mockUrl}`, error);
+  });
+
+  it.each([apiFetch, apiFetchNoMemoization])('%s bevarer andre tokenfeil som 401', async (fetchApi) => {
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error: new Error('Tokenfeil') });
+
+    expect(await fetchApi(mockUrl, mockScope)).toEqual({
+      type: 'ERROR',
+      status: 401,
+      apiException: { message: 'Kunne ikke autentisere. Prøv igjen.' },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [403, 'Du har ikke tilgang til tjenesten. Kontakt brukerstøtte hvis du mener dette er feil.'],
+    [undefined, 'Kunne ikke autentisere. Prøv igjen.'],
+  ] as const)('PDF bevarer tokenfeil med status %s', async (status, message) => {
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error: new Error('Tokenfeil'), status });
+
+    const response = await apiFetchPdf(mockUrl, mockScope);
+
+    expect(response.status).toBe(status ?? 401);
+    expect(await response.text()).toBe(message);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
 
 describe('apiFetch', () => {
   beforeEach(() => {
