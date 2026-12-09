@@ -75,14 +75,13 @@ describe('finnVurderingerSomMåVurderes', () => {
   });
 
   it.each([
-    ['ingen vurderinger er gjort', [undefined, undefined, undefined], []],
+    ['ingen vurderinger er gjort', [undefined, undefined, undefined], [0, 1, 2]],
     ['alle er godkjent', [JaEllerNei.Ja, JaEllerNei.Ja, JaEllerNei.Ja], []],
     ['første er underkjent og resten ubesvart', [JaEllerNei.Nei, undefined, undefined], []],
-    ['ubesvarte kommer før første vurdering', [undefined, undefined, JaEllerNei.Ja], []],
-    ['ubesvart etter godkjent', [JaEllerNei.Ja, undefined, JaEllerNei.Ja], [1]],
+    ['kun siste er godkjent', [undefined, undefined, JaEllerNei.Ja], [0, 1]],
+    ['ubesvart mellom godkjente', [JaEllerNei.Ja, undefined, JaEllerNei.Ja], [1]],
     ['alle etter godkjent er ubesvart', [JaEllerNei.Ja, undefined, undefined], [1, 2]],
-    ['underkjenning avslutter kravet', [JaEllerNei.Ja, JaEllerNei.Nei, undefined], []],
-    ['godkjent etter underkjent starter kravet på nytt', [JaEllerNei.Nei, JaEllerNei.Ja, undefined], [2]],
+    ['én er underkjent og resten ubesvart', [undefined, JaEllerNei.Ja, JaEllerNei.Nei], []],
   ])('når %s', (_, godkjent, forventedeIndekser) => {
     expect(finnVurderingerSomMåVurderes(lagSkjema(...godkjent))).toEqual(
       forventedeIndekser.map((index) => ({ index, definisjon: definisjoner[index] }))

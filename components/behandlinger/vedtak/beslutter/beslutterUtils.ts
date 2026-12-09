@@ -29,23 +29,18 @@ export function mapMellomlagringTilFormFields(
   };
 }
 
+/** Alle må vurderes, med mindre minst én er underkjent. */
 export function finnVurderingerSomMåVurderes(
   data: BeslutterFormFields
 ): { index: number; definisjon: AvklaringsbehovKode }[] {
-  const vurderinger: { index: number; definisjon: AvklaringsbehovKode }[] = [];
-  let måTaStillingTilResten = false;
+  if (data.totrinnsvurderinger.some((vurdering) => vurdering.godkjent === JaEllerNei.Nei)) {
+    return [];
+  }
 
-  data.totrinnsvurderinger.forEach((vurdering, index) => {
-    if (vurdering.godkjent === JaEllerNei.Ja) {
-      måTaStillingTilResten = true;
-    } else if (vurdering.godkjent === JaEllerNei.Nei) {
-      måTaStillingTilResten = false;
-    } else if (måTaStillingTilResten) {
-      vurderinger.push({ index, definisjon: vurdering.definisjon });
-    }
-  });
-
-  return vurderinger;
+  return data.totrinnsvurderinger
+    .map((vurdering, index) => ({ index, definisjon: vurdering.definisjon, godkjent: vurdering.godkjent }))
+    .filter((vurdering) => vurdering.godkjent === undefined)
+    .map(({ index, definisjon }) => ({ index, definisjon }));
 }
 
 export function mapFormFieldsTilLøsBehov(
