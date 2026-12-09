@@ -1,8 +1,10 @@
 import { VStack } from '@navikt/ds-react';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
+import { StegSuspense } from 'components/stegsuspense/StegSuspense';
 import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/postmottakservice';
 import { isError } from 'lib/utils/api';
 import { Under18Avklaring } from './Under18Avklaring';
+import { Under18ForeldreansvarMedDataFetching } from './Under18ForeldreansvarMedDataFetching';
 import { Under18Oversikt } from './Under18Oversikt';
 
 interface Props {
@@ -27,12 +29,20 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
       {aldersgruppe &&
         steg.map(
           ({ stegType, avklaringsbehov }, index) =>
-            (stegType === 'AVKLAR_UNDER18' || stegType === 'AVKLAR_UNDER18_SAMTYKKE') && (
+            (stegType === 'AVKLAR_UNDER18' ||
+              (stegType === 'AVKLAR_UNDER18_SAMTYKKE' && aldersgruppe === 'SAMTYKKE')) && (
               <Under18Avklaring
                 key={`${behandlingsreferanse}-${flyt.data.behandlingVersjon}-${stegType}`}
                 behandlingsreferanse={behandlingsreferanse}
                 behandlingsVersjon={flyt.data.behandlingVersjon}
                 grunnlag={grunnlag.data}
+                foreldreansvar={
+                  stegType === 'AVKLAR_UNDER18_SAMTYKKE' ? (
+                    <StegSuspense>
+                      <Under18ForeldreansvarMedDataFetching behandlingsreferanse={behandlingsreferanse} />
+                    </StegSuspense>
+                  ) : null
+                }
                 aldersgruppe={aldersgruppe}
                 steg={stegType}
                 readOnly={readOnly || (index > aktivStegIndex && avklaringsbehov.length === 0)}

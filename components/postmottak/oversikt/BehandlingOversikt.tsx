@@ -5,9 +5,11 @@ import { formaterDatoMedTidspunktForFrontend } from 'lib/utils/date';
 import { useRouter } from 'next/navigation';
 import { EyeIcon } from '@navikt/aksel-icons';
 import { capitalize } from 'lodash';
+import { PostmottakBehandlingsliste } from 'lib/types/postmottakTypes';
+import { mapTypeBehandlingTilTekst } from 'lib/utils/oversettelser';
 
 interface Props {
-  behandlinger?: { id: string; journalpostId: string; status: string; opprettet: string; steg: string }[];
+  behandlinger?: PostmottakBehandlingsliste;
 }
 
 export const BehandlingOversikt = ({ behandlinger }: Props) => {
@@ -21,6 +23,7 @@ export const BehandlingOversikt = ({ behandlinger }: Props) => {
           <Table.Row>
             <Table.HeaderCell>ID</Table.HeaderCell>
             <Table.HeaderCell>JournalpostID</Table.HeaderCell>
+            <Table.HeaderCell>Behandlingstype</Table.HeaderCell>
             <Table.HeaderCell>Opprettet</Table.HeaderCell>
             <Table.HeaderCell>Steg</Table.HeaderCell>
             <Table.HeaderCell>Status</Table.HeaderCell>
@@ -33,6 +36,7 @@ export const BehandlingOversikt = ({ behandlinger }: Props) => {
             <Table.Row key={behandling.id}>
               <Table.DataCell>{behandling.id}</Table.DataCell>
               <Table.DataCell>{behandling.journalpostId}</Table.DataCell>
+              <Table.DataCell>{mapTypeBehandlingTilTekst(behandling.typeBehandling)}</Table.DataCell>
               <Table.DataCell>{formaterDatoMedTidspunktForFrontend(behandling.opprettet)}</Table.DataCell>
               <Table.DataCell>{capitalize(behandling.steg?.replace(/_/g, ' '))}</Table.DataCell>
               <Table.DataCell>

@@ -7,8 +7,11 @@ Dette er frontend-applikasjonen for saksbehandling av arbeidsavklaringspenger (A
 Dette oppsettet forutsetter at du har følgende programvare installert:
 
 - Node.js
-- Corepack (Kommer med Node.js og håndterer riktig versjon av yarn for deg, må aktiveres med `corepack enable`)
+- `pnpm`
 - Docker med colima og docker-compose
+
+Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`. 
+Alternativt kan du installere pnpm manuelt: https://pnpm.io/installation
 
 ### Sett opp GitHub token
 
@@ -26,7 +29,7 @@ For at pre-commit hooks for linting og formatering skal kunne kjøre, må du set
 bare én gang):
 
 ```bash
-  yarn husky
+  pnpm exec husky
 ```
 
 ## Kjøre opp lokalt mot lokal backend
@@ -37,8 +40,8 @@ bare én gang):
    ```
 2. Installer avhengigheter og start applikasjonen:
    ```bash
-   yarn install
-   yarn dev
+   pnpm install
+   pnpm dev
    ```
    Applikasjonen skal nå være tilgjengelig i nettleseren på http://localhost:3000 \
    **OBS:** Husk å starte backend-tjenestene lokalt også, etter egen oppskrift.
@@ -56,8 +59,8 @@ bare én gang):
    ```
 3. Installer avhengigheter og start applikasjonen:
    ```bash
-    yarn install
-    yarn dev:gcp
+    pnpm install
+    pnpm dev:gcp
    ```
    Applikasjonen skal nå være tilgjengelig i nettleseren på http://localhost:4000
 
@@ -94,7 +97,7 @@ Disse kommandoene kan hjelpe deg med å rydde opp før du prøver på nytt:
 For å kjøre tester lokalt, bruk følgende kommando:
 
 ```bash
-  yarn test
+  pnpm test
 ```
 
 ### Generering av typer
@@ -103,27 +106,27 @@ Prosjektet bruker openapi-typescript for å generere TypeScript-typer basert på
 For å generere typer for behandlingsflyt, postmottak og oppgave lokalt, kjør følgende kommando for hver applikasjon:
 
 ```bash
-  yarn gentypes:behandlingsflyt
-  yarn gentypes:postmottak
-  yarn gentypes:oppgave
+  pnpm gentypes:behandlingsflyt
+  pnpm gentypes:postmottak
+  pnpm gentypes:oppgave
 ```
 
 Eller kjør alle tre samtidig (krever at alle tre backends kjører lokalt):
 
 ```bash
-  yarn gentypes:all
+  pnpm gentypes:all
 ```
 
 **OBS:** Dette krever at respektive backend kjører lokalt (behandlingsflyt på port 8080, postmottak på port 8070
-og oppgave på port 8084). Typene for aap-statistikk ligger fortsatt i en egen pakke og hentes med yarn install.
+og oppgave på port 8084). Typene for aap-statistikk ligger fortsatt i en egen pakke og hentes med pnpm install.
 
 ### Oppdatere avhengigheter
 
-For å forhindre utilsiktede endringer i `yarn.lock` er man tvunget til å alltid kjøre følgende kommando når man vil
-oppdatere avhengigheter:
+Vanlig installasjon bruker `pnpm-lock.yaml` uten å endre den. Når du har endret avhengigheter i `package.json`,
+oppdaterer du låsefilen med:
 
 ```bash
-  yarn install --no-immutable
+  pnpm install --no-frozen-lockfile
 ```
 
 ## Umami-sporing: navnekonvensjon
@@ -137,10 +140,20 @@ Eksempler på faktiske eventer sendt til Umami:
 
 ```json
 // loggUmamiVarighet("STEG_YRKESSKADE_VARIGHET", start, stop)
-{ "type": "VARIGHET", "name": "STEG_YRKESSKADE_VARIGHET", "varighet_sekunder": 42 }
+{
+  "type": "VARIGHET",
+  "name": "STEG_YRKESSKADE_VARIGHET",
+  "varighet_sekunder": 42
+}
 
 // loggUmamiEksternLenkeKlikk("BESLUTTER", "Se vedtak i Gosys", "https://gosys...")
-{ "type": "LENKE_KLIKK", "name": "EKSTERN_LENKE_KLIKK", "lenketekst": "Se vedtak i Gosys", "destinasjon": "https://gosys...", "steg": "BESLUTTER" }
+{
+  "type": "LENKE_KLIKK",
+  "name": "EKSTERN_LENKE_KLIKK",
+  "lenketekst": "Se vedtak i Gosys",
+  "destinasjon": "https://gosys...",
+  "steg": "BESLUTTER"
+}
 ```
 
 ## Kode generert av GitHub Copilot

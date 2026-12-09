@@ -1,7 +1,7 @@
 name: Oppdater openapi-typer
 
 # Trigges av aap-behandlingsflyt sin "Generer openapi schema"-workflow når openapi.json
-# endrer seg på main. Laster ned openapi.json-artifaktet og kjører yarn gentypes mot
+# endrer seg på main. Laster ned openapi.json-artifaktet og kjører pnpm gentypes mot
 # den filen (i stedet for mot en lokalt kjørende backend), og oppretter en PR dersom
 # de genererte typene har endret seg.
 on:
@@ -18,8 +18,8 @@ jobs:
     permissions:
       contents: read
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      SKIP_YARN_COREPACK_CHECK: true
+      # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
+      pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -37,19 +37,18 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.get-behandlingsflyt-token.outputs.token }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          node-version: 22
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
+          runtime: node@22
+          cache: true
+          install: false
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: pnpm install --frozen-lockfile
 
       - name: Generer typer fra openapi.json
-        run: yarn gentypes:ci
+        run: pnpm gentypes:ci
 
       - name: Rydd opp midlertidig fil
         run: rm -f openapi.json
@@ -77,4 +76,4 @@ jobs:
           title: 'AAP-BAU: Oppdater genererte typer fra aap-behandlingsflyt'
           body: |
             Automatisk generert PR fra https://github.com/navikt/aap-behandlingsflyt/actions/runs/${{ inputs.run-id }}.
-            `lib/types/schema.d.ts` er regenerert med `yarn gentypes:ci`.
+            `lib/types/schema.d.ts` er regenerert med `pnpm gentypes:ci`.

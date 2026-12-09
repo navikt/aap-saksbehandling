@@ -2504,6 +2504,8 @@ export interface components {
       opprettet: string;
       status: string;
       steg: string;
+      /** @enum {string} */
+      typeBehandling: 'DokumentHåndtering' | 'Fordeling' | 'Journalføring' | 'Under18';
     };
     'no.nav.aap.postmottak.api.test.KnyttTilAnnenSakTestRequest': {
       fagsakId: string;
@@ -2587,7 +2589,6 @@ export interface components {
        * @enum {string}
        */
       behovstype: '1344';
-      fylt17ÅrOg9Måneder?: boolean | null;
       /** @enum {string|null} */
       situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
       søkerVilFortsette?: boolean | null;
@@ -2775,9 +2776,8 @@ export interface components {
       beggeForeldreSamtykket: boolean;
     };
     'no.nav.aap.postmottak.under18.Under18Søknadsavklaring': {
-      fylt17ÅrOg9Måneder?: boolean | null;
-      /** @enum {string|null} */
-      situasjon?: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18' | null;
+      /** @enum {string} */
+      situasjon: 'SØKER_FOR_UNG' | 'SØKER_FYLT_18';
       søkerVilFortsette?: boolean | null;
     };
   };
