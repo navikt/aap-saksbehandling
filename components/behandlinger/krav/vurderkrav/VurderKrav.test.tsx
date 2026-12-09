@@ -231,6 +231,25 @@ describe('VurderKrav - handleSubmit', () => {
     });
   });
 
+  it('sender ikke inn og viser feil når to relevante krav har samme søknadsdato', async () => {
+    const a = relevantKrav({ referanse: 'krav-a', journalpostId: { identifikator: 'jp-a' } });
+    const b = relevantKrav({ referanse: 'krav-b', journalpostId: { identifikator: 'jp-b' } });
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({ nyeVurderinger: [a, b] })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(screen.getByText('To relevante krav kan ikke ha samme søknadsdato (01.04.2025).')).toBeVisible();
+    expect(capturedRequest).toBeNull();
+  });
+
   it('sender en tom liste og lar saksbehandler bekrefte når systemforslagene ikke er endret', async () => {
     const systemforslag = relevantKrav({
       referanse: 'krav-system',
@@ -259,11 +278,15 @@ describe('VurderKrav - handleSubmit', () => {
       referanse: 'krav-endret',
       journalpostId: { identifikator: 'jp-endret' },
       begrunnelse: 'Skal endres',
+      søknadsdato: { dato: '2025-04-02', årsak: 'SøknadMottatt', begrunnelse: '' },
+      muligRettFra: '2025-04-02',
     });
     const vedtattKravEndret = relevantKrav({
       referanse: 'krav-vedtatt-endret',
       journalpostId: { identifikator: 'jp-vedtatt' },
       begrunnelse: 'Vedtatt, men skal endres',
+      søknadsdato: { dato: '2025-04-03', årsak: 'SøknadMottatt', begrunnelse: '' },
+      muligRettFra: '2025-04-03',
     });
     const søknad = søknadUtenKrav({ journalpostId: { identifikator: 'jp-ny' } });
 
@@ -406,5 +429,41 @@ describe('VurderKrav - merking i tabellen', () => {
 
     expect(within(screen.getByRole('row', { name: /jp-avslag/ })).getByText('Avslag § 11-27')).toBeVisible();
     expect(within(screen.getByRole('row', { name: /jp-ok/ })).queryByText('Avslag § 11-27')).toBeNull();
+  });
+});
+
+describe('VurderKrav - informasjon om ett krav uten avslag etter § 11-27', () => {
+  const eldst = relevantKrav({
+    referanse: 'krav-eldst',
+    journalpostId: { identifikator: 'jp-eldst' },
+    søknadsdato: { dato: '2025-03-01', årsak: 'SøknadMottatt', begrunnelse: '' },
+    muligRettFra: '2025-03-01',
+  });
+  const nyest = relevantKrav({
+    referanse: 'krav-nyest',
+    journalpostId: { identifikator: 'jp-nyest' },
+    søknadsdato: { dato: '2025-04-01', årsak: 'SøknadMottatt', begrunnelse: '' },
+    muligRettFra: '2025-04-01',
+  });
+
+  const renderMed = (kravGrunnlag: KravGrunnlag) =>
+    render(<VurderKrav grunnlag={kravGrunnlag} behandlingVersjon={0} readOnly={false} harMigreringsbehov={false} />);
+
+  it('navngir kravene som må få avslag når flere relevante krav mangler avslag', () => {
+    renderMed(grunnlag({ nyeVurderinger: [eldst, nyest] }));
+
+    expect(screen.getByText(/Krav med søknadsdato 01\.03\.2025 må få avslag i steget for § 11-27/)).toBeVisible();
+  });
+
+  it('viser ikke infoen når alle krav unntatt ett har avslag', () => {
+    renderMed(grunnlag({ nyeVurderinger: [{ ...eldst, harAvslag11_27: true }, nyest] }));
+
+    expect(screen.queryByText(/Saken kan bare ha ett krav uten avslag/)).not.toBeInTheDocument();
+  });
+
+  it('viser infoen uten datoer når backend sier at det er flere krav uten avslag', () => {
+    renderMed(grunnlag({ nyeVurderinger: [nyest], harFlereIkkeAvslåtteKrav: true }));
+
+    expect(screen.getByText(/De andre kravene må få avslag i steget for § 11-27/)).toBeVisible();
   });
 });
