@@ -64,19 +64,19 @@ describe('Simuleringsresultat', () => {
         .getAllByRole('cell')
         .slice(1)
         .map((cell) => cell.textContent?.replace(/\s/g, ' '))
-    ).toEqual(['01.01.2026 - 14.01.2026', '1 000 kr', '2 500 kr', '1 500 kr', 'Korrigert meldekort']);
+    ).toEqual(['01.01.2026 - 14.01.2026', '1 000 kr', '2 500 kr', '1 500 kr', 'BRUKER']);
     expect(
       within(rows[2])
         .getAllByRole('cell')
         .slice(1)
         .map((cell) => cell.textContent?.replace(/\s/g, ' '))
-    ).toEqual(['', '500 kr', '0 kr', '\u2212500 kr', 'Korrigert meldekort']);
+    ).toEqual(['', '500 kr', '0 kr', '\u2212500 kr', 'ANNEN_MOTTAKER']);
     expect(
       within(rows[3])
         .getAllByRole('cell')
         .slice(1)
         .map((cell) => cell.textContent?.replace(/\s/g, ' '))
-    ).toEqual(['15.01.2026 - 28.01.2026', '4 000 kr', '3 200 kr', '\u2212800 kr', 'Korrigert meldekort']);
+    ).toEqual(['15.01.2026 - 28.01.2026', '4 000 kr', '3 200 kr', '\u2212800 kr', 'BRUKER']);
   });
 
   it('summerer differanse for alle rader', () => {
