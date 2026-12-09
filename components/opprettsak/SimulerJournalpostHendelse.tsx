@@ -136,7 +136,7 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
           <InfoCard.Title>Postmottak må kjøre</InfoCard.Title>
         </InfoCard.Header>
         <InfoCard.Content>
-          Kjør TestApp i postmottak og start frontend med yarn dev:postmottak eller yarn dev:all for å kunne simulere
+          Kjør TestApp i postmottak og start frontend med pnpm dev:postmottak eller pnpm dev:all for å kunne simulere
           journalposter.
         </InfoCard.Content>
       </InfoCard>
