@@ -42,6 +42,7 @@ interface Props {
   grunnlag: BistandsGrunnlag;
   initialMellomlagretVurdering?: MellomlagretVurdering;
   erRevurderingAvOvergangUføre: boolean;
+  erRevurderingAvEtableringEgenVirksomhet: boolean;
 }
 export interface BistandForm {
   vurderinger: Array<BistandVurderingForm>;
@@ -62,6 +63,7 @@ export const Bistandsbehov = ({
   readOnly,
   initialMellomlagretVurdering,
   erRevurderingAvOvergangUføre,
+  erRevurderingAvEtableringEgenVirksomhet,
 }: Props) => {
   const { behandlingsreferanse } = useParamsMedType();
   const {
@@ -164,6 +166,13 @@ export const Bistandsbehov = ({
           <Alert variant={'info'}>
             Hvis brukeren skal vurderes for uføretrygd og ha AAP etter § 11-18, må du først vurdere at brukeren ikke
             lenger har behov for bistand etter § 11-6.
+          </Alert>
+        )}
+        {erRevurderingAvEtableringEgenVirksomhet && (
+          <Alert variant={'info'}>
+            Brukeren må ha behov for arbeidsrettet tiltak (§ 11-6 bokstav b) for at brukeren kan vurderes for
+            egenetablering etter § 11-15. Hvis brukeren allerede er registert med behov for arbeidsrettet tiltak i §
+            11-6 kan du bekrefte og gå videre til å vurdere § 11-15.
           </Alert>
         )}
 

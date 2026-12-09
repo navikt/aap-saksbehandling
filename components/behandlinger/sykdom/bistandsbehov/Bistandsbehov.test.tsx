@@ -61,6 +61,7 @@ describe('Generelt', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -77,6 +78,7 @@ describe('Generelt', () => {
         readOnly={false}
         behandlingVersjon={0}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -144,6 +146,7 @@ describe('mellomlagring i bistandsbehov', () => {
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         grunnlag={bistandsgrunnlag}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -159,6 +162,7 @@ describe('mellomlagring i bistandsbehov', () => {
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         grunnlag={bistandsgrunnlag}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -181,6 +185,7 @@ describe('mellomlagring i bistandsbehov', () => {
         grunnlag={grunnlagTomt}
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -216,6 +221,7 @@ describe('mellomlagring i bistandsbehov', () => {
         grunnlag={grunnlagTomt}
         initialMellomlagretVurdering={mellomlagringGammel.mellomlagretVurdering}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -233,6 +239,7 @@ describe('mellomlagring i bistandsbehov', () => {
         readOnly={false}
         grunnlag={bistandsgrunnlag}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -251,6 +258,7 @@ describe('mellomlagring i bistandsbehov', () => {
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -275,6 +283,7 @@ describe('mellomlagring i bistandsbehov', () => {
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         grunnlag={bistandsgrunnlag}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -301,6 +310,7 @@ describe('mellomlagring i bistandsbehov', () => {
         initialMellomlagretVurdering={mellomlagring.mellomlagretVurdering}
         grunnlag={bistandsgrunnlag}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -317,6 +327,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
     const begrunnelse = screen.getByRole('textbox', { name: 'Vilkårsvurdering' });
@@ -330,6 +341,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
     const felt = screen.getByRole('radiogroup', {
@@ -345,6 +357,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
     const felt = screen.getByRole('radiogroup', { name: 'b: Har brukeren behov for arbeidsrettet tiltak?' });
@@ -358,6 +371,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
     expect(
@@ -374,6 +388,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -390,6 +405,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -406,6 +422,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -424,6 +441,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
     await velgNei(finnGruppeForBokstavA());
@@ -439,6 +457,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -456,6 +475,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -473,6 +493,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
@@ -490,6 +511,7 @@ describe('Førstegangsbehandling', () => {
         behandlingVersjon={0}
         grunnlag={grunnlagTomt}
         erRevurderingAvOvergangUføre={false}
+        erRevurderingAvEtableringEgenVirksomhet={false}
       />
     );
 
