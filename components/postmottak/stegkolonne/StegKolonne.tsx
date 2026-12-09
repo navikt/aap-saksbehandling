@@ -1,7 +1,8 @@
-import { hentFlyt } from 'lib/services/postmottakservice/postmottakservice';
+import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/postmottakservice';
 import { StegGruppe } from 'lib/types/postmottakTypes';
-import { isSuccess } from 'lib/utils/api';
+import { isError, isSuccess } from 'lib/utils/api';
 
+import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { AvklarSakMedDataFetching } from 'components/postmottak/avklarsak/AvklarSakMedDataFetching';
 import { AvklarTemaMedDataFetching } from 'components/postmottak/avklartema/AvklarTemaMedDataFetching';
 import { DigitaliserDokumentMedDatafetching } from 'components/postmottak/digitaliserdokument/DigitaliserDokumentMedDatafetching';
@@ -21,8 +22,35 @@ export const StegKolonne = async ({ aktivGruppe, behandlingsreferanse }: Props) 
     if (isSuccess(flyt)) {
       const nesteBehandlingId = flyt.data.nesteBehandlingId;
       const typeBehandling = flyt.data.visning.typeBehandling;
+      const nesteFlyt = nesteBehandlingId ? await hentFlyt(nesteBehandlingId) : undefined;
+      if (nesteFlyt && isError(nesteFlyt)) {
+        return <ApiException apiResponses={[nesteFlyt]} />;
+      }
+      const under18Grunnlag =
+        typeBehandling === 'Under18' ? await hentUnder18Grunnlag(behandlingsreferanse) : undefined;
+      if (under18Grunnlag && isError(under18Grunnlag)) {
+        return <ApiException apiResponses={[under18Grunnlag]} />;
+      }
+      const opprettedeDokumentbehandlinger = under18Grunnlag?.data.søknader.flatMap(
+        ({ journalpostId, dokumentbehandling }) =>
+          dokumentbehandling ? [{ journalpostId, referanse: dokumentbehandling.referanse }] : []
+      );
 
-      return <FullførtOppgaveModal nesteBehandlingId={nesteBehandlingId} typeBehandling={typeBehandling} />;
+      return (
+        <>
+          {typeBehandling === 'Under18' && (
+            <StegSuspense>
+              <Under18MedDataFetching behandlingsreferanse={behandlingsreferanse} />
+            </StegSuspense>
+          )}
+          <FullførtOppgaveModal
+            nesteBehandlingId={nesteBehandlingId}
+            nesteTypeBehandling={nesteFlyt?.data.visning.typeBehandling}
+            typeBehandling={typeBehandling}
+            opprettedeDokumentbehandlinger={opprettedeDokumentbehandlinger}
+          />
+        </>
+      );
     }
   }
   return (

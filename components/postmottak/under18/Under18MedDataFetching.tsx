@@ -45,7 +45,11 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
                 }
                 aldersgruppe={aldersgruppe}
                 steg={stegType}
-                readOnly={readOnly || (index > aktivStegIndex && avklaringsbehov.length === 0)}
+                readOnly={
+                  readOnly ||
+                  grunnlag.data.behandling.status === 'AVSLUTTET' ||
+                  (index > aktivStegIndex && avklaringsbehov.length === 0)
+                }
               />
             )
         )}
