@@ -7,10 +7,12 @@ import {
   DigitaliseringsGrunnlag,
   FinnSakGrunnlag,
   FlytProsessering,
+  ForeldreansvarDto,
   JournalpostInfo,
   JournalposterRespons,
   LøsAvklaringsbehovPåBehandling,
   OverleveringGrunnlag,
+  PostmottakBehandlingsliste,
   SettPåVentRequest,
   SimulerJournalpostHendelseRequest,
   UbehandletJournalpost,
@@ -35,6 +37,12 @@ export const hentFlyt = async (behandlingsreferanse: string) => {
 
 export const hentUnder18Grunnlag = (referanse: string) =>
   apiFetch<Under18Grunnlag>(`${postmottakApiBaseUrl}/api/behandling/${referanse}/grunnlag/under18`, postmottakApiScope);
+
+export const hentUnder18Foreldreansvar = (referanse: string) =>
+  apiFetch<ForeldreansvarDto[]>(
+    `${postmottakApiBaseUrl}/api/behandling/${referanse}/grunnlag/under18/foreldreansvar`,
+    postmottakApiScope
+  );
 
 export const hentAvklarTemaGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${postmottakApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/avklarTemaVurdering`;
@@ -104,11 +112,7 @@ export const alleBehandlinger = async (ident: string) => {
 
 export const hentAlleBehandlinger = async () => {
   const url = `${postmottakApiBaseUrl}/test/hentAlleBehandlinger`;
-  return await apiFetch<[{ id: string; journalpostId: string; status: string; opprettet: string; steg: string }]>(
-    url,
-    postmottakApiScope,
-    'GET'
-  );
+  return await apiFetch<PostmottakBehandlingsliste>(url, postmottakApiScope, 'GET');
 };
 export const forberedBehandlingOgVentPåProsessering = async (
   referanse: string

@@ -19,7 +19,7 @@ export const StansOpphørUtenPeriodeRad = ({ stansOpphør, kunNyTagger }: Props)
   const vurdering = stansOpphør.historikk.at(0);
 
   return (
-    <Table.Row className={vurdering?.erNy ? styles.stansOpphørNy : styles.stansOpphør}>
+    <Table.Row className={vurdering?.erNy ? styles.stansOpphørNy : undefined}>
       <Table.DataCell>
         <HStack gap={'space-8'} align={'center'}>
           {vurdering?.erNy && <NyEndretTag type="Ny" kunNyTagger={kunNyTagger} />}
