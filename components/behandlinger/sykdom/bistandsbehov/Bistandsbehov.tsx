@@ -171,7 +171,7 @@ export const Bistandsbehov = ({
         {erRevurderingAvEtableringEgenVirksomhet && (
           <Alert variant={'info'}>
             Brukeren må ha behov for arbeidsrettet tiltak (§ 11-6 bokstav b) for at brukeren kan vurderes for
-            egenetablering etter § 11-15. Hvis brukeren allerede er registert med behov for arbeidsrettet tiltak i §
+            egenetablering etter § 11-15. Hvis brukeren allerede er registrert med behov for arbeidsrettet tiltak i §
             11-6 kan du bekrefte og gå videre til å vurdere § 11-15.
           </Alert>
         )}
