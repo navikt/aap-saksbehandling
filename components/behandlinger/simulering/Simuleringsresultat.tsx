@@ -56,7 +56,6 @@ const SimulertRad = ({ simulertPeriode }: { simulertPeriode: Simuleringsperiode 
             <Table.DataCell align="right">{formaterTilNok(utbetaling.tidligereUtbetalt)}</Table.DataCell>
             <Table.DataCell align="right">{formaterTilNok(utbetaling.nyttBeløp)}</Table.DataCell>
             <Table.DataCell align="right">{formaterTilNok(differanse)}</Table.DataCell>
-            <Table.DataCell>Korrigert meldekort</Table.DataCell>
           </Table.ExpandableRow>
         );
       })}
@@ -128,7 +127,6 @@ export const Simuleringsresultat = ({ grunnlag }: Props) => {
                   <Table.HeaderCell>Opprinnelig grunnlag for utbetaling</Table.HeaderCell>
                   <Table.HeaderCell>Nytt grunnlag for utbetaling</Table.HeaderCell>
                   <Table.HeaderCell>Differanse</Table.HeaderCell>
-                  <Table.HeaderCell>Årsak</Table.HeaderCell>
                 </Table.Row>
               </Table.Header>
               <Table.Body>
