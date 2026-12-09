@@ -2,8 +2,9 @@ import { StegSuspense } from 'components/stegsuspense/StegSuspense';
 import { ForeslåVedtakMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/ForeslåVedtakMedDataFetching';
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
-import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
+import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
 
 interface Props {
   behandlingsreferanse: string;
@@ -11,7 +12,10 @@ interface Props {
 }
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
-  const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak');
+  const aktivtSteg = flyt.aktivtSteg;
+  const skalViseBeslutter = unleashService.isEnabled('NyBeslutterKomponent') && aktivtSteg === 'FATTE_VEDTAK';
+  const skalViseOppsummmering =
+    unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && aktivtSteg === 'FORESLÅ_VEDTAK';
 
   return (
     <GruppeSteg
@@ -31,6 +35,16 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
       {skalViseOppsummmering && (
         <StegSuspense>
           <VilkaarsOppsummeringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
+        </StegSuspense>
+      )}
+      {skalViseBeslutter && (
+        <StegSuspense>
+          <BeslutterMedDataFetching
+            behandlingsreferanse={behandlingsreferanse}
+            readOnly={flyt.visning.beslutterReadOnly}
+            behandlingsversjon={flyt.behandlingVersjon}
+            visVentekort={flyt.visning.visVentekort}
+          />
         </StegSuspense>
       )}
     </GruppeSteg>

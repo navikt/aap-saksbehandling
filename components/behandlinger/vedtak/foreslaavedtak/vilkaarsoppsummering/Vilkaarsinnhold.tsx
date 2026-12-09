@@ -121,6 +121,7 @@ export const Vilkårsinnhold = ({ avklaringsbehov, foreløpigBehandlingsutfall, 
     case Behovstype.VURDER_BRUDD_11_9_KODE:
     case Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE:
     case Behovstype.AVBRYT_AKTIVITETSPLIKTBEHANDLING:
+    case Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE:
     case Behovstype.OVERSTYR_IKKE_OPPFYLT_MELDEPLIKT_KODE:
     case Behovstype.EFFEKTUER_11_7_KODE:
     case Behovstype.FORHÅNDSVARSEL_AKTIVITETSPLIKT_KODE:

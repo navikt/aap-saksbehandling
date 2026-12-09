@@ -27,6 +27,7 @@ interface Props {
   harTilgangTilÅSaksbehandle: boolean;
   behandlingsversjon: number;
   hastemarkering?: Markering;
+  kunOppsummering?: boolean;
 }
 
 export interface ToTrinnsVurderingFormFields {
@@ -45,6 +46,7 @@ export const ToTrinnsvurdering = ({
   harTilgangTilÅSaksbehandle,
   behandlingsversjon,
   hastemarkering,
+  kunOppsummering = false,
 }: Props) => {
   const vurderteTotrinnsvurderinger = grunnlag.vurderinger.filter(
     (vurdering) => typeof vurdering.godkjent === 'boolean'
@@ -54,10 +56,15 @@ export const ToTrinnsvurdering = ({
   const innloggetBruker = useInnloggetBruker();
   const aktivBorder = erKvalitetssikring ? styles.aktivBorderNAV : styles.aktivBorderNAY;
 
+  if (kunOppsummering && !skalViseOppsummering) {
+    return null;
+  }
+
   return (
     <>
       <div className={`${styles.toTrinnsKontroll} ${!readOnly && aktivBorder}`}>
-        {grunnlag.harGjortVilkårsvurderingerPåBehandling &&
+        {!kunOppsummering &&
+          grunnlag.harGjortVilkårsvurderingerPåBehandling &&
           ((erKvalitetssikring && brukerErKvalitetssikrer(innloggetBruker)) ||
             (!erKvalitetssikring && brukerErBeslutter(innloggetBruker))) &&
           !readOnly && (
@@ -68,7 +75,7 @@ export const ToTrinnsvurdering = ({
         {skalViseOppsummering && (
           <Oppsummering vurderinger={vurderteTotrinnsvurderinger} erKvalitetssikrer={erKvalitetssikring} />
         )}
-        {harTilgangTilÅSaksbehandle && !readOnly && (
+        {!kunOppsummering && harTilgangTilÅSaksbehandle && !readOnly && (
           <VStack gap={'space-12'}>
             <Label>{erKvalitetssikring ? 'Kvalitetssikrer' : 'Beslutter'}</Label>
             <TotrinnsvurderingForm

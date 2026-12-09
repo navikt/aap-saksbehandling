@@ -15,6 +15,7 @@ const grunnlagUtenVurdering: FatteVedtakGrunnlag = {
   vurderteAvklaringsbehov: [],
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
+  vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
   vurderinger: [
     {
       definisjon: Behovstype.AVKLAR_SYKDOM_KODE,
@@ -27,6 +28,7 @@ const grunnlagMedAlleGodkjent: FatteVedtakGrunnlag = {
   vurderteAvklaringsbehov: [],
   harGjortVilkårsvurderingerPåBehandling: false,
   harTilgangTilÅSaksbehandle: true,
+  vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
   vurderinger: [
     {
       definisjon: Behovstype.AVKLAR_SYKDOM_KODE,
@@ -411,6 +413,7 @@ describe('Totrinnsvurdering av vedtaksbrev', () => {
     vurderteAvklaringsbehov: [],
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
+    vurderteAvklaringsbehov: [Behovstype.SYKDOMSVURDERING_BREV_KODE],
     vurderinger: [
       {
         definisjon: Behovstype.SYKDOMSVURDERING_BREV_KODE,
@@ -504,6 +507,7 @@ describe('mellomlagring', () => {
     vurderteAvklaringsbehov: [],
     harGjortVilkårsvurderingerPåBehandling: false,
     harTilgangTilÅSaksbehandle: true,
+    vurderteAvklaringsbehov: [Behovstype.AVKLAR_SYKDOM_KODE],
     historikk: [],
     vurderinger: [
       {
