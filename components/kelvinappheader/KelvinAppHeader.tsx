@@ -121,7 +121,9 @@ export const KelvinAppHeader = ({ setSøkOverlay }: { setSøkOverlay: Dispatch<S
     <div className={styles.stickyHeader}>
       {søkeresultat && <div className={styles.sokOverlay} onClick={lukkSøkeresultat} aria-hidden="true" />}
       <InternalHeader data-color={'neutral'}>
-        <InternalHeader.Title href="/">Kelvin</InternalHeader.Title>
+        <InternalHeader.Title href="/">
+          <span className={styles.kelvinTitle}>Kelvin</span>
+        </InternalHeader.Title>
 
         <HStack gap="space-16" marginInline="space-16">
           <Kelvinsøk setSøkeresultat={setSøkeresultat} setSøkOverlay={setSøkOverlay} />
@@ -149,7 +151,7 @@ export const KelvinAppHeader = ({ setSøkOverlay }: { setSøkOverlay: Dispatch<S
           )}
         </HStack>
 
-        <Spacer />
+        <div className={styles.christmasLights} aria-hidden="true" />
 
         {brukerInformasjon.NAVident && (
           <InternalHeader.Button
