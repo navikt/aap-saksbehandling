@@ -10,6 +10,7 @@ interface Props {
   index: number;
   sendInnBeslutning: () => void;
   sendInnBeslutningIsLoading: boolean;
+  readOnly: boolean;
 }
 
 const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
@@ -19,7 +20,7 @@ const grunnOptions: ValuePair<ToTrinnsVurderingGrunn>[] = [
   { label: 'Annen returårsak', value: 'ANNET' },
 ];
 
-export const BeslutterForm = ({ index, sendInnBeslutning, sendInnBeslutningIsLoading }: Props) => {
+export const BeslutterForm = ({ index, sendInnBeslutning, sendInnBeslutningIsLoading, readOnly }: Props) => {
   const form = useFormContext<BeslutterFormFields>();
 
   const godkjentFormFieldValue = form.watch(`totrinnsvurderinger.${index}.godkjent`);
@@ -58,11 +59,11 @@ export const BeslutterForm = ({ index, sendInnBeslutning, sendInnBeslutningIsLoa
     <Bleed marginInline={'space-12'} marginBlock={'space-0 space-12'}>
       <Box background={'brand-blue-moderateA'} padding={'space-16'} borderRadius={'0 0 12 12'}>
         <VStack gap={'space-16'}>
-          <FormField form={form} formField={godkjent} />
+          <FormField form={form} formField={godkjent} readOnly={readOnly} />
           {vurderingErIkkeGodkjent && (
             <>
-              <FormField form={form} formField={begrunnelse} />
-              <FormField form={form} formField={grunner} />
+              <FormField form={form} formField={begrunnelse} readOnly={readOnly} />
+              <FormField form={form} formField={grunner} readOnly={readOnly} />
             </>
           )}
 

@@ -12,9 +12,10 @@ interface WrapperProps {
   sendInnBeslutning?: () => void;
   antallVurderinger?: number;
   godkjent?: JaEllerNei;
+  readOnly?: boolean;
 }
 
-const Wrapper = ({ sendInnBeslutning = vi.fn(), antallVurderinger = 1, godkjent }: WrapperProps) => {
+const Wrapper = ({ sendInnBeslutning = vi.fn(), antallVurderinger = 1, godkjent, readOnly = false }: WrapperProps) => {
   const form = useForm<BeslutterFormFields>({
     defaultValues: {
       totrinnsvurderinger: Array.from({ length: antallVurderinger }, () => ({
@@ -30,7 +31,12 @@ const Wrapper = ({ sendInnBeslutning = vi.fn(), antallVurderinger = 1, godkjent 
       <form onSubmit={form.handleSubmit(() => {})}>
         {form.getValues('totrinnsvurderinger').map((_, index) => (
           <section key={index} aria-label={`vurdering-${index}`}>
-            <BeslutterForm index={index} sendInnBeslutning={sendInnBeslutning} sendInnBeslutningIsLoading={false} />
+            <BeslutterForm
+              index={index}
+              sendInnBeslutning={sendInnBeslutning}
+              sendInnBeslutningIsLoading={false}
+              readOnly={readOnly}
+            />
           </section>
         ))}
         <button type={'submit'}>Valider</button>
@@ -125,5 +131,12 @@ describe('BeslutterForm', () => {
         expect(screen.queryByText('Du må oppgi en årsak')).not.toBeInTheDocument();
       });
     });
+  });
+
+  it('viser feltene men gjør dem skrivebeskyttet når readOnly er true', () => {
+    render(<Wrapper godkjent={JaEllerNei.Nei} readOnly />);
+
+    expect(screen.getByRole('radiogroup', { name: /Godkjenner du vilkårsvurderingen\?/ })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: /Begrunnelse for retur/ })).toHaveAttribute('readonly');
   });
 });

@@ -108,7 +108,7 @@ export const Beslutter = ({
   };
 
   const sendInnBeslutning = form.handleSubmit((data) => {
-    if (!validerVurderinger(data)) {
+    if (readOnly || !validerVurderinger(data)) {
       return;
     }
 
@@ -128,7 +128,7 @@ export const Beslutter = ({
       <form autoComplete={'off'} onSubmit={sendInnBeslutning}>
         <VStack gap={'space-12'}>
           <Heading size={'medium'}>Beslutter</Heading>
-          {grunnlag.harGjortVilkårsvurderingerPåBehandling && brukerErBeslutter(innloggetBruker) && !readOnly && (
+          {grunnlag.harGjortVilkårsvurderingerPåBehandling && brukerErBeslutter(innloggetBruker) && (
             <Alert variant={'info'}>Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.</Alert>
           )}
           <FormProvider {...form}>
@@ -168,6 +168,7 @@ export const Beslutter = ({
                         index={index}
                         sendInnBeslutning={sendInnBeslutning}
                         sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
+                        readOnly={readOnly}
                       />
                     )}
                   </VStack>
@@ -185,10 +186,11 @@ export const Beslutter = ({
           />
           <FormErrorSummary errorList={formErrors} />
           <HStack justify={'space-between'} align={'baseline'}>
-            <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
-              {skalReturnere ? 'Returner' : 'Beslutt vedtak'}
-            </Button>
-
+            {!readOnly && (
+              <Button type="submit" className={'fit-content'} loading={løsAvklaringsbehovIsLoading}>
+                {skalReturnere ? 'Returner' : 'Beslutt vedtak'}
+              </Button>
+            )}
             {mellomlagretVurdering && (
               <HStack align={'baseline'}>
                 <Detail>{`Utkast lagret ${formaterDatoMedTidspunktForFrontend(mellomlagretVurdering.vurdertDato)} (${mellomlagretVurdering.vurdertAv})`}</Detail>
