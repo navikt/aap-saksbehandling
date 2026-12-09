@@ -6,7 +6,7 @@ import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrap
 import { erDatoIFremtiden, validerDato } from 'lib/validation/dateValidation';
 import { CheckboxWrapper } from 'components/form/checkboxwrapper/CheckboxWrapper';
 import { TrashIcon } from '@navikt/aksel-icons';
-import { UseFieldArrayRemove, UseFormReturn } from 'react-hook-form';
+import { UseFieldArrayRemove, UseFormReturn, useWatch } from 'react-hook-form';
 import { SøknadFormFields } from 'components/postmottak/digitaliserdokument/søknad/DigitaliserSøknad';
 import { useEffect } from 'react';
 
@@ -18,14 +18,19 @@ interface Props {
 }
 
 export const LeggTilBarn = ({ index, form, readOnly, remove }: Props) => {
-  const manglerIdent = form.watch(`oppgitteBarn.${index}.checkboxList`).includes('manglerIdent');
+  const checkboxList = useWatch({
+    control: form.control,
+    name: `oppgitteBarn.${index}.checkboxList`,
+    defaultValue: [],
+  });
+  const manglerIdent = checkboxList.includes('manglerIdent');
 
   useEffect(() => {
     if (manglerIdent) {
       form.setValue(`oppgitteBarn.${index}.fnr`, '');
       form.clearErrors(`oppgitteBarn.${index}.fnr`);
     }
-  }, [manglerIdent]);
+  }, [manglerIdent, form, index]);
 
   return (
     <VStack key={`div-${index}`} gap={'space-16'} className={styles.barn}>
@@ -62,6 +67,7 @@ export const LeggTilBarn = ({ index, form, readOnly, remove }: Props) => {
           <SelectWrapper
             label={'Hva er relasjonen til barnet'}
             name={`oppgitteBarn.${index}.relasjon`}
+            defaultValue={'FORELDER'}
             control={form.control}
             readOnly={readOnly}
             className={styles.input}
