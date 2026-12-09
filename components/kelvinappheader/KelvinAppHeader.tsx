@@ -1,6 +1,6 @@
 'use client';
 
-import { Dispatch, SetStateAction, useEffect, useEffectEvent, useState } from 'react';
+import { ArrowRightLeftIcon, ExternalLinkIcon, LeaveIcon, MigrationIcon, XMarkIcon } from '@navikt/aksel-icons';
 import {
   ActionMenu,
   BodyShort,
@@ -14,21 +14,23 @@ import {
   Theme,
   VStack,
 } from '@navikt/ds-react';
-import { Kelvinsøk } from 'components/kelvinsøkeresultat/Kelvinsøk';
-import { ArrowRightLeftIcon, ExternalLinkIcon, LeaveIcon, MigrationIcon, XMarkIcon } from '@navikt/aksel-icons';
-import { Kelvinsøkeresultat } from 'components/kelvinsøkeresultat/Kelvinsøkeresultat';
-import styles from './KelvinAppHeader.module.css';
-import { AppSwitcher } from 'components/kelvinappheader/AppSwitcher';
-import { isLocal, isProd } from 'lib/utils/environment';
-import { LokalBrukerBytte } from 'components/lokalbrukerbytte/LokalBrukerBytte';
-import { SøkeResultat } from 'app/api/kelvinsok/route';
 import Endringslogg from '@navikt/endringslogg';
+import { SøkeResultat } from 'app/api/kelvinsok/route';
+import { AppSwitcher } from 'components/kelvinappheader/AppSwitcher';
+import { XmasLogo, XMasSpacer } from 'components/kelvinappheader/høytider/Juletema';
+import { SisteBehandledeSakerOgOppgaver } from 'components/kelvinappheader/SisteBehandledeSakerOgOppgaver';
+import { Kelvinsøk } from 'components/kelvinsøkeresultat/Kelvinsøk';
+import { Kelvinsøkeresultat } from 'components/kelvinsøkeresultat/Kelvinsøkeresultat';
+import { LokalBrukerBytte } from 'components/lokalbrukerbytte/LokalBrukerBytte';
+import { MigrerSakModal } from 'components/migrersakmodal/MigrerSakModal';
+import { useFeatureFlag } from 'context/UnleashContext';
+import { getMonth } from 'date-fns';
+import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { BrukerInformasjon } from 'lib/services/azure/azureUserService';
 import { Roller } from 'lib/types/types';
-import { useInnloggetBruker } from 'hooks/BrukerHook';
-import { SisteBehandledeSakerOgOppgaver } from 'components/kelvinappheader/SisteBehandledeSakerOgOppgaver';
-import { useFeatureFlag } from 'context/UnleashContext';
-import { MigrerSakModal } from 'components/migrersakmodal/MigrerSakModal';
+import { isLocal, isProd } from 'lib/utils/environment';
+import { Dispatch, SetStateAction, useEffect, useEffectEvent, useState } from 'react';
+import styles from './KelvinAppHeader.module.css';
 
 const bytteBrukerForDevOgLokalt = !isProd();
 const lokalBrukerbytte = isLocal();
@@ -121,9 +123,8 @@ export const KelvinAppHeader = ({ setSøkOverlay }: { setSøkOverlay: Dispatch<S
     <div className={styles.stickyHeader}>
       {søkeresultat && <div className={styles.sokOverlay} onClick={lukkSøkeresultat} aria-hidden="true" />}
       <InternalHeader data-color={'neutral'}>
-        <InternalHeader.Title href="/">
-          <span className={styles.kelvinTitle}>Kelvin</span>
-        </InternalHeader.Title>
+        {/* Automatisk nissehatt på logo */}
+        <InternalHeader.Title href="/">{getMonth(new Date()) === 11 ? <XmasLogo /> : 'Kelvin'}</InternalHeader.Title>
 
         <HStack gap="space-16" marginInline="space-16">
           <Kelvinsøk setSøkeresultat={setSøkeresultat} setSøkOverlay={setSøkOverlay} />
@@ -151,7 +152,8 @@ export const KelvinAppHeader = ({ setSøkOverlay }: { setSøkOverlay: Dispatch<S
           )}
         </HStack>
 
-        <div className={styles.christmasLights} aria-hidden="true" />
+        {/* Automatisk julebelysning */}
+        {getMonth(new Date()) === 11 ? <XMasSpacer /> : <Spacer />}
 
         {brukerInformasjon.NAVident && (
           <InternalHeader.Button
