@@ -5,11 +5,9 @@ import { isError } from 'lib/utils/api';
 
 interface Props {
   behandlingsreferanse: string;
-  behandlingVersjon: number;
-  readonly: boolean;
 }
 
-export const SimuleringMedDataFetching = async ({ behandlingVersjon, behandlingsreferanse, readonly }: Props) => {
+export const SimuleringMedDataFetching = async ({ behandlingsreferanse }: Props) => {
   const grunnlag = await hentSimuleringGrunnlag(behandlingsreferanse);
   if (isError(grunnlag)) {
     return <ApiException apiResponses={[grunnlag]} />;

@@ -1,11 +1,8 @@
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
-import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { StegSuspense } from 'components/stegsuspense/StegSuspense';
-import { hentSimuleringGrunnlag } from 'lib/services/saksbehandlingservice/saksbehandlingService';
-import { isError } from 'lib/utils/api';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
 import { unleashService } from 'lib/services/unleash/unleashService';
-import { Simuleringsresultat } from 'components/behandlinger/simulering/Simuleringsresultat';
+import { SimuleringMedDataFetching } from './SimuleringMedDataFetching';
 
 interface Props {
   behandlingsreferanse: string;
@@ -18,12 +15,6 @@ export const Simulering = async ({ behandlingsreferanse, flyt }: Props) => {
   if (!simulering) {
     return <div>Simulering er foreløpig under arbeid</div>;
   }
-  // const behandling = await hentBehandling(behandlingsreferanse);
-  const res = await hentSimuleringGrunnlag(behandlingsreferanse);
-
-  if (isError(res)) {
-    return <ApiException apiResponses={[res]} />;
-  }
 
   return (
     <GruppeSteg
@@ -34,7 +25,7 @@ export const Simulering = async ({ behandlingsreferanse, flyt }: Props) => {
       aktivtSteg={flyt.aktivtSteg}
     >
       <StegSuspense>
-        <Simuleringsresultat grunnlag={res.data} />
+        <SimuleringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
       </StegSuspense>
     </GruppeSteg>
   );
