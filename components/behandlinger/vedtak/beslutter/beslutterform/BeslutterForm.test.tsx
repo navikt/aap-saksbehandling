@@ -138,5 +138,6 @@ describe('BeslutterForm', () => {
 
     expect(screen.getByRole('radiogroup', { name: /Godkjenner du vilkårsvurderingen\?/ })).toBeVisible();
     expect(screen.getByRole('textbox', { name: /Begrunnelse for retur/ })).toHaveAttribute('readonly');
+    expect(screen.queryByRole('button', { name: 'Bekreft og returner' })).not.toBeInTheDocument();
   });
 });

@@ -67,7 +67,7 @@ export const BeslutterForm = ({ index, sendInnBeslutning, sendInnBeslutningIsLoa
             </>
           )}
 
-          {vurderingErIkkeGodkjent && (
+          {vurderingErIkkeGodkjent && !readOnly && (
             <HStack gap={'space-16'} align={'baseline'}>
               <Button
                 type="button"

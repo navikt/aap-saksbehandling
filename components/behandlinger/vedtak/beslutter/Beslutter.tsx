@@ -194,16 +194,18 @@ export const Beslutter = ({
             {mellomlagretVurdering && (
               <HStack align={'baseline'}>
                 <Detail>{`Utkast lagret ${formaterDatoMedTidspunktForFrontend(mellomlagretVurdering.vurdertDato)} (${mellomlagretVurdering.vurdertAv})`}</Detail>
-                <Button
-                  type={'button'}
-                  size={'small'}
-                  variant={'tertiary'}
-                  onClick={() => {
-                    slettMellomlagring(() => form.reset(mapGrunnlagTilFormFields(grunnlag)));
-                  }}
-                >
-                  Slett utkast
-                </Button>
+                {!readOnly && (
+                  <Button
+                    type={'button'}
+                    size={'small'}
+                    variant={'tertiary'}
+                    onClick={() => {
+                      slettMellomlagring(() => form.reset(mapGrunnlagTilFormFields(grunnlag)));
+                    }}
+                  >
+                    Slett utkast
+                  </Button>
+                )}
               </HStack>
             )}
           </HStack>
