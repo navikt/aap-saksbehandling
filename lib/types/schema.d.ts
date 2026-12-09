@@ -9204,6 +9204,7 @@ export interface components {
       )[];
       harTilgangTilÅSaksbehandle: boolean;
       krav: components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.avslag_11_27.Avslag11_27KravDto'][];
+      kravSomMåAvslås: string[];
       vedtatteVurdering?:
         | components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.avslag_11_27.Avslag11_27VurderingDto'][]
         | null;
@@ -10011,6 +10012,7 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.krav.KravGrunnlagDto': {
       gjeldendeVurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.KravVurderingDto'][];
+      harFlereIkkeAvslåtteKrav: boolean;
       harTilgangTilÅSaksbehandle: boolean;
       nyeVurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.KravVurderingDto'][];
       søknader: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.SøknadUtenKravDto'][];
@@ -10055,6 +10057,7 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.krav.RelevantKravDto': {
       begrunnelse: string;
+      harAvslag11_27: boolean;
       journalpostId: components['schemas']['no.nav.aap.verdityper.dokument.JournalpostId'];
       /**
        * Format: date
