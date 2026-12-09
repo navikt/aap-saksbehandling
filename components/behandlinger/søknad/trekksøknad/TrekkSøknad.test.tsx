@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from 'lib/test/CustomRender';
 import { userEvent } from '@testing-library/user-event';
 import { TrekkSøknad } from 'components/behandlinger/søknad/trekksøknad/TrekkSøknad';
-import { MeldingDto, MellomlagretVurderingResponse, TrukketSøknadGrunnlag } from 'lib/types/types';
+import { MellomlagretVurderingResponse, TrukketSøknadGrunnlag } from 'lib/types/types';
 import { FetchResponse } from 'lib/utils/api';
 import { Behovstype } from 'lib/utils/form';
 import createFetchMock from 'vitest-fetch-mock';
 import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
+import { MeldingDto } from 'lib/types/behandlerdialog';
 
 const fetchMock = createFetchMock(vi);
 fetchMock.enableMocks();
