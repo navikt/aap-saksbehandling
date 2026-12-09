@@ -23,6 +23,10 @@ const getAzureOboToken = async (
 
   logWarning(`Henting av oboToken for ${url} feilet`, onBehalfOf.error);
 
+  // AADSTS50105 kommer fra Entras error_description, videreformidlet via Texas og @navikt/oasis.
+  // Oasis returnerer Error uten strukturert Entra-kode, så vi sjekker message.
+  // Koden betyr manglende tildelt applikasjonstilgang; nye tokenforsøk vil ikke hjelpe.
+  // Microsofts dokumentasjon: https://login.microsoftonline.com/error?code=50105
   if (onBehalfOf.error.message.includes('AADSTS50105:')) {
     return { ok: false, error: onBehalfOf.error, status: 403 };
   }
