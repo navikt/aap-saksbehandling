@@ -32,7 +32,6 @@ import {
   BrevGrunnlag,
   DetaljertBehandling,
   EtableringEgenVirksomhetGrunnlagResponse,
-  FastlegeResponse,
   FatteVedtakGrunnlag,
   FlytProsessering,
   ForenkletBehandling,
@@ -62,7 +61,6 @@ import {
   ManuellInntektGrunnlag,
   MeldekortProsesseringResponse,
   MeldeperiodeMedMeldekortDto,
-  MeldingerResponse,
   MellomlagretVurderingRequest,
   MellomlagretVurderingResponse,
   Mottaker,
@@ -107,7 +105,6 @@ import {
   TilkjentYtelseGrunnlagMedDiff,
   TrekkKlageGrunnlag,
   TrukketSøknadGrunnlag,
-  UbesvarteForespørslerLegeerklæringResponse,
   UnderveisGrunnlagMedDiff,
   UtbetalingOgSimuleringGrunnlag,
   VedtakslengdeGrunnlag,
@@ -123,6 +120,11 @@ import { Behovstype } from 'lib/utils/form';
 import { ingenTilgang } from 'lib/utils/ingenTilgang';
 import { notFound } from 'next/navigation';
 import 'server-only';
+import {
+  FastlegeResponse,
+  MeldingerResponse,
+  UbesvarteForespørslerLegeerklæringResponse,
+} from 'lib/types/behandlerdialog';
 
 const saksbehandlingApiBaseUrl = process.env.BEHANDLING_API_BASE_URL;
 const saksbehandlingApiScope = process.env.BEHANDLING_API_SCOPE ?? '';

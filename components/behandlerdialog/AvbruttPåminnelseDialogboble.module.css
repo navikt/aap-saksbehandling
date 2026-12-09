@@ -1,0 +1,8 @@
+.avbruttPåminnelse {
+  border: 1px solid var(--ax-border-neutral-subtle);
+  border-radius: var(--ax-space-16) var(--ax-space-16) 0 var(--ax-space-16);
+  padding: var(--ax-space-12) var(--ax-space-16);
+  font-size: var(--ax-font-size-small);
+  width: 90%;
+  color: var(--ax-text-neutral-subtle);
+}

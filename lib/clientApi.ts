@@ -8,7 +8,6 @@ import {
   BestillLegeerklæring,
   Brev,
   BrevdataDto,
-  FastlegeResponse,
   ForenkletBehandling,
   ForhåndsvisDialogmelding,
   ForhåndsvisDialogmeldingResponse,
@@ -21,7 +20,6 @@ import {
   LøsAvklaringsbehovPåBehandling,
   LøsPeriodisertBehovPåBehandling,
   MeldePerioderMedMEldekortResponse,
-  MeldingerResponse,
   MellomlagretVurderingRequest,
   MellomlagretVurderingResponse,
   Mottaker,
@@ -49,6 +47,7 @@ import { isLocal } from 'lib/utils/environment';
 import { buildOAuthLoginUrl } from 'lib/services/azure/redirectUtils';
 import { KodeverkResponse } from 'lib/types/kodeverk';
 import { FinnGosysOppgaverQueryParams, FinnGosysOppgaverResponse } from 'lib/types/gosysTypes';
+import { FastlegeResponse, MeldingerResponse } from 'lib/types/behandlerdialog';
 
 const BASE_URL = '/saksbehandling';
 

@@ -1,0 +1,99 @@
+import { ExternalLinkIcon } from '@navikt/aksel-icons';
+import { Detail, HStack, Label, Link, Loader, VStack } from '@navikt/ds-react';
+import { KommendeMelding } from 'components/behandlerdialog/KommendeMelding';
+import { Alert } from '../alert/Alert';
+import { KommendeMeldingDto, MeldingMedType } from 'lib/types/behandlerdialog';
+import { Dialogboble } from 'components/behandlerdialog/Dialogboble';
+import { AvbruttPåminnelseDialogboble } from 'components/behandlerdialog/AvbruttPåminnelseDialogboble';
+import styles from 'components/behandlerdialog/Behandlerdialog.module.css';
+
+interface Props {
+  behandlingsreferanse: string;
+  meldinger: MeldingMedType[] | undefined;
+  kommendeMeldinger: KommendeMeldingDto[] | undefined;
+  isLoading: boolean;
+  error: string | undefined;
+  refetchDialogmeldingerClient: () => Promise<unknown>;
+}
+
+export const Behandlerdialog = ({
+  behandlingsreferanse,
+  meldinger,
+  kommendeMeldinger,
+  isLoading,
+  error,
+  refetchDialogmeldingerClient,
+}: Props) => {
+  if (error) {
+    return <Alert variant="error">{error}</Alert>;
+  }
+
+  const visKommendeMeldinger =
+    kommendeMeldinger &&
+    kommendeMeldinger.length > 0 &&
+    kommendeMeldinger.filter((kommendeMelding) => !kommendeMelding.påminnelseErAvbrutt).length > 0;
+
+  return (
+    <section>
+      <VStack>
+        <Label>Dialog med behandler</Label>
+        <Link
+          href="https://navno.sharepoint.com/sites/fag-og-ytelser-radgivende-legetjeneste/SitePages/Felles-rutine-for-innhenting-av-helseopplysninger.aspx"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Rutiner for innhenting av helseopplysninger <ExternalLinkIcon />
+        </Link>
+      </VStack>
+
+      {isLoading && <Loader size="large" />}
+
+      {!isLoading && (
+        <VStack gap={'space-20'} className={styles.meldingervindu}>
+          {meldinger?.map((melding, index) => {
+            if (melding.dialogbobleType === 'MELDING') {
+              return (
+                <Dialogboble
+                  key={index}
+                  melding={melding.melding.melding}
+                  dokumentInfoIdListe={melding.melding.dokumentIdListe}
+                  behandlingsreferanse={behandlingsreferanse}
+                  refetchDialogmeldinger={refetchDialogmeldingerClient}
+                />
+              );
+            }
+            if (melding.dialogbobleType === 'AVBRUTT_PÅMINNELSE') {
+              return (
+                <AvbruttPåminnelseDialogboble
+                  key={index}
+                  melding={melding.melding}
+                  refetchDialogmeldinger={refetchDialogmeldingerClient}
+                />
+              );
+            }
+          })}
+        </VStack>
+      )}
+
+      {visKommendeMeldinger && (
+        <VStack>
+          <HStack gap={'space-12'} align={'center'}>
+            <span className={styles.stipletLinje} />
+            <Detail className={styles.stipletLinjeTekst}>Kommende</Detail>
+            <span className={styles.stipletLinje} />
+          </HStack>
+          {kommendeMeldinger
+            .filter((kommendeMelding) => !kommendeMelding.påminnelseErAvbrutt)
+            .map((melding, index) => (
+              <KommendeMelding
+                key={index}
+                melding={melding}
+                behandlingsreferanse={behandlingsreferanse}
+                refetchDialogmeldinger={refetchDialogmeldingerClient}
+              />
+            ))}
+        </VStack>
+      )}
+    </section>
+  );
+};
