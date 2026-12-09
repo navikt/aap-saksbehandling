@@ -22,6 +22,15 @@ const grunnlagMedResultat: SimuleringGrunnlag = {
           nyttBeløp: 2500,
           posteringer: [],
         },
+        {
+          fagsystem: 'AAP',
+          saksnummer: '123',
+          stønadstype: 'AAP',
+          utbetalesTil: 'ANNEN_MOTTAKER',
+          tidligereUtbetalt: 500,
+          nyttBeløp: 0,
+          posteringer: [],
+        },
       ],
     },
     {
@@ -48,7 +57,7 @@ describe('Simuleringsresultat', () => {
 
     expect(screen.getByRole('heading', { name: 'Grunnlag for utbetaling' })).toBeVisible();
     const rows = within(screen.getByRole('table')).getAllByRole('row');
-    expect(rows).toHaveLength(3); // to utbetalinger + header
+    expect(rows).toHaveLength(4);
 
     expect(
       within(rows[1])
@@ -61,6 +70,12 @@ describe('Simuleringsresultat', () => {
         .getAllByRole('cell')
         .slice(1)
         .map((cell) => cell.textContent?.replace(/\s/g, ' '))
+    ).toEqual(['', '500 kr', '0 kr', '\u2212500 kr', 'Korrigert meldekort']);
+    expect(
+      within(rows[3])
+        .getAllByRole('cell')
+        .slice(1)
+        .map((cell) => cell.textContent?.replace(/\s/g, ' '))
     ).toEqual(['15.01.2026 - 28.01.2026', '4 000 kr', '3 200 kr', '\u2212800 kr', 'Korrigert meldekort']);
   });
 
@@ -69,7 +84,7 @@ describe('Simuleringsresultat', () => {
 
     expect(screen.getByText('Sum til utbetaling:').parentElement).toHaveTextContent('Sum til utbetaling: 1 500 kr');
     expect(screen.getByText('Sum feilutbetalt AAP:').parentElement).toHaveTextContent(
-      'Sum feilutbetalt AAP: \u2212800 kr'
+      'Sum feilutbetalt AAP: \u22121 300 kr'
     );
   });
 

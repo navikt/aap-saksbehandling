@@ -37,27 +37,29 @@ const Posteringsrad = ({ posteringer }: { posteringer: Postering[] }) => {
 };
 
 const SimulertRad = ({ simulertPeriode }: { simulertPeriode: Simuleringsperiode }) => {
-  const førsteUtbetaling = simulertPeriode.utbetalinger.at(0);
-  const differanse = (førsteUtbetaling?.nyttBeløp ?? 0) - (førsteUtbetaling?.tidligereUtbetalt ?? 0);
-
   return (
     <>
-      {simulertPeriode.utbetalinger.map((utbetaling, index) => (
-        <Table.ExpandableRow
-          className={differanse > 0 ? styles.groenn : styles.roed}
-          content={<Posteringsrad posteringer={utbetaling.posteringer} />}
-        >
-          <Table.DataCell>
-            {index > 0
-              ? ''
-              : `${new Dato(simulertPeriode.fom).formaterForFrontend()} - ${new Dato(simulertPeriode.tom).formaterForFrontend()}`}
-          </Table.DataCell>
-          <Table.DataCell align="right">{formaterTilNok(utbetaling?.tidligereUtbetalt)}</Table.DataCell>
-          <Table.DataCell align="right">{formaterTilNok(utbetaling?.nyttBeløp)}</Table.DataCell>
-          <Table.DataCell align="right">{formaterTilNok(differanse)}</Table.DataCell>
-          <Table.DataCell>Korrigert meldekort</Table.DataCell>
-        </Table.ExpandableRow>
-      ))}
+      {simulertPeriode.utbetalinger.map((utbetaling, index) => {
+        const differanse = utbetaling.nyttBeløp - utbetaling.tidligereUtbetalt;
+
+        return (
+          <Table.ExpandableRow
+            key={index}
+            className={differanse > 0 ? styles.groenn : styles.roed}
+            content={<Posteringsrad posteringer={utbetaling.posteringer} />}
+          >
+            <Table.DataCell>
+              {index > 0
+                ? ''
+                : `${new Dato(simulertPeriode.fom).formaterForFrontend()} - ${new Dato(simulertPeriode.tom).formaterForFrontend()}`}
+            </Table.DataCell>
+            <Table.DataCell align="right">{formaterTilNok(utbetaling.tidligereUtbetalt)}</Table.DataCell>
+            <Table.DataCell align="right">{formaterTilNok(utbetaling.nyttBeløp)}</Table.DataCell>
+            <Table.DataCell align="right">{formaterTilNok(differanse)}</Table.DataCell>
+            <Table.DataCell>Korrigert meldekort</Table.DataCell>
+          </Table.ExpandableRow>
+        );
+      })}
     </>
   );
 };
@@ -67,18 +69,19 @@ interface Props {
 }
 
 export const Simuleringsresultat = ({ grunnlag }: Props) => {
-  const tilUtbetaling = grunnlag.perioder.reduce(
-    (sum, periode) => {
-      const førsteUtbetaling = periode.utbetalinger.at(0);
-      const differanse = (førsteUtbetaling?.nyttBeløp ?? 0) - (førsteUtbetaling?.tidligereUtbetalt ?? 0);
+  const tilUtbetaling = grunnlag.perioder
+    .flatMap((periode) => periode.utbetalinger)
+    .reduce(
+      (sum, utbetaling) => {
+        const differanse = utbetaling.nyttBeløp - utbetaling.tidligereUtbetalt;
 
-      return {
-        ut: sum.ut + Math.max(differanse, 0),
-        tilbake: sum.tilbake + Math.min(differanse, 0),
-      };
-    },
-    { ut: 0, tilbake: 0 }
-  );
+        return {
+          ut: sum.ut + Math.max(differanse, 0),
+          tilbake: sum.tilbake + Math.min(differanse, 0),
+        };
+      },
+      { ut: 0, tilbake: 0 }
+    );
 
   if (grunnlag.feilStatus) {
     if (grunnlag.feilStatus === 'OK_UTEN_ENDRING') {

@@ -20,7 +20,7 @@ export const Simulering = async ({ behandlingsreferanse, flyt }: Props) => {
   }
   // const behandling = await hentBehandling(behandlingsreferanse);
   const res = await hentSimuleringGrunnlag(behandlingsreferanse);
-  console.log(res);
+
   if (isError(res)) {
     return <ApiException apiResponses={[res]} />;
   }
