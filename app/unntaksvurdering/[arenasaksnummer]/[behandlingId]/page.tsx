@@ -1,7 +1,7 @@
 import { HGrid, VStack } from '@navikt/ds-react';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
+import { AvsluttetVarsel } from 'components/unntaksvurdering/AvsluttetVarsel';
 import { Beslutt1112 } from 'components/unntaksvurdering/Beslutt1112';
-import { SendtTilbakeVarsel } from 'components/unntaksvurdering/SendtTilbakeVarsel';
 import { UnntaksvurderingBanner } from 'components/unntaksvurdering/UnntaksvurderingBanner';
 import { VurderRelevans } from 'components/unntaksvurdering/VurderRelevans';
 import { VurderVilkar } from 'components/unntaksvurdering/VurderVilkar';
@@ -35,7 +35,7 @@ const Page = async (props: { params: Promise<{ arenasaksnummer: string; behandli
       <UnntaksvurderingBanner person={vurdering1112.data.person} />
       <HGrid columns="4fr 2fr" padding="space-16" gap="space-16" maxWidth="1680px" marginInline="auto">
         <VStack gap="space-16">
-          <SendtTilbakeVarsel vurdering1112={vurdering1112.data} />
+          <AvsluttetVarsel vurdering1112={vurdering1112.data} />
           <VurderRelevans
             arenasaksnummer={arenasaksnummer}
             behandlingId={behandlingId}

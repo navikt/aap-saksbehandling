@@ -14,9 +14,11 @@ const statusTekst: Record<Vurdering1112Status, string> = {
   TIL_BESLUTNING: 'Til beslutning',
   SENDT_TILBAKE: 'Sendt tilbake',
   BESLUTTET: 'Besluttet',
+  AVSLUTTET: 'Avsluttet – 11-12 er ikke relevant',
 };
 
-const erAvsluttet = (behandling: BehandlingOversikt1112) => behandling.status === 'BESLUTTET';
+const erAvsluttet = (behandling: BehandlingOversikt1112) =>
+  behandling.status === 'BESLUTTET' || behandling.status === 'AVSLUTTET';
 
 interface Props {
   arenasaksnummer: string;

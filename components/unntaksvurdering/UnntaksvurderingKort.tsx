@@ -108,8 +108,8 @@ const erAutomatisk = (vurdertAv: VurdertAv1112) => vurdertAv.ident === 'Kelvin';
 /**
  * Kan ikke vurdere: låst uten endre. Har vurdering fra før: låst med endre. Ellers aktiv.
  */
-export function useUnntaksvurderingVisning(kanVurdere: boolean, harVurdering: boolean) {
-  const [endrer, setEndrer] = useState(false);
+export function useUnntaksvurderingVisning(kanVurdere: boolean, harVurdering: boolean, startIEndring = false) {
+  const [endrer, setEndrer] = useState(startIEndring);
 
   let visningModus: VisningModus;
   if (!kanVurdere) visningModus = VisningModus.LÅST_UTEN_ENDRE;

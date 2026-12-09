@@ -1,6 +1,6 @@
 // Typer for aap-unntaksvurdering (§ 11-12). Speiler DTO-ene i Vurdering1112Routes.kt.
 
-export type Vurdering1112Status = 'ÅPEN' | 'TIL_BESLUTNING' | 'SENDT_TILBAKE' | 'BESLUTTET';
+export type Vurdering1112Status = 'ÅPEN' | 'TIL_BESLUTNING' | 'SENDT_TILBAKE' | 'BESLUTTET' | 'AVSLUTTET';
 
 /** `navn` er null når PDL ikke kjenner personen. */
 export interface Person1112 {

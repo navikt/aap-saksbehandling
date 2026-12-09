@@ -4,6 +4,7 @@ import { HStack, Link, Tag, VStack } from '@navikt/ds-react';
 import { ExternalLinkIcon } from '@navikt/aksel-icons';
 import { FormField, ValuePair } from 'components/form/FormField';
 import { useConfigForm } from 'components/form/FormHook';
+import { SendtTilbakeVarsel } from 'components/unntaksvurdering/SendtTilbakeVarsel';
 import { UnntaksvurderingKort, useUnntaksvurderingVisning } from 'components/unntaksvurdering/UnntaksvurderingKort';
 import { format } from 'date-fns';
 import { useRouter } from 'next/navigation';
@@ -74,7 +75,12 @@ export const VurderVilkar = ({ vurdering1112, grunnlag, kanVurdere }: Props) => 
   const vurdering = grunnlag.vurdering;
   const arenasaksnummer = vurdering1112.arenasaksnummer;
   const behandlingId = vurdering1112.behandlingId;
-  const { visningModus, formReadOnly, onEndre, avsluttEndring } = useUnntaksvurderingVisning(kanVurdere, !!vurdering);
+  // Sendt tilbake fra beslutter: vilkårene skal endres, så kortet åpnes i redigering
+  const { visningModus, formReadOnly, onEndre, avsluttEndring } = useUnntaksvurderingVisning(
+    kanVurdere,
+    !!vurdering,
+    vurdering1112.status === 'SENDT_TILBAKE'
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [feilmelding, setFeilmelding] = useState<string>();
 
@@ -185,6 +191,7 @@ export const VurderVilkar = ({ vurdering1112, grunnlag, kanVurdere }: Props) => 
       })}
     >
       <VStack gap="space-16">
+        <SendtTilbakeVarsel vurdering1112={vurdering1112} />
         <HStack gap="space-16">
           <Link href="" target="_blank" rel="noopener noreferrer">
             Rundskriv § 11-12 (lovdata-no) PLACEHOLDER
