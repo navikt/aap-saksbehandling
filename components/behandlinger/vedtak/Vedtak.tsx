@@ -12,10 +12,8 @@ interface Props {
 }
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
-  const aktivtSteg = flyt.aktivtSteg;
-  const skalViseBeslutter = unleashService.isEnabled('NyBeslutterKomponent') && aktivtSteg === 'FATTE_VEDTAK';
-  const skalViseOppsummmering =
-    unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && aktivtSteg === 'FORESLÅ_VEDTAK';
+  const skalViseBeslutter = unleashService.isEnabled('NyBeslutterKomponent') && flyt.aktivtSteg === 'FATTE_VEDTAK';
+  const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && !skalViseBeslutter;
 
   return (
     <GruppeSteg
