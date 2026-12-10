@@ -51,11 +51,11 @@ export const Behandlerdialog = ({
       {!isLoading && (
         <VStack gap={'space-20'} className={styles.meldingervindu}>
           <VStack gap={'space-20'} className={styles.meldingervinduInnhold}>
-            {meldinger?.map((meldingMedType, index) => {
+            {meldinger?.map((meldingMedType) => {
               if (meldingMedType.dialogbobleType === 'MELDING') {
                 return (
                   <Dialogboble
-                    key={index}
+                    key={`melding-${meldingMedType.melding.dialogmeldingId}`}
                     melding={meldingMedType.melding}
                     dokumentInfoIdListe={meldingMedType.dokumentIdListe}
                     behandlingsreferanse={behandlingsreferanse}
@@ -66,7 +66,7 @@ export const Behandlerdialog = ({
               if (meldingMedType.dialogbobleType === 'AVBRUTT_PÅMINNELSE') {
                 return (
                   <AvbruttPåminnelseDialogboble
-                    key={index}
+                    key={`avbrutt-${meldingMedType.melding.bestillingId}`}
                     melding={meldingMedType.melding}
                     refetchDialogmeldinger={refetchDialogmeldingerClient}
                   />
@@ -86,9 +86,9 @@ export const Behandlerdialog = ({
           </HStack>
           {kommendeMeldinger
             .filter((kommendeMelding) => !kommendeMelding.påminnelseErAvbrutt)
-            .map((melding, index) => (
+            .map((melding) => (
               <KommendeMelding
-                key={index}
+                key={`kommende-${melding.bestillingId}`}
                 melding={melding}
                 behandlingsreferanse={behandlingsreferanse}
                 refetchDialogmeldinger={refetchDialogmeldingerClient}
