@@ -254,3 +254,46 @@ it('beholder tidligere svar og kan sette på vent når foreldreansvar ikke kan h
     behov: { behovstype: '1345', beggeForeldreSamtykket: false },
   });
 });
+
+it.each(['SAMTYKKE', 'FYLT_18'] as const)(
+  'viser lagret vurdering uten redigeringsmulighet etter fullføring for %s',
+  async (aldersgruppe) => {
+    const user = userEvent.setup();
+    const samtykke = aldersgruppe === 'SAMTYKKE';
+    const flyt: BehandlingFlytOgTilstand = {
+      ...PostmottakFlytResponse,
+      flyt: under18Flyt,
+      aktivGruppe: 'IVERKSETTES',
+      aktivtSteg: 'IVERKSETTES',
+      behandlingVersjon: 4,
+      visning: { ...PostmottakFlytResponse.visning, typeBehandling: 'Under18', readOnly: false },
+    };
+    setPostmottakMockFlytResponse(flyt);
+    vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
+    vi.mocked(hentUnder18Grunnlag).mockResolvedValue({
+      type: 'SUCCESS',
+      status: 200,
+      data: {
+        ...grunnlag,
+        behandling: { ...grunnlag.behandling, aktivtSteg: 'IVERKSETTES', status: 'AVSLUTTET' },
+        aldersgrunnlag: { aldersgruppe, fødselsdato: '2009-01-01' },
+        samtykkevurdering: samtykke ? { beggeForeldreSamtykket: true } : undefined,
+        søknadsavklaring: samtykke ? undefined : { situasjon: 'SØKER_FYLT_18', søkerVilFortsette: false },
+      },
+    });
+
+    await visUnder18();
+
+    const vurdering = screen.getByRole('region', { name: samtykke ? /samtykke/i : 'Avklar søknaden' });
+    const svar = within(vurdering).getByRole('radio', { name: samtykke ? 'Ja' : 'Nei' });
+    expect(svar).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Endre' })).not.toBeInTheDocument();
+    expect(within(vurdering).queryByRole('button', { name: /^Opprett/ })).not.toBeInTheDocument();
+    expect(within(vurdering).queryByRole('button', { name: /^Henlegg/ })).not.toBeInTheDocument();
+
+    await user.click(within(vurdering).getByRole('radio', { name: samtykke ? 'Nei' : 'Ja' }));
+
+    expect(svar).toBeChecked();
+    expect(send).not.toHaveBeenCalled();
+  }
+);
