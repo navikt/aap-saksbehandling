@@ -44,11 +44,11 @@ export const UførevedtakInfoBoks = ({ behandlingsReferanse, virkningsdato, resu
             </Tag>
             <VStack padding={'space-8'}>
               <Detail textColor="subtle">Status</Detail>
-              <div>{resultat && mapTilResultat(resultat)}</div>
+              <BodyShort size={'small'}>{resultat && mapTilResultat(resultat)}</BodyShort>
             </VStack>
             <VStack padding={'space-8'}>
               <Detail textColor="subtle">Virkningsdato</Detail>
-              <div>{formaterDatoForFrontend(virkningsdato)}</div>
+              <BodyShort size={'small'}>{formaterDatoForFrontend(virkningsdato)}</BodyShort>
             </VStack>
           </VStack>
           <Box borderWidth={'1'} borderColor={'neutral-subtle'} />
