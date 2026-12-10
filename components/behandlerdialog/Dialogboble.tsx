@@ -62,8 +62,8 @@ export const Dialogboble = ({ melding, dokumentInfoIdListe, behandlingsreferanse
       <Box
         className={
           innkommendeUtgående === 'INNKOMMENDE'
-            ? styles.meldingboksInnkommende
-            : `${styles.meldingboksUtgående} ${status === 'FEILET' && styles.meldingboksFeilet}`
+            ? styles.dialogbobleInnkommende
+            : `${styles.dialogbobleUtgående} ${status === 'FEILET' && styles.dialogbobleFeilet}`
         }
       >
         <VStack gap={'space-8'}>
