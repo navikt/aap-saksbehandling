@@ -27,6 +27,7 @@ export const XMasSpacer = () => (
       flexGrow: 1,
       alignSelf: 'stretch',
       backgroundImage: `url(${JulelysSvg.src})`,
+      backgroundRepeat: 'repeat-x',
       backgroundPositionY: '-3px',
       opacity: 0.85,
     }}
