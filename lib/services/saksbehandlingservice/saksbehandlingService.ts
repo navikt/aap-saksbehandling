@@ -2,7 +2,6 @@ import { logError, logInfo, logWarning } from 'lib/serverutlis/logger';
 import { apiFetch, apiFetchNoMemoization, apiFetchPdf } from 'lib/services/apiFetch';
 import { CACHE_1_TIME } from 'lib/services/cache';
 import { Enhet } from 'lib/types/oppgaveTypes';
-import { components } from 'lib/types/schema';
 import {
   Aktivitetsplikt11_7Grunnlag,
   Aktivitetsplikt11_9Grunnlag,
