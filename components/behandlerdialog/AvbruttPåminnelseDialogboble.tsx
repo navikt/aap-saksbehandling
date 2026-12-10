@@ -1,7 +1,7 @@
 import { BodyShort, Box, Button, Detail, Label, VStack } from '@navikt/ds-react';
 import { formatDatoMedMånedsnavn } from 'lib/utils/date';
 import { AvbruttPåminnelseDto } from 'lib/types/behandlerdialog';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { loggUmamiBehandlerdialogKlikk } from 'lib/utils/umami/behandlerdialog';
 import { clientGjenopptaPåminnelsePåLegeerklæring } from 'lib/clientApi';
 import { clientOppdaterPåminnelseForForepørsel } from 'lib/oppgaveClientApi';
@@ -59,7 +59,7 @@ export const AvbruttPåminnelseDialogboble = ({ melding, refetchDialogmeldinger 
         <Detail>
           <b>{avbruttAv}</b> {formatDatoMedMånedsnavn(avbruttTidspunkt)}
         </Detail>
-        <Box className={styles.avbruttPåminnelse}>
+        <Box className={styles.avbruttPåminnelseDialogboble}>
           <VStack gap={'space-8'}>
             <VStack gap={'space-4'} align={'start'}>
               <Label size={'small'}>Påminnelse avbrutt</Label>

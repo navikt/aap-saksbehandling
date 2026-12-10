@@ -50,37 +50,39 @@ export const Behandlerdialog = ({
 
       {!isLoading && (
         <VStack gap={'space-20'} className={styles.meldingervindu}>
-          {meldinger?.map((melding, index) => {
-            if (melding.dialogbobleType === 'MELDING') {
-              return (
-                <Dialogboble
-                  key={index}
-                  melding={melding.melding.melding}
-                  dokumentInfoIdListe={melding.melding.dokumentIdListe}
-                  behandlingsreferanse={behandlingsreferanse}
-                  refetchDialogmeldinger={refetchDialogmeldingerClient}
-                />
-              );
-            }
-            if (melding.dialogbobleType === 'AVBRUTT_PÅMINNELSE') {
-              return (
-                <AvbruttPåminnelseDialogboble
-                  key={index}
-                  melding={melding.melding}
-                  refetchDialogmeldinger={refetchDialogmeldingerClient}
-                />
-              );
-            }
-          })}
+          <VStack gap={'space-20'} className={styles.meldingervinduInnhold}>
+            {meldinger?.map((meldingMedType, index) => {
+              if (meldingMedType.dialogbobleType === 'MELDING') {
+                return (
+                  <Dialogboble
+                    key={index}
+                    melding={meldingMedType.melding}
+                    dokumentInfoIdListe={meldingMedType.dokumentIdListe}
+                    behandlingsreferanse={behandlingsreferanse}
+                    refetchDialogmeldinger={refetchDialogmeldingerClient}
+                  />
+                );
+              }
+              if (meldingMedType.dialogbobleType === 'AVBRUTT_PÅMINNELSE') {
+                return (
+                  <AvbruttPåminnelseDialogboble
+                    key={index}
+                    melding={meldingMedType.melding}
+                    refetchDialogmeldinger={refetchDialogmeldingerClient}
+                  />
+                );
+              }
+            })}
+          </VStack>
         </VStack>
       )}
 
       {visKommendeMeldinger && (
         <VStack>
           <HStack gap={'space-12'} align={'center'}>
-            <span className={styles.stipletLinje} />
+            <span className={styles.stipletLinjeKommendeMeldinger} />
             <Detail className={styles.stipletLinjeTekst}>Kommende</Detail>
-            <span className={styles.stipletLinje} />
+            <span className={styles.stipletLinjeKommendeMeldinger} />
           </HStack>
           {kommendeMeldinger
             .filter((kommendeMelding) => !kommendeMelding.påminnelseErAvbrutt)

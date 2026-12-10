@@ -57,16 +57,15 @@ export function useMeldingerFraDialog(): {
 
   const meldinger = response?.meldinger.map((melding) => ({
     dialogbobleType: 'MELDING' as const,
-    melding,
+    melding: melding.melding,
+    dokumentIdListe: melding.dokumentIdListe,
   }));
 
   const sammenslåtteMeldinger = [...(meldinger ?? []), ...(avbruttePåminnelser ?? [])];
 
   const meldingerSortertEtterTidspunkt = sammenslåtteMeldinger.sort((a, b) => {
-    const aTidspunkt =
-      a.dialogbobleType === 'MELDING' ? a.melding.melding.opprettetTidspunkt : a.melding.avbruttTidspunkt;
-    const bTidspunkt =
-      b.dialogbobleType === 'MELDING' ? b.melding.melding.opprettetTidspunkt : b.melding.avbruttTidspunkt;
+    const aTidspunkt = a.dialogbobleType === 'MELDING' ? a.melding.opprettetTidspunkt : a.melding.avbruttTidspunkt;
+    const bTidspunkt = b.dialogbobleType === 'MELDING' ? b.melding.opprettetTidspunkt : b.melding.avbruttTidspunkt;
     return new Date(aTidspunkt).getTime() - new Date(bTidspunkt).getTime();
   });
 

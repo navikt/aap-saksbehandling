@@ -49,9 +49,9 @@ export const KommendeMelding = ({ melding, behandlingsreferanse, refetchDialogme
 
   return (
     <>
-      <VStack gap={'space-4'} align={'end'} className={styles.meldingboksWrapper}>
+      <VStack gap={'space-4'} align={'end'} className={styles.kommendeMeldingWrapper}>
         <Detail align={'end'}>Blir sendt automatisk {formatDatoMedMånedsnavn(melding.påminnelseDato ?? '')}</Detail>
-        <Box className={styles.meldingboks}>
+        <Box className={styles.kommendeMelding}>
           <VStack gap={'space-8'}>
             <VStack gap={'space-4'}>
               <Detail>{`Til ${melding.behandlerNavn}`}</Detail>

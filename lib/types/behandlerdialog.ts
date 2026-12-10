@@ -17,5 +17,12 @@ export type UbesvarteForespørslerLegeerklæringResponse =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.UbesvarteForespørslerLegeerklæringResponse'];
 
 export type MeldingMedType =
-  | { dialogbobleType: 'MELDING'; melding: MeldingMedDokumenterDto }
-  | { dialogbobleType: 'AVBRUTT_PÅMINNELSE'; melding: AvbruttPåminnelseDto };
+  | {
+      dialogbobleType: 'MELDING';
+      melding: MeldingMedDokumenterDto['melding'];
+      dokumentIdListe: MeldingMedDokumenterDto['dokumentIdListe'];
+    }
+  | {
+      dialogbobleType: 'AVBRUTT_PÅMINNELSE';
+      melding: AvbruttPåminnelseDto;
+    };
