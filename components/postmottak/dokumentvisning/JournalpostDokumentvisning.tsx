@@ -2,38 +2,19 @@
 
 import { BodyShort, Button, VStack } from '@navikt/ds-react';
 import { Alert } from 'components/alert/Alert';
-import { usePostmottakJournalposter } from 'hooks/postmottak/JournalposterHook';
-import { Dokument, JournalpostOversikt } from 'lib/types/postmottakTypes';
+import { useJournalposter } from 'context/postmottak/JournalposterContext';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { Under18Dokumentvisning } from './Under18Dokumentvisning';
 
 interface Props {
-  behandlingsreferanse: string;
   journalpostId: number;
-  dokumenter: Dokument[];
   erUtvidet: boolean;
   settErUtvidetAction: (erUtvidet: boolean) => void;
 }
 
-export const JournalpostDokumentvisning = ({
-  behandlingsreferanse,
-  journalpostId,
-  dokumenter,
-  erUtvidet,
-  settErUtvidetAction,
-}: Props) => {
-  const { journalposter, finnesNesteSide, isLoading, isValidating, error, lastFlere, prøvIgjen } =
-    usePostmottakJournalposter(behandlingsreferanse);
-  const journalposterEtterId = new Map<string, JournalpostOversikt>();
-  const behandlingensJournalpost = {
-    journalpostId: String(journalpostId),
-    tema: 'AAP',
-    dato: '',
-    dokumenter: dokumenter.map((dokument) => ({ ...dokument, kanForhåndsvises: true })),
-  };
-  journalposterEtterId.set(behandlingensJournalpost.journalpostId, behandlingensJournalpost);
-  journalposter.forEach((journalpost) => journalposterEtterId.set(journalpost.journalpostId, journalpost));
-  const alleDokumenter = [...journalposterEtterId.values()].flatMap((journalpost) =>
+export const JournalpostDokumentvisning = ({ journalpostId, erUtvidet, settErUtvidetAction }: Props) => {
+  const { journalposter, finnesNesteSide, isLoading, isValidating, error, lastFlere, prøvIgjen } = useJournalposter();
+  const alleDokumenter = journalposter.flatMap((journalpost) =>
     journalpost.dokumenter.map((dokument) => ({
       ...dokument,
       journalpostId: journalpost.journalpostId,

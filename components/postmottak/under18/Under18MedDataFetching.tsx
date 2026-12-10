@@ -5,7 +5,7 @@ import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/po
 import { isError } from 'lib/utils/api';
 import { Under18Avklaring } from './Under18Avklaring';
 import { Under18ForeldreansvarMedDataFetching } from './Under18ForeldreansvarMedDataFetching';
-import { Under18Oversikt } from './Under18Oversikt';
+import { Under18Journalposter } from './Under18Journalposter';
 
 interface Props {
   behandlingsreferanse: string;
@@ -24,6 +24,11 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
   const steg = flyt.data.flyt.find(({ stegGruppe }) => stegGruppe === 'UNDER18')?.steg ?? [];
   const aktivStegIndex = steg.findIndex(({ stegType }) => stegType === flyt.data.aktivtSteg);
   const readOnly = flyt.data.visning.readOnly || flyt.data.behandlingVersjon !== grunnlag.data.behandling.versjon;
+  const harAvklaringskort =
+    aldersgruppe &&
+    steg.some(
+      ({ stegType }) => stegType === (aldersgruppe === 'SAMTYKKE' ? 'AVKLAR_UNDER18_SAMTYKKE' : 'AVKLAR_UNDER18')
+    );
   return (
     <VStack gap="space-16">
       {aldersgruppe &&
@@ -36,6 +41,7 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
                 behandlingsreferanse={behandlingsreferanse}
                 behandlingsVersjon={flyt.data.behandlingVersjon}
                 grunnlag={grunnlag.data}
+                journalposter={<Under18Journalposter grunnlag={grunnlag.data} />}
                 foreldreansvar={
                   stegType === 'AVKLAR_UNDER18_SAMTYKKE' ? (
                     <StegSuspense>
@@ -49,7 +55,7 @@ export const Under18MedDataFetching = async ({ behandlingsreferanse }: Props) =>
               />
             )
         )}
-      <Under18Oversikt grunnlag={grunnlag.data} />
+      {!harAvklaringskort && <Under18Journalposter grunnlag={grunnlag.data} />}
     </VStack>
   );
 };

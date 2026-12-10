@@ -1,6 +1,6 @@
 // @vitest-environment-options {"settings":{"enableIframePageLoading":true}}
 
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SWRConfig } from 'swr';
@@ -11,6 +11,7 @@ import {
 } from 'lib/postmottakClientApi';
 import { JournalpostOversikt, JournalposterRespons } from 'lib/types/postmottakTypes';
 import { PostmottakSplitVindu } from 'components/postmottak/splitvindu/PostmottakSplitVindu';
+import { Under18Journalposter } from 'components/postmottak/under18/Under18Journalposter';
 
 vi.unmock('swr');
 vi.mock('lib/postmottakClientApi', () => ({
@@ -36,16 +37,34 @@ function svar(data: JournalposterRespons) {
   return { type: 'SUCCESS' as const, status: 200, data };
 }
 
-function visDokumenter(visAlleJournalposter = true) {
+function visDokumenter(visAlleJournalposter = true, visOversikt = false) {
   return render(
     <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
       <PostmottakSplitVindu
         visAlleJournalposter={visAlleJournalposter}
         behandlingsreferanse="behandling"
+        behandlingOpprettet="2026-11-27T09:00:00"
         journalpostId={11}
         dokumenter={[{ dokumentInfoId: 'felles-id', tittel: 'Søknad' }]}
       >
-        Behandlingssteg
+        {visOversikt ? (
+          <Under18Journalposter
+            grunnlag={{
+              behandling: {
+                aktivtSteg: 'AVKLAR_UNDER18_SAMTYKKE',
+                status: 'UTREDES',
+                referanse: 'behandling',
+                versjon: 1,
+                åpneBehov: [],
+                vent: [],
+                prosesseringFeilet: false,
+              },
+              søknader: [],
+            }}
+          />
+        ) : (
+          'Behandlingssteg'
+        )}
       </PostmottakSplitVindu>
     </SWRConfig>
   );
@@ -77,12 +96,16 @@ it('starter med behandlingens dokument og bruker riktig journalpost ved bytte, o
   visDokumenter();
   await screen.findByTitle('Dokumentvisning');
   expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('11', 'felles-id', expect.any(AbortSignal));
-  await user.click(await screen.findByRole('tab', { name: /Signert samtykke.*22/ }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
 
   await waitFor(() =>
     expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('22', 'felles-id', expect.any(AbortSignal))
   );
-  expect(screen.getByRole('tab', { name: /Signert samtykke.*22/ })).toHaveAttribute('aria-selected', 'true');
+  const fane = screen.getByRole('tab', { name: 'Signert samtykke' });
+  expect(fane).toHaveAttribute('aria-selected', 'true');
+  expect(fane).not.toHaveTextContent('22');
+  await user.hover(fane);
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Samtykke 22');
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   expect(revokeObjectURL).toHaveBeenCalled();
 });
@@ -90,10 +113,10 @@ it('starter med behandlingens dokument og bruker riktig journalpost ved bytte, o
 it('henter ikke dokumenter som backend sier ikke kan forhåndsvises', async () => {
   const user = userEvent.setup();
   visDokumenter();
-  await user.click(await screen.findByRole('tab', { name: /Signert samtykke.*22/ }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
   await screen.findByTitle('Dokumentvisning');
   const kallFørBytte = vi.mocked(postmottakHentUnder18DokumentClient).mock.calls.length;
-  await user.click(screen.getByRole('tab', { name: /Vedlegg uten arkivvariant.*22/ }));
+  await user.click(screen.getByRole('tab', { name: 'Vedlegg uten arkivvariant' }));
 
   expect(screen.getByText('Dette dokumentet kan ikke forhåndsvises.')).toBeVisible();
   expect(screen.queryByTitle('Dokumentvisning')).not.toBeInTheDocument();
@@ -108,10 +131,51 @@ it('følger sluttpeker også etter en tom side og unngår duplikater', async () 
   visDokumenter();
   await user.click(await screen.findByRole('button', { name: 'Last flere journalposter' }));
 
-  await screen.findByRole('tab', { name: /Signert samtykke.*22/ });
+  await screen.findByRole('tab', { name: 'Signert samtykke' });
   expect(postmottakHentJournalposterClient).toHaveBeenLastCalledWith('behandling', 'side+2/=');
   expect(screen.getAllByRole('tab')).toHaveLength(3);
   expect(screen.queryByRole('button', { name: 'Last flere journalposter' })).not.toBeInTheDocument();
+});
+
+it('viser de samme journalpostene i oversikten og forhåndsvisningen når flere lastes inn', async () => {
+  const user = userEvent.setup();
+  const behandlingensJournalpost: JournalpostOversikt = {
+    journalpostId: '11',
+    tittel: 'Søknad fra arkivet',
+    tema: 'AAP',
+    dato: '2026-11-26T10:00:00',
+    dokumenter: [{ dokumentInfoId: 'felles-id', tittel: 'Søknad', kanForhåndsvises: true }],
+  };
+  const nesteJournalpost: JournalpostOversikt = {
+    ...journalpost,
+    journalpostId: '33',
+    tittel: 'Ettersending',
+    dokumenter: [{ dokumentInfoId: 'vedlegg', tittel: 'Vedlegg', kanForhåndsvises: true }],
+  };
+  vi.mocked(postmottakHentJournalposterClient)
+    .mockResolvedValueOnce(
+      svar({
+        journalposter: [behandlingensJournalpost, journalpost, journalpost],
+        finnesNesteSide: true,
+        sluttpeker: 'side2',
+      })
+    )
+    .mockResolvedValueOnce(svar({ journalposter: [journalpost, nesteJournalpost], finnesNesteSide: false }));
+  visDokumenter(true, true);
+
+  const oversikt = within(screen.getByRole('region', { name: 'Journalførte dokumenter' }));
+  expect(await oversikt.findByText('Samtykke (Journalpost 22) (27.11.2026)')).toBeVisible();
+  expect(oversikt.getByText('Søknad fra arkivet (Journalpost 11) (26.11.2026)')).toBeVisible();
+  expect(oversikt.getAllByRole('listitem')).toHaveLength(2);
+  expect(screen.getAllByRole('tab')).toHaveLength(3);
+
+  await user.click(screen.getByRole('button', { name: 'Last flere journalposter' }));
+
+  expect(await oversikt.findByText('Ettersending (Journalpost 33) (27.11.2026)')).toBeVisible();
+  expect(await screen.findByRole('tab', { name: 'Vedlegg' })).toBeVisible();
+  expect(oversikt.getAllByRole('listitem')).toHaveLength(3);
+  expect(screen.getAllByRole('tab')).toHaveLength(4);
+  expect(postmottakHentJournalposterClient).toHaveBeenCalledTimes(2);
 });
 
 it('viser listefeil og lar saksbehandler prøve igjen uten å miste behandlingens dokument', async () => {
@@ -121,12 +185,16 @@ it('viser listefeil og lar saksbehandler prøve igjen uten å miste behandlingen
     status: 503,
     apiException: { message: 'Utilgjengelig' },
   });
-  visDokumenter();
+  visDokumenter(true, true);
   expect(await screen.findByText('Kunne ikke hente journalpostlisten.')).toBeVisible();
+  const oversikt = within(screen.getByRole('region', { name: 'Journalførte dokumenter' }));
+  expect(oversikt.getByText('Journalpost 11')).toBeVisible();
+  expect(oversikt.queryByText('Ny')).not.toBeInTheDocument();
   expect(await screen.findByTitle('Dokumentvisning')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Prøv igjen' }));
 
-  expect(await screen.findByRole('tab', { name: /Signert samtykke.*22/ })).toBeVisible();
+  expect(await screen.findByRole('tab', { name: 'Signert samtykke' })).toBeVisible();
+  expect(oversikt.getByText('Samtykke (Journalpost 22) (27.11.2026)')).toBeVisible();
   expect(screen.queryByText('Kunne ikke hente journalpostlisten.')).not.toBeInTheDocument();
 });
 
@@ -153,7 +221,7 @@ it('ignorerer et sent dokumentsvar etter at saksbehandler har byttet journalpost
       })
   );
   visDokumenter();
-  await user.click(await screen.findByRole('tab', { name: /Signert samtykke.*22/ }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
   await screen.findByTitle('Dokumentvisning');
   expect(createObjectURL).toHaveBeenCalledTimes(1);
   await act(async () => fullfør(new Blob(['gammelt dokument'])));
@@ -161,6 +229,7 @@ it('ignorerer et sent dokumentsvar etter at saksbehandler har byttet journalpost
 });
 
 it('beholder bare behandlingens dokumenter og henter ikke journalpostlisten for vanlige behandlinger', async () => {
+  const user = userEvent.setup();
   visDokumenter(false);
 
   expect(await screen.findByTitle('Dokumentvisning')).toBeVisible();
@@ -171,4 +240,9 @@ it('beholder bare behandlingens dokumenter og henter ikke journalpostlisten for 
   expect(postmottakHentUnder18DokumentClient).not.toHaveBeenCalled();
   expect(screen.queryByText('Henter dokument …')).not.toBeInTheDocument();
   expect(screen.queryByText('Kunne ikke hente journalpostlisten.')).not.toBeInTheDocument();
+
+  const fane = screen.getByRole('tab', { name: 'Søknad' });
+  expect(fane).not.toHaveTextContent('11');
+  await user.hover(fane);
+  expect(await screen.findByRole('tooltip')).toHaveTextContent('Journalpost 11');
 });

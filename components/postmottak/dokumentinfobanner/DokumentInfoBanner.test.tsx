@@ -38,6 +38,7 @@ describe('Dokumentinfobanner', () => {
       <DokumentInfoBanner
         behandlingsreferanse={'uuid'}
         behandlingsVersjon={1}
+        typeBehandling="DokumentHåndtering"
         journalpostInfo={journalpostInfo}
         påVent={false}
         oppgaveVisningsinfo={oppgaveVisningsinfo}
@@ -88,6 +89,7 @@ test('skal vise en tag dersom behandlingen er på vent', () => {
     <DokumentInfoBanner
       behandlingsreferanse={'uuid'}
       behandlingsVersjon={1}
+      typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={true}
       oppgaveVisningsinfo={oppgaveVisningsinfo}
@@ -103,6 +105,7 @@ test('skal vise en tag dersom behandlingen har utløpt ventefrist', () => {
     <DokumentInfoBanner
       behandlingsreferanse={'uuid'}
       behandlingsVersjon={1}
+      typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
       oppgaveVisningsinfo={{
@@ -121,6 +124,7 @@ test('skal vise en tag dersom oppgaven er reservert', () => {
     <DokumentInfoBanner
       behandlingsreferanse={'uuid'}
       behandlingsVersjon={1}
+      typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
       oppgaveVisningsinfo={{ ...oppgaveVisningsinfo, reservertAvIdent: 'z123' }}
@@ -139,6 +143,7 @@ test('skal vise tag dersom oppgaven er ledig', () => {
     <DokumentInfoBanner
       behandlingsreferanse={'uuid'}
       behandlingsVersjon={1}
+      typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
       oppgaveVisningsinfo={oppgaveVisningsinfo}
@@ -157,6 +162,7 @@ test('skal vise søker som tekst når saksnummer mangler', () => {
     <DokumentInfoBanner
       behandlingsreferanse={'uuid'}
       behandlingsVersjon={1}
+      typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
       oppgaveVisningsinfo={{ ...oppgaveVisningsinfo, saksnummer: undefined }}
@@ -167,3 +173,33 @@ test('skal vise søker som tekst når saksnummer mangler', () => {
   expect(navn).toBeVisible();
   expect(screen.queryByRole('link', { name: 'God Påske' })).not.toBeInTheDocument();
 });
+
+test.each(['Under18', 'DokumentHåndtering', 'Journalføring', 'Fordeling'] as const)(
+  'skal vise riktig tittel for %s',
+  (typeBehandling) => {
+    renderMedInnloggetBruker(
+      <DokumentInfoBanner
+        behandlingsreferanse="uuid"
+        behandlingsVersjon={1}
+        typeBehandling={typeBehandling}
+        journalpostInfo={journalpostInfo}
+        påVent={false}
+      />
+    );
+
+    expect(
+      screen.getByText(typeBehandling === 'Under18' ? 'Samtykke for barn under 18 år' : 'Dokumenthåndtering')
+    ).toBeVisible();
+    expect(
+      screen.queryByText(typeBehandling === 'Under18' ? 'Dokumenthåndtering' : 'Samtykke for barn under 18 år')
+    ).not.toBeInTheDocument();
+
+    if (typeBehandling === 'Under18') {
+      expect(screen.queryByText('Journalføring 345')).not.toBeInTheDocument();
+      expect(screen.queryByText('Registrert: 03.04.2025')).not.toBeInTheDocument();
+    } else {
+      expect(screen.getByText('Journalføring 345')).toBeVisible();
+      expect(screen.getByText('Registrert: 03.04.2025')).toBeVisible();
+    }
+  }
+);
