@@ -240,6 +240,10 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
               isOpen={visMuligRettFraFelt}
             >
               <VStack gap={'space-16'}>
+                <BodyShort size={'small'} textColor={'subtle'}>
+                  Rettighetsperioden starter ved tidligste «mulig rett fra» blant de relevante kravene, også krav med
+                  avslag. Vurder sjuende ledd (§ 22-13) bare hvis brukeren har rett til AAP fra før søknadsdato.
+                </BodyShort>
                 <TextAreaWrapper
                   control={form.control}
                   name={`vurderinger.${referanse}.muligRettFraBegrunnelse`}
