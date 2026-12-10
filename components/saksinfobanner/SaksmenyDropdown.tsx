@@ -114,17 +114,17 @@ export const SaksmenyDropdown = ({
 
   const visValgForÅSetteMarkering = innloggetBrukerKanSaksbehandle && behandlingErIkkeAvsluttet;
 
-  const avslag11_27Enable = useFeatureFlag('Avslag11_27');
+  const kravManuellVurderingEnablet = useFeatureFlag('KravManuellVurdering');
 
   const visValgForAvslag1127 =
-    avslag11_27Enable &&
+    kravManuellVurderingEnablet &&
     behandlingErIkkeIverksatt &&
     innloggetBrukerKanSaksbehandle &&
     behandlingErIkkeAvsluttet &&
     (behandlingErRevurdering || behandlingErFørstegangsbehandling) &&
     !harAlleredeValgtAvslag1127;
 
-  const kanKorrigereSøknadsdato = useFeatureFlag('KravManuellVurdering') && !erKantIKantEllerMigrertFraArena;
+  const kanKorrigereSøknadsdato = kravManuellVurderingEnablet && !erKantIKantEllerMigrertFraArena;
 
   return (
     <div className={styles.saksmeny}>
