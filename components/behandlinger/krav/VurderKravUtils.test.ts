@@ -6,11 +6,13 @@ import {
   RelevantKrav,
   RelevantKravLøsning,
   SøknadUtenKrav,
+  Tilleggsopplysning,
 } from 'lib/types/types';
 import {
   byggInitielleVurderinger,
   byggKravVurderingerFraSkjema,
   byggMigrertKravLøsningFraSkjema,
+  erAutomatiskVurdert,
   emptyMigrertKravFormFields,
   finnKravVurderingByReferanse,
   finnMuligRettFra,
@@ -263,34 +265,35 @@ describe('finnKravVurderingByReferanse, finnSøknadUtenKravByReferanse og hentOr
 });
 
 describe('byggKravVurderingerFraSkjema', () => {
-  it('sender alle vurderinger fra nyeVurderinger uendret når ingen vurderinger er endret av saksbehandler', () => {
+  it('sender ingenting når ingen vurderinger er endret av saksbehandler', () => {
     const krav = relevantKrav({ referanse: 'krav-uendret' });
     const uendretGrunnlag = grunnlag({ nyeVurderinger: [krav] });
     const vurderinger = { [krav.referanse]: kravVurderingTilFormFields(krav) };
 
-    const løsninger = byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger);
-
-    expect(løsninger).toHaveLength(1);
-    expect(løsninger[0].referanse).toEqual('krav-uendret');
+    expect(byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger)).toEqual([]);
   });
 
-  it('bekreft uten endring: sender alle krav fra nyeVurderinger (flere), selv om ingen er valgt/åpnet i skjemaet', () => {
-    const krav1 = relevantKrav({ referanse: 'krav-uendret-1', journalpostId: { identifikator: 'jp-1' } });
-    const krav2 = relevantKrav({ referanse: 'krav-uendret-2', journalpostId: { identifikator: 'jp-2' } });
-    const uendretGrunnlag = grunnlag({ nyeVurderinger: [krav1, krav2] });
-    // Skjemaet kan inneholde vurderinger for begge, uten at noen av dem er rørt av saksbehandler.
+  it('sender ikke uendrede systemforslag, slik at de ikke lagres som saksbehandlers vurderinger', () => {
+    const systemforslag1 = relevantKrav({
+      referanse: 'krav-system-1',
+      journalpostId: { identifikator: 'jp-1' },
+      vurdertAv: 'Kelvin',
+    });
+    const systemforslag2 = relevantKrav({
+      referanse: 'krav-system-2',
+      journalpostId: { identifikator: 'jp-2' },
+      vurdertAv: 'Kelvin',
+    });
+    const uendretGrunnlag = grunnlag({ nyeVurderinger: [systemforslag1, systemforslag2] });
     const vurderinger = {
-      [krav1.referanse]: kravVurderingTilFormFields(krav1),
-      [krav2.referanse]: kravVurderingTilFormFields(krav2),
+      [systemforslag1.referanse]: kravVurderingTilFormFields(systemforslag1),
+      [systemforslag2.referanse]: kravVurderingTilFormFields(systemforslag2),
     };
 
-    const løsninger = byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger);
-
-    expect(løsninger).toHaveLength(2);
-    expect(løsninger.map((l) => l.referanse)).toEqual(expect.arrayContaining(['krav-uendret-1', 'krav-uendret-2']));
+    expect(byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger)).toEqual([]);
   });
 
-  it('bekreft uten endring: inkluderer ikke vedtatteVurderinger eller søknaderUtenKravvurdering, kun nyeVurderinger', () => {
+  it('sender ikke vedtatte vurderinger eller søknader uten kravvurdering som er uendret', () => {
     const nyttKrav = relevantKrav({ referanse: 'krav-nytt-uendret' });
     const vedtattKrav = relevantKrav({
       referanse: 'krav-vedtatt-uendret',
@@ -302,20 +305,16 @@ describe('byggKravVurderingerFraSkjema', () => {
       vedtatteVurderinger: [vedtattKrav],
       søknaderUtenKravvurdering: [søknad],
     });
-    // Ingen av vurderingene i skjemaet er endret i forhold til original.
     const vurderinger = {
       [nyttKrav.referanse]: kravVurderingTilFormFields(nyttKrav),
       [vedtattKrav.referanse]: kravVurderingTilFormFields(vedtattKrav),
       [søknad.journalpostId.identifikator]: søknadUtenKravTilFormFields(søknad),
     };
 
-    const løsninger = byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger);
-
-    expect(løsninger).toHaveLength(1);
-    expect(løsninger[0].referanse).toEqual('krav-nytt-uendret');
+    expect(byggKravVurderingerFraSkjema(uendretGrunnlag, vurderinger)).toEqual([]);
   });
 
-  it('sender kun de faktisk endrede vurderingene når minst én vurdering er tuklet med (ingen fallback til nyeVurderinger)', () => {
+  it('sender kun de faktisk endrede vurderingene når minst én vurdering er endret', () => {
     const uendretKrav = relevantKrav({ referanse: 'krav-uendret-blant-endret' });
     const endretKrav = relevantKrav({ referanse: 'krav-endret', journalpostId: { identifikator: 'jp-endret' } });
     const grunnlagMedBegge = grunnlag({ nyeVurderinger: [uendretKrav, endretKrav] });
@@ -331,12 +330,72 @@ describe('byggKravVurderingerFraSkjema', () => {
     expect(løsninger[0].begrunnelse).toEqual('Oppdatert begrunnelse');
   });
 
-  it('bekreft uten endring: returnerer tom liste dersom nyeVurderinger er tom', () => {
+  it('returnerer tom liste dersom nyeVurderinger er tom', () => {
     const tomtGrunnlag = grunnlag({ nyeVurderinger: [] });
 
-    const løsninger = byggKravVurderingerFraSkjema(tomtGrunnlag, {});
+    expect(byggKravVurderingerFraSkjema(tomtGrunnlag, {})).toEqual([]);
+  });
 
-    expect(løsninger).toEqual([]);
+  it('kan oppgradere en tilleggsopplysning til relevant krav, med mottatt dato som søknadsdato', () => {
+    const tilleggsopplysning: Tilleggsopplysning = {
+      type: 'TILLEGGSOPPLYSNING',
+      referanse: 'krav-tillegg',
+      journalpostId: { identifikator: 'jp-tillegg' },
+      begrunnelse: 'Bare tilleggsopplysninger',
+      opprettet: '2025-04-01T10:30:00Z',
+      vurdertAv: bruker,
+      vurdertIBehandling: behandlingId,
+    };
+    const g = grunnlag({
+      nyeVurderinger: [tilleggsopplysning],
+      søknader: [
+        søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+      ],
+    });
+    const vurderinger = byggInitielleVurderinger(g);
+    vurderinger['krav-tillegg'] = {
+      ...vurderinger['krav-tillegg'],
+      skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+    };
+
+    const løsninger = byggKravVurderingerFraSkjema(g, vurderinger);
+
+    expect(løsninger).toHaveLength(1);
+    expect(løsninger[0]).toMatchObject({
+      kravType: 'RELEVANT_KRAV',
+      referanse: 'krav-tillegg',
+      søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' },
+    });
+  });
+
+  it('bruker mottatt dato når utkastet mangler søknadsdato for et krav som er satt til relevant', () => {
+    const tilleggsopplysning: Tilleggsopplysning = {
+      type: 'TILLEGGSOPPLYSNING',
+      referanse: 'krav-tillegg',
+      journalpostId: { identifikator: 'jp-tillegg' },
+      begrunnelse: 'Gammelt utkast',
+      opprettet: '2025-04-01T10:30:00Z',
+      vurdertAv: bruker,
+      vurdertIBehandling: behandlingId,
+    };
+    const g = grunnlag({
+      nyeVurderinger: [tilleggsopplysning],
+      søknader: [
+        søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+      ],
+    });
+    const utkastUtenDato = {
+      'krav-tillegg': {
+        ...kravVurderingTilFormFields(tilleggsopplysning),
+        skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+        søknadsdatoDato: '',
+        søknadsdatoÅrsak: '',
+      },
+    };
+
+    const løsninger = byggKravVurderingerFraSkjema(g, utkastUtenDato);
+
+    expect(løsninger[0]).toMatchObject({ søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' } });
   });
 
   it('inkluderer et nyeVurderinger-krav som er endret, og setter referanse (regresjonstest for tapt referanse-bug)', () => {
@@ -597,5 +656,12 @@ describe('byggMigrertKravLøsningFraSkjema', () => {
 
     expect(løsning?.referanse).toBe('migrert-nye');
     expect(løsning?.begrunnelse).toBe('Fra nye');
+  });
+});
+
+describe('erAutomatiskVurdert', () => {
+  it('er sann for vurderinger fra systembrukeren og usann for saksbehandlere', () => {
+    expect(erAutomatiskVurdert(relevantKrav({ vurdertAv: 'Kelvin' }))).toBe(true);
+    expect(erAutomatiskVurdert(relevantKrav({ vurdertAv: 'Z000000' }))).toBe(false);
   });
 });

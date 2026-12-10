@@ -12,6 +12,7 @@ import {
   byggKravVurderingerFraSkjema,
   byggMigrertKravLøsningFraSkjema,
   finnKravVurderingByReferanse,
+  finnMottattTidspunkt,
   finnMigrertKrav,
   finnSøknadUtenKravByReferanse,
   getKravVurderingerForSøknad,
@@ -194,7 +195,11 @@ export const VurderKrav = ({
                 return (
                   <KravBoks
                     key={referanse}
-                    innhold={krav ? { kilde: 'EKSISTERENDE', krav } : { kilde: 'NY_SØKNAD', søknad: søknad! }}
+                    innhold={
+                      krav
+                        ? { kilde: 'EKSISTERENDE', krav, mottattTidspunkt: finnMottattTidspunkt(grunnlag, krav) }
+                        : { kilde: 'NY_SØKNAD', søknad: søknad! }
+                    }
                     erVedtatt={erVedtatt}
                     onLukk={() => lukkKrav(referanse)}
                   />

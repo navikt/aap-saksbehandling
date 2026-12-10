@@ -27,6 +27,10 @@ export function finnSøknadsdato(vurdering: KravVurdering): Søknadsdato | null 
   }
 }
 
+export function harAvslag11_27(vurdering: KravVurdering): boolean {
+  return vurdering.type === 'RELEVANT_KRAV' && (vurdering as RelevantKrav).harAvslag11_27;
+}
+
 export function finnOverstyrMuligRettFra(vurdering: KravVurdering): OverstyrMuligRettFra | null {
   switch (vurdering.type) {
     case 'RELEVANT_KRAV':
@@ -49,6 +53,13 @@ export function kravVurderingIsKravVurderingForSøknad(
   kravVurdering: KravVurdering
 ): kravVurdering is KravVurderingForSøknad {
   return kravVurdering.type !== 'MIGRERT_KRAV';
+}
+
+/** Kravsteget bruker denne brukeren når det vurderer en søknad automatisk (SYSTEMBRUKER i behandlingsflyt). */
+const SYSTEMBRUKER = 'Kelvin';
+
+export function erAutomatiskVurdert(kravVurdering: KravVurdering): boolean {
+  return kravVurdering.vurdertAv === SYSTEMBRUKER;
 }
 
 export function kravVurderingIsKMigrertKrav(kravVurdering: KravVurdering): kravVurdering is MigrertKravVurdering {
@@ -208,7 +219,14 @@ function utledMuligRettFraTilbakedateres(årsak: string): string {
   }
 }
 
-export function kravVurderingTilFormFields(vurdering: KravVurderingForSøknad): KravVurderingFormFields {
+/**
+ * @param mottattTidspunkt når søknaden ble mottatt. Krav som ikke er relevante har ingen søknadsdato, men får datoen
+ * søknaden ble mottatt som forhåndsutfylt verdi, slik at de kan oppgraderes til relevant krav.
+ */
+export function kravVurderingTilFormFields(
+  vurdering: KravVurderingForSøknad,
+  mottattTidspunkt?: string
+): KravVurderingFormFields {
   const søknadsdato = finnSøknadsdato(vurdering);
   const overstyr = finnOverstyrMuligRettFra(vurdering);
 
@@ -216,8 +234,12 @@ export function kravVurderingTilFormFields(vurdering: KravVurderingForSøknad): 
     skalVurderesForNyEllerGjenopptattAAPRettighet: vurdering.type === 'RELEVANT_KRAV' ? JaEllerNei.Ja : JaEllerNei.Nei,
     journalpostId: vurdering.journalpostId.identifikator,
     begrunnelse: vurdering.begrunnelse,
-    søknadsdatoDato: søknadsdato ? formaterDatoForFrontend(søknadsdato.dato) : '',
-    søknadsdatoÅrsak: søknadsdato?.årsak ?? '',
+    søknadsdatoDato: søknadsdato
+      ? formaterDatoForFrontend(søknadsdato.dato)
+      : mottattTidspunkt
+        ? formaterDatoForFrontend(mottattTidspunkt)
+        : '',
+    søknadsdatoÅrsak: søknadsdato?.årsak ?? (mottattTidspunkt ? 'SøknadMottatt' : ''),
     søknadsdatoEndres: utledSøknadsdatoEndres(søknadsdato?.årsak ?? ''),
     søknadsdatoBegrunnelse: søknadsdato?.begrunnelse ?? '',
     overstyrDato: overstyr ? formaterDatoForFrontend(overstyr.dato) : '',
@@ -248,12 +270,39 @@ export function søknadUtenKravTilFormFields(søknad: SøknadUtenKrav): KravVurd
   };
 }
 
+/** Når søknaden til kravet ble mottatt, hvis den finnes blant søknadene i saken. */
+export function finnMottattTidspunkt(grunnlag: KravGrunnlag | undefined, krav: KravVurdering): string | undefined {
+  if (!krav.journalpostId) return undefined;
+  const journalpostId = krav.journalpostId.identifikator;
+  return grunnlag?.søknader.find((s) => s.journalpostId.identifikator === journalpostId)?.mottattTidspunkt;
+}
+
+/**
+ * Utkast fra før kravet fikk forhåndsutfylt søknadsdato (for eksempel mellomlagret) kan mangle søknadsdato når
+ * krav er satt til relevant. Da brukes datoen søknaden ble mottatt.
+ */
+export function fyllInnManglendeSøknadsdato(
+  grunnlag: KravGrunnlag | undefined,
+  felter: KravVurderingFormFields
+): KravVurderingFormFields {
+  if (felter.skalVurderesForNyEllerGjenopptattAAPRettighet !== JaEllerNei.Ja || felter.søknadsdatoDato) return felter;
+
+  const mottatt = grunnlag?.søknader.find(
+    (s) => s.journalpostId.identifikator === felter.journalpostId
+  )?.mottattTidspunkt;
+  if (!mottatt) return felter;
+
+  return { ...felter, søknadsdatoDato: formaterDatoForFrontend(mottatt), søknadsdatoÅrsak: 'SøknadMottatt' };
+}
+
 export function byggInitielleVurderinger(grunnlag?: KravGrunnlag): Record<string, KravVurderingFormFields> {
   const alleVurderinger = getKravVurderingerForSøknad([
     ...(grunnlag?.nyeVurderinger ?? []),
     ...(grunnlag?.vedtatteVurderinger ?? []),
   ]);
-  const fraVurderinger = Object.fromEntries(alleVurderinger.map((v) => [v.referanse, kravVurderingTilFormFields(v)]));
+  const fraVurderinger = Object.fromEntries(
+    alleVurderinger.map((v) => [v.referanse, kravVurderingTilFormFields(v, finnMottattTidspunkt(grunnlag, v))])
+  );
   const fraSøknaderUtenKrav = Object.fromEntries(
     (grunnlag?.søknaderUtenKravvurdering ?? []).map((s) => [
       s.journalpostId.identifikator,
@@ -293,7 +342,9 @@ export function hentOriginaleFormFelter(
   referanse: string
 ): KravVurderingFormFields | undefined {
   const krav = finnKravVurderingByReferanse(grunnlag, referanse);
-  if (krav && kravVurderingIsKravVurderingForSøknad(krav)) return kravVurderingTilFormFields(krav);
+  if (krav && kravVurderingIsKravVurderingForSøknad(krav)) {
+    return kravVurderingTilFormFields(krav, finnMottattTidspunkt(grunnlag, krav));
+  }
 
   const søknad = finnSøknadUtenKravByReferanse(grunnlag, referanse);
   if (søknad) return søknadUtenKravTilFormFields(søknad);
@@ -415,16 +466,15 @@ export function byggKravVurderingerFraSkjema(
   });
 
   /**
-   * Ingen av vurderingene er endret eller overstyrt.
-   * Saksbehandler skal derfor kun bekrefte de eksisterende nye vurderingene, uten at det er behov for å gjøre ytterligere endringer.
+   * Backend slår sammen løsningen med vurderingene som allerede ligger i behandlingen. Vi sender derfor bare det
+   * saksbehandler har endret eller lagt til. Uendrede systemforslag skal ikke sendes inn, ellers lagres de som
+   * saksbehandlers vurderinger og blir aldri regnet på nytt. En tom liste er gyldig og betyr at saksbehandler bekrefter
+   * vurderingene slik de er.
    */
-  if (endredeVurderinger.length === 0) {
-    return (grunnlag?.nyeVurderinger ?? [])
-      .filter(kravVurderingIsKravVurderingForSøknad)
-      .map((v) => feltTilLøsning(kravVurderingTilFormFields(v), v.referanse));
-  }
-
   return endredeVurderinger.map(([referanse, felt]) =>
-    feltTilLøsning(felt, eksisterendeReferanser.has(referanse) ? referanse : undefined)
+    feltTilLøsning(
+      fyllInnManglendeSøknadsdato(grunnlag, felt),
+      eksisterendeReferanser.has(referanse) ? referanse : undefined
+    )
   );
 }

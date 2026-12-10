@@ -26,7 +26,8 @@ import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupW
 import { Alert } from 'components/alert/Alert';
 
 export type KravBoksInnhold =
-  { kilde: 'EKSISTERENDE'; krav: KravVurderingForSøknad } | { kilde: 'NY_SØKNAD'; søknad: SøknadUtenKrav };
+  | { kilde: 'EKSISTERENDE'; krav: KravVurderingForSøknad; mottattTidspunkt?: string }
+  | { kilde: 'NY_SØKNAD'; søknad: SøknadUtenKrav };
 
 interface Props {
   innhold: KravBoksInnhold;
@@ -60,7 +61,9 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
 
   const kravtypeVisning = innhold.kilde === 'EKSISTERENDE' ? innhold.krav.type : 'RELEVANT_KRAV';
   const søknadsdato =
-    innhold.kilde === 'EKSISTERENDE' ? finnSøknadsdato(innhold.krav) : { dato: innhold.søknad.mottattTidspunkt };
+    innhold.kilde === 'EKSISTERENDE'
+      ? (finnSøknadsdato(innhold.krav) ?? (innhold.mottattTidspunkt ? { dato: innhold.mottattTidspunkt } : null))
+      : { dato: innhold.søknad.mottattTidspunkt };
   const muligRettFra =
     innhold.kilde === 'EKSISTERENDE' && 'muligRettFra' in innhold.krav ? innhold.krav.muligRettFra : null;
 
@@ -68,7 +71,7 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
   const originaleVerdier = useMemo(
     () =>
       innhold.kilde === 'EKSISTERENDE'
-        ? kravVurderingTilFormFields(innhold.krav)
+        ? kravVurderingTilFormFields(innhold.krav, innhold.mottattTidspunkt)
         : søknadUtenKravTilFormFields(innhold.søknad),
     [innhold]
   );
