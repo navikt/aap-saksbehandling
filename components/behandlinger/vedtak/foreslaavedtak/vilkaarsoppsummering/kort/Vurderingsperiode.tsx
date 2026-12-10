@@ -10,12 +10,14 @@ import type { ReactNode } from 'react';
 import type { AvklaringsbehovVurdering, PeriodeVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
+  /** Ikke i bruk ennå, beholdt for fremtidig bruk. */
   kort: AvklaringsbehovVurdering;
   periode: PeriodeVurdering;
   children: ReactNode;
 }
 
-export const Vurderingsperiode = ({ kort, periode, children }: Props) => {
+/** Kvalitetssikrer og beslutter gjelder hele kortet og vises i Vilkårskort, ikke per periode. */
+export const Vurderingsperiode = ({ periode, children }: Props) => {
   const innhold = (
     <VStack gap="space-8" paddingBlock="space-0 space-16">
       {children}
@@ -29,8 +31,6 @@ export const Vurderingsperiode = ({ kort, periode, children }: Props) => {
         {innhold}
         <VStack align="end">
           <VurdertAvAnsattDetail vurdertAv={periode.vurdertAv ?? undefined} variant="VURDERING" />
-          <VurdertAvAnsattDetail vurdertAv={kort.kvalitetssikretAv ?? undefined} variant="KVALITETSSIKRER" />
-          <VurdertAvAnsattDetail vurdertAv={kort.besluttetAv ?? undefined} variant="BESLUTTER" />
         </VStack>
       </VStack>
     );
@@ -41,11 +41,7 @@ export const Vurderingsperiode = ({ kort, periode, children }: Props) => {
       fom={parseISO(periode.fom)}
       tom={periode.tom ? parseISO(periode.tom) : null}
       vurderingStatus={mapStatus(periode.status) ?? undefined}
-      vurderingerMeta={{
-        vurdertAv: periode.vurdertAv ?? undefined,
-        kvalitetssikretAv: kort.kvalitetssikretAv ?? undefined,
-        besluttetAv: kort.besluttetAv ?? undefined,
-      }}
+      vurderingerMeta={{ vurdertAv: periode.vurdertAv ?? undefined }}
       customTag={periode.vurdertIDenneBehandlingen ? <Tag size="xsmall">Ny</Tag> : undefined}
     >
       {innhold}

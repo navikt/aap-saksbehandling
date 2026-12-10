@@ -11294,8 +11294,17 @@ export interface components {
         | '9082'
         | '9083';
       besluttetAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+      foreløpigBehandlingsutfall?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.tidligerevurderinger.TidligereVurderingerDto'];
       kvalitetssikretAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+      samordningGrunnlag?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingOppsummeringGrunnlagDto'];
       vurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingOppsummeringGrunnlagDto': {
+      /** Format: int32 */
+      ferieDager?: number | null;
+      feriePerioder: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
+      mottarSykepenger?: boolean | null;
+      ytelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.samordning.SamordningYtelseDTO'][];
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Avslag11_27Innhold': {
       begrunnelse: string;
@@ -11364,8 +11373,16 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnetilleggInnhold': {
       begrunnelse: string;
+      erFolkeregisterbarn: boolean;
       erFosterforelder?: boolean | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fødselsdato?: string | null;
       harForeldreAnsvar: boolean;
+      ident?: string | null;
+      navn?: string | null;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
@@ -11469,11 +11486,28 @@ export interface components {
       faarFriKostOgLosji: boolean;
       forsoergerEktefelle?: boolean | null;
       harFasteUtgifter?: boolean | null;
+      opphold?:
+        | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonOppholdInnhold']
+        | null;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
       type: 'HelseinstitusjonInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
+      /** Format: date */
+      fom: string;
+      institusjonsnavn: string;
+      /** Format: date */
+      tom: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonOppholdInnhold': {
+      /** Format: date */
+      avsluttetDato: string;
+      delperioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold'][];
+      /** Format: date */
+      oppholdFra: string;
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
       begrunnelse: string;

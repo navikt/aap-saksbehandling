@@ -1,14 +1,11 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
+import type { AvklaringsbehovVurdering, RefusjonskravInnhold } from 'lib/types/vilkaarsoppsummering';
 import { BodyShort, Table, VStack } from '@navikt/ds-react';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { RefusjonskravInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterPeriode } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
@@ -57,24 +54,16 @@ interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const RefusjonskravOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'RefusjonskravInnhold' ? (
-        <RefusjonskravDetaljer innhold={periode.innhold} />
+export const RefusjonskravOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold) =>
+      innhold.type === 'RefusjonskravInnhold' ? (
+        <RefusjonskravDetaljer innhold={innhold} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'RefusjonskravInnhold' ? (
-              <RefusjonskravDetaljer innhold={tidligere.innhold} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

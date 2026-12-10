@@ -1,9 +1,7 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
@@ -11,16 +9,10 @@ interface Props {
 }
 
 /** Standardvisning for behovskoder uten egen innholdsvisning: begrunnelsen vises som tekst. */
-export const TekstOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      <Begrunnelse innhold={periode.innhold} />
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            <Begrunnelse innhold={tidligere.innhold} />
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+export const TekstOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold) => <Begrunnelse innhold={innhold} />}
+  />
+);

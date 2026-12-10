@@ -1,9 +1,7 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 import { VStack } from '@navikt/ds-react';
 import { ForeløpigBehandlingsutfallOppsummering } from 'components/behandlingsutfall/ForeløpigBehandlingsutfallOppsummering';
@@ -27,33 +25,21 @@ const IndividuellBegrunnelseDetaljer = ({
 
 interface Props {
   kort: AvklaringsbehovVurdering;
-  foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
 }
 
-export const IndividuellBegrunnelseOppsummering = ({ kort, foreløpigBehandlingsutfall }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {'begrunnelse' in periode.innhold ? (
+export const IndividuellBegrunnelseOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold) =>
+      'begrunnelse' in innhold ? (
         <IndividuellBegrunnelseDetaljer
-          begrunnelse={periode.innhold.begrunnelse}
-          foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
+          begrunnelse={innhold.begrunnelse}
+          foreløpigBehandlingsutfall={kort.foreløpigBehandlingsutfall}
         />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {'begrunnelse' in tidligere.innhold ? (
-              <IndividuellBegrunnelseDetaljer
-                begrunnelse={tidligere.innhold.begrunnelse}
-                foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
-              />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

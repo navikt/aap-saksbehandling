@@ -1,21 +1,49 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
-import { VStack } from '@navikt/ds-react';
+import type { AvklaringsbehovVurdering, HelseinstitusjonInnhold } from 'lib/types/vilkaarsoppsummering';
+import { BodyShort, Box, HStack, Label, VStack } from '@navikt/ds-react';
+import { Buildings3Icon } from '@navikt/aksel-icons';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { HelseinstitusjonInnhold } from 'lib/types/vilkaarsoppsummering';
-import { formaterDatoForFrontend } from 'lib/utils/date';
+import { formatDatoMedMånedsnavn, formaterDatoForFrontend, uendeligSluttString } from 'lib/utils/date';
 import { getJaEllerNei } from 'lib/utils/form';
+import { storForbokstavIHvertOrd } from 'lib/utils/string';
 
 interface DetaljerProps {
   innhold: HelseinstitusjonInnhold;
   fom?: string | null;
   erReduksjon: boolean;
 }
+
+/** Oppholdet vurderingen gjelder for, vist som i institusjonsopphold-steget. */
+const OppholdInfo = ({ opphold }: { opphold: NonNullable<HelseinstitusjonInnhold['opphold']> }) => (
+  <Box background="neutral-soft" padding="space-12" borderRadius="12">
+    <HStack gap="space-16" align="center">
+      <Buildings3Icon fontSize="1.5rem" aria-hidden />
+      <div>
+        <Label size="medium">
+          Vurder perioden {formatDatoMedMånedsnavn(opphold.oppholdFra)} -{' '}
+          {opphold.avsluttetDato !== uendeligSluttString ? formatDatoMedMånedsnavn(opphold.avsluttetDato) : 'Pågående'}
+        </Label>
+        {opphold.delperioder.length === 1 && (
+          <BodyShort textColor="subtle">{storForbokstavIHvertOrd(opphold.delperioder[0].institusjonsnavn)}</BodyShort>
+        )}
+        {opphold.delperioder.length > 1 &&
+          opphold.delperioder.map((delperiode) => (
+            <BodyShort
+              key={`${delperiode.institusjonsnavn}|${delperiode.fom}|${delperiode.tom}`}
+              size="small"
+              textColor="subtle"
+            >
+              {storForbokstavIHvertOrd(delperiode.institusjonsnavn)}: {formatDatoMedMånedsnavn(delperiode.fom)} –{' '}
+              {formatDatoMedMånedsnavn(delperiode.tom)}
+            </BodyShort>
+          ))}
+      </div>
+    </HStack>
+  </Box>
+);
 
 const HelseinstitusjonDetaljer = ({ innhold, fom, erReduksjon }: DetaljerProps) => (
   <VStack gap="space-20">
@@ -43,32 +71,45 @@ interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const HelseinstitusjonOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'HelseinstitusjonInnhold' ? (
-        <HelseinstitusjonDetaljer
-          innhold={periode.innhold}
-          fom={periode.fom}
-          erReduksjon={periode.status === 'REDUKSJON'}
-        />
-      ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'HelseinstitusjonInnhold' ? (
-              <HelseinstitusjonDetaljer
-                innhold={tidligere.innhold}
-                fom={tidligere.fom}
-                erReduksjon={tidligere.status === 'REDUKSJON'}
-              />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
+type Periode = AvklaringsbehovVurdering['vurderinger'][number];
+
+const oppholdNøkkel = ({ innhold }: Periode): string => {
+  if (innhold.type !== 'HelseinstitusjonInnhold' || !innhold.opphold) return '';
+  const { oppholdFra, delperioder } = innhold.opphold;
+  return `${oppholdFra}|${delperioder.map((delperiode) => delperiode.institusjonsnavn).join('|')}`;
+};
+
+/** Samler periodene per opphold under én overskrift med institusjon og oppholdsdato. */
+export const HelseinstitusjonOppsummering = ({ kort }: Props) => {
+  const perOpphold = new Map<string, Periode[]>();
+  for (const periode of kort.vurderinger) {
+    const nøkkel = oppholdNøkkel(periode);
+    perOpphold.set(nøkkel, [...(perOpphold.get(nøkkel) ?? []), periode]);
+  }
+
+  return (
+    <VStack gap="space-16">
+      {[...perOpphold].map(([nøkkel, perioder]) => {
+        const førsteInnhold = perioder[0].innhold;
+        return (
+          <VStack key={nøkkel} gap="space-8">
+            {førsteInnhold.type === 'HelseinstitusjonInnhold' && førsteInnhold.opphold && (
+              <OppholdInfo opphold={førsteInnhold.opphold} />
             )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+            <PerioderMedTidligereVurderinger
+              kort={kort}
+              perioder={perioder}
+              visInnhold={(innhold, { fom, status }) =>
+                innhold.type === 'HelseinstitusjonInnhold' ? (
+                  <HelseinstitusjonDetaljer innhold={innhold} fom={fom} erReduksjon={status === 'REDUKSJON'} />
+                ) : (
+                  <Begrunnelse innhold={innhold} />
+                )
+              }
+            />
+          </VStack>
+        );
+      })}
+    </VStack>
+  );
+};

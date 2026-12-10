@@ -2,34 +2,24 @@
 
 import { TidligereSykdomsvurdering } from 'components/behandlinger/sykdom/sykdomsvurdering/TidligereSykdomsvurdering';
 import { tilSykdomvurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innholdAdaptere';
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  AvklaringsbehovVurderinger: AvklaringsbehovVurdering;
+  kort: AvklaringsbehovVurdering;
 }
 
-export const SykdomOppsummering = ({ AvklaringsbehovVurderinger }: Props) =>
-  AvklaringsbehovVurderinger.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={AvklaringsbehovVurderinger} periode={periode}>
-      {periode.innhold.type === 'SykdomInnhold' ? (
-        <TidligereSykdomsvurdering vurdering={tilSykdomvurdering(periode.innhold, periode)} />
+export const SykdomOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold, meta) =>
+      innhold.type === 'SykdomInnhold' ? (
+        <TidligereSykdomsvurdering vurdering={tilSykdomvurdering(innhold, meta)} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'SykdomInnhold' ? (
-              <TidligereSykdomsvurdering vurdering={tilSykdomvurdering(tidligere.innhold, tidligere)} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

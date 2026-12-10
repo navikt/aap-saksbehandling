@@ -5,7 +5,7 @@ import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/v
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 import { customRender } from 'lib/test/CustomRender';
 import { SakContext } from 'context/saksbehandling/SakContext';
-import type { SamordningGraderingGrunnlag } from 'lib/types/types';
+import type { SamordningGraderingOppsummeringGrunnlag } from 'lib/types/vilkaarsoppsummering';
 import { describe, expect, it } from 'vitest';
 
 const eksempel: VilkårsoppsummeringType = {
@@ -55,6 +55,9 @@ const eksempel: VilkårsoppsummeringType = {
 };
 
 const åpnePerioder = async (user: ReturnType<typeof userEvent.setup>) => {
+  for (const region of screen.getAllByRole('region')) {
+    await user.click(within(region).getAllByRole('button')[0]);
+  }
   const knapper = screen.getAllByRole('button').filter((knapp) => /\d{4}/.test(knapp.textContent ?? ''));
   for (const knapp of knapper) await user.click(knapp);
 };
@@ -68,21 +71,25 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.queryByText('Vilkårsvurdering')).not.toBeInTheDocument();
   });
 
-  it('viser periodiserte vurderinger i et fast kort med utvidbare perioder', async () => {
+  it('viser periodiserte vurderinger i et lukket kort med utvidbare perioder', async () => {
     const user = userEvent.setup();
     customRender(<Vilkårsoppsummering vilkårsoppsummering={eksempel} />);
 
     const kort = within(screen.getByRole('region', { name: /Nedsatt arbeidsevne/ }));
     expect(kort.getByRole('heading', { name: /Nedsatt arbeidsevne/ })).toBeVisible();
-    expect(kort.getAllByRole('button')).toHaveLength(1);
-    const periodeknapp = kort.getByRole('button');
+    const kortknapp = kort.getAllByRole('button')[0];
+    expect(kortknapp).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(kortknapp);
+
+    expect(kortknapp).toHaveAttribute('aria-expanded', 'true');
+    const periodeknapp = kort.getAllByRole('button').find((knapp) => /\d{4}Ny/.test(knapp.textContent ?? ''))!;
     expect(periodeknapp).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('Vurderingen er ikke oppfylt.')).not.toBeInTheDocument();
 
     await user.click(periodeknapp);
 
     expect(periodeknapp).toHaveAttribute('aria-expanded', 'true');
-
     expect(screen.getByText('Ikke oppfylt')).toBeVisible();
     expect(screen.getByText('Vurderingen er ikke oppfylt.')).toBeVisible();
   });
@@ -492,6 +499,7 @@ describe('Vilkårsoppsummering', () => {
                   status: 'OPPFYLT',
                   innhold: {
                     type: 'BarnetilleggInnhold',
+                    erFolkeregisterbarn: false,
                     begrunnelse: 'Barnet bor hos bruker.',
                     harForeldreAnsvar: true,
                     erFosterforelder: true,
@@ -539,6 +547,48 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByText('Forsørger brukeren ektefelle eller tilsvarende?')).toBeVisible();
     expect(screen.queryByText(/Har bruker faste utgifter/)).not.toBeInTheDocument();
     expect(screen.getByText('Oppgi dato for reduksjon av AAP')).toBeVisible();
+  });
+
+  it('viser hvilket barn hver barnetilleggsvurdering gjelder', async () => {
+    const user = userEvent.setup();
+    const barn = (navn: string, ident: string, erFolkeregisterbarn: boolean) => ({
+      fom: '2025-02-01',
+      vurdertIDenneBehandlingen: true,
+      tidligereVurderinger: [],
+      status: 'OPPFYLT' as const,
+      innhold: {
+        type: 'BarnetilleggInnhold' as const,
+        begrunnelse: `Begrunnelse for ${navn}`,
+        harForeldreAnsvar: true,
+        erFolkeregisterbarn,
+        navn,
+        ident,
+        fødselsdato: '2018-03-12',
+      },
+    });
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          avklaringsbehov: [
+            {
+              avklaringsbehovKode: '5009',
+              vurderinger: [barn('Kari Nordmann', '12345678901', true), barn('Ola Nordmann', '10987654321', false)],
+            },
+          ],
+        }}
+      />
+    );
+
+    expect(screen.getByText(/Kari Nordmann, 12345678901/)).toBeVisible();
+    expect(screen.getByText(/Ola Nordmann, 10987654321/)).toBeVisible();
+    expect(screen.getAllByText('Barn')).toHaveLength(2);
+    expect(screen.getByTitle('registrert barn 12345678901')).toBeInTheDocument();
+    expect(screen.getAllByTitle('manuelt barn ikon')).toHaveLength(1);
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Begrunnelse for Kari Nordmann')).toBeVisible();
+    expect(screen.getByText('Begrunnelse for Ola Nordmann')).toBeVisible();
   });
 
   it('viser krav og spørsmål for avslag etter § 11-27', async () => {
@@ -594,19 +644,19 @@ describe('Vilkårsoppsummering', () => {
     const user = userEvent.setup();
     customRender(
       <Vilkårsoppsummering
-        foreløpigBehandlingsutfall={{
-          tidligereVurderinger: [
-            {
-              periode: { fom: '2025-02-01', tom: '2025-12-31' },
-              utfall: 'POTENSIELT_OPPFYLT',
-              rettighetstype: 'BISTANDSBEHOV',
-            },
-          ],
-        }}
         vilkårsoppsummering={{
           avklaringsbehov: [
             {
               avklaringsbehovKode: '5053',
+              foreløpigBehandlingsutfall: {
+                tidligereVurderinger: [
+                  {
+                    periode: { fom: '2025-02-01', tom: '2025-12-31' },
+                    utfall: 'POTENSIELT_OPPFYLT',
+                    rettighetstype: 'BISTANDSBEHOV',
+                  },
+                ],
+              },
               vurderinger: [
                 {
                   status: null,
@@ -639,6 +689,17 @@ describe('Vilkårsoppsummering', () => {
             avklaringsbehov: [
               {
                 avklaringsbehovKode: '5012',
+                samordningGrunnlag: {
+                  ytelser: [
+                    {
+                      ytelseType: 'SYKEPENGER',
+                      periode: { fom: '2025-02-01', tom: '2025-03-31' },
+                      kilde: 'SPLEIS',
+                      gradering: 50,
+                    },
+                  ],
+                  feriePerioder: [],
+                } as unknown as SamordningGraderingOppsummeringGrunnlag,
                 vurderinger: [
                   {
                     fom: null,
@@ -656,20 +717,6 @@ describe('Vilkårsoppsummering', () => {
               },
             ],
           }}
-          samordningGrunnlag={
-            {
-              ytelser: [
-                {
-                  ytelseType: 'SYKEPENGER',
-                  periode: { fom: '2025-02-01', tom: '2025-03-31' },
-                  kilde: 'SPLEIS',
-                  gradering: 50,
-                },
-              ],
-              feriePerioder: [],
-              historiskeVurderinger: [],
-            } as unknown as SamordningGraderingGrunnlag
-          }
         />
       </SakContext>
     );
@@ -1066,7 +1113,6 @@ describe('Vilkårsoppsummering', () => {
 
     await åpnePerioder(user);
     expect(screen.getByText('Vurdert av Kari Saksbehandler, 10.03.2025')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Tidligere vurderinger' }));
 
     expect(screen.getByText('Tidligere vurdering.')).toBeVisible();
     expect(screen.getByText('Tidligere sykdomsvurdering.')).toBeVisible();
@@ -1115,7 +1161,7 @@ describe('Vilkårsoppsummering', () => {
     expect(() =>
       customRender(
         <Vilkårsinnhold
-          avklaringsbehov={{
+          kort={{
             avklaringsbehovKode: ukjentKode,
             vurderinger: [
               {
