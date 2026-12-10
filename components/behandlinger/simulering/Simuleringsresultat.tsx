@@ -41,11 +41,10 @@ const SimulertRad = ({ simulertPeriode }: { simulertPeriode: Simuleringsperiode 
     <>
       {simulertPeriode.utbetalinger.map((utbetaling, index) => {
         const differanse = utbetaling.nyttBeløp - utbetaling.tidligereUtbetalt;
-
         return (
           <Table.ExpandableRow
             key={index}
-            className={differanse > 0 ? styles.groenn : styles.roed}
+            className={differanse > 0 ? styles.groenn : differanse < 0 ? styles.roed : undefined}
             content={<Posteringsrad posteringer={utbetaling.posteringer} />}
           >
             <Table.DataCell>
