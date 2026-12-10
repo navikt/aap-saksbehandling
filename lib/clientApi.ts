@@ -286,6 +286,10 @@ export function clientHentLandkoderIso2() {
   return clientFetch<KodeverkResponse>('/api/kodeverk/landkoderiso2', 'GET');
 }
 
+export function clientHentPostnummer() {
+  return clientFetch<KodeverkResponse>('/api/kodeverk/postnummer', 'GET');
+}
+
 export async function clientSjekkTilgang(behandlingsreferanse: string, behovsKode: BehandlingsFlytAvklaringsbehovKode) {
   return clientFetch<TilgangResponse>(`${BASE_URL}/api/behandling/${behandlingsreferanse}/sjekk-tilgang`, 'POST', {
     kode: behovsKode,
