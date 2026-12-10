@@ -8,7 +8,7 @@ on:
 
 jobs:
   buildDevPullRequest:
-    uses: navikt/aap-workflows/.github/workflows/frontend-next-only-build-pnpm.yml@bdeeb1878af5b71410378c80fb1d2bb0daba68d9 # main
+    uses: navikt/aap-workflows/.github/workflows/frontend-next-only-build-pnpm.yml@a9942c7baa2c36159af56b6577ce29fdfe6a18d7 # main
     permissions:
       contents: read
       id-token: write

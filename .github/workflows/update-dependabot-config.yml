@@ -7,7 +7,7 @@ on:
 
 jobs:
   checkForConfigUpdate:
-    uses: navikt/aap-workflows/.github/workflows/dependabot-frontend-next-config-updater.yml@bdeeb1878af5b71410378c80fb1d2bb0daba68d9 # main
+    uses: navikt/aap-workflows/.github/workflows/dependabot-frontend-next-config-updater.yml@a9942c7baa2c36159af56b6577ce29fdfe6a18d7 # main
     permissions:
       contents: write
       id-token: write
