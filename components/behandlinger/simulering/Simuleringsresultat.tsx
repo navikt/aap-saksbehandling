@@ -40,7 +40,8 @@ const SimulertRad = ({ simulertPeriode }: { simulertPeriode: Simuleringsperiode 
   return (
     <>
       {simulertPeriode.utbetalinger.map((utbetaling, index) => {
-        const differanse = utbetaling.nyttBeløp - utbetaling.tidligereUtbetalt;
+        const differanse = utbetaling.nyttBeløp;
+        const nyttGrunnlag = utbetaling.tidligereUtbetalt + utbetaling.nyttBeløp;
         return (
           <Table.ExpandableRow
             key={index}
@@ -53,7 +54,7 @@ const SimulertRad = ({ simulertPeriode }: { simulertPeriode: Simuleringsperiode 
                 : `${new Dato(simulertPeriode.fom).formaterForFrontend()} - ${new Dato(simulertPeriode.tom).formaterForFrontend()}`}
             </Table.DataCell>
             <Table.DataCell align="right">{formaterTilNok(utbetaling.tidligereUtbetalt)}</Table.DataCell>
-            <Table.DataCell align="right">{formaterTilNok(utbetaling.nyttBeløp)}</Table.DataCell>
+            <Table.DataCell align="right">{formaterTilNok(nyttGrunnlag)}</Table.DataCell>
             <Table.DataCell align="right">{formaterTilNok(differanse)}</Table.DataCell>
             <Table.DataCell align="right">{utbetaling.utbetalesTil}</Table.DataCell>
           </Table.ExpandableRow>
@@ -72,11 +73,9 @@ export const Simuleringsresultat = ({ grunnlag }: Props) => {
     .flatMap((periode) => periode.utbetalinger)
     .reduce(
       (sum, utbetaling) => {
-        const differanse = utbetaling.nyttBeløp - utbetaling.tidligereUtbetalt;
-
         return {
-          ut: sum.ut + Math.max(differanse, 0),
-          tilbake: sum.tilbake + Math.min(differanse, 0),
+          ut: sum.ut + Math.max(utbetaling.nyttBeløp, 0),
+          tilbake: sum.tilbake + Math.min(utbetaling.nyttBeløp, 0),
         };
       },
       { ut: 0, tilbake: 0 }
