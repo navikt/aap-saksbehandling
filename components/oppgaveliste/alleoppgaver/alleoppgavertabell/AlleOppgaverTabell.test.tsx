@@ -163,7 +163,7 @@ describe('AlleOppgaverTabell', () => {
     expect(screen.queryByText('02.01.2026')).not.toBeInTheDocument();
   });
 
-  it('skal vise maksdato fra Arena i kolonnen Maksdato i ny sak etter opphør-kø', () => {
+  it('skal vise maksdato fra Arena i kolonnen Maksdato AAP i ny sak etter opphør-kø', () => {
     customRenderWithTildelOppgaveContext(
       <AlleOppgaverTabell
         oppgaver={[
@@ -186,7 +186,7 @@ describe('AlleOppgaverTabell', () => {
       false
     );
 
-    expect(screen.getByRole('button', { name: 'Maksdato' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Maksdato AAP' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Maksdato SP' })).not.toBeInTheDocument();
     expect(screen.getByText('02.01.2026')).toBeVisible();
     expect(screen.getByRole('columnheader', { name: 'Kravdato' })).toBeVisible();
@@ -211,7 +211,7 @@ describe('AlleOppgaverTabell', () => {
       false
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Maksdato' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Maksdato AAP' }));
     expect(setSortBy).toHaveBeenCalledWith('MAKSDATO_ARENA');
   });
 
@@ -240,10 +240,10 @@ describe('AlleOppgaverTabell', () => {
         false
       );
 
-    it('skal fortsatt vise Maksdato fra Arena i ny sak etter opphør-kø', () => {
+    it('skal fortsatt vise Maksdato AAP fra Arena i ny sak etter opphør-kø', () => {
       renderUtenMaksdatoFlagg(true);
 
-      expect(screen.getByRole('button', { name: 'Maksdato' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Maksdato AAP' })).toBeVisible();
       expect(screen.getByText('02.01.2026')).toBeVisible();
     });
 
