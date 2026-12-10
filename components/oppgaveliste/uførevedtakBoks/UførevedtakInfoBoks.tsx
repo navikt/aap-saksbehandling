@@ -1,7 +1,7 @@
 'use client';
 
 import { GavelSoundBlockIcon } from '@navikt/aksel-icons';
-import { BodyLong, BodyShort, Box, Button, Detail, HStack, Tag, VStack } from '@navikt/ds-react';
+import { BodyShort, Box, Button, Detail, HStack, Tag, VStack } from '@navikt/ds-react';
 import { UføreVedtakStatus } from 'lib/types/oppgaveTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { mapTilResultat } from 'lib/utils/oversettelser';
@@ -42,14 +42,14 @@ export const UførevedtakInfoBoks = ({ behandlingsReferanse, virkningsdato, resu
                 Vedtak om uføretrygd er fattet
               </BodyShort>
             </Tag>
-            <Box padding={'space-8'}>
-              <BodyLong size={'small'}>
-                <Detail textColor="subtle">Status</Detail>
-                {resultat && mapTilResultat(resultat)}
-                <Detail textColor="subtle">Virkningsdato</Detail>
-                {formaterDatoForFrontend(virkningsdato)}
-              </BodyLong>
-            </Box>
+            <VStack padding={'space-8'}>
+              <Detail textColor="subtle">Status</Detail>
+              <BodyShort size={'small'}>{resultat && mapTilResultat(resultat)}</BodyShort>
+            </VStack>
+            <VStack padding={'space-8'}>
+              <Detail textColor="subtle">Virkningsdato</Detail>
+              <BodyShort size={'small'}>{formaterDatoForFrontend(virkningsdato)}</BodyShort>
+            </VStack>
           </VStack>
           <Box borderWidth={'1'} borderColor={'neutral-subtle'} />
           {error && (
