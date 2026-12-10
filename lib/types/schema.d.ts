@@ -4948,6 +4948,119 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/dokumentinnhenting/paaminnelse/send': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.PurringLegeerklæringRequest'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': string;
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/dokumentinnhenting/paaminnelse/avbryt-automatisk-paaminnelse': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.PurringLegeerklæringRequest'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/dokumentinnhenting/paaminnelse/gjenoppta-automatisk-paaminnelse': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.PurringLegeerklæringRequest'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/dokumentinnhenting/paaminnelse': {
     parameters: {
       query?: never;
@@ -8046,6 +8159,9 @@ export interface components {
        * @enum {string}
        */
       behovstype: '5053';
+      kilder?:
+        | components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.saksbehandler.sykdomsvurderingbrev.Dokumentkilde'][]
+        | null;
       vurdering?: string | null;
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SøknadUtenlandsoppholdLøsning': {
@@ -8339,8 +8455,6 @@ export interface components {
       telefon?: string | null;
     };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingDto': {
-      bestillerNavIdent?: string | null;
-      bestillerNavn?: string | null;
       /** Format: uuid */
       dialogmeldingId?: string | null;
       /** @enum {string|null} */
@@ -8373,6 +8487,12 @@ export interface components {
       avbruttePåminnelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.AvbruttPåminnelseDto'][];
       kommendeMeldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.KommendeMeldingDto'][];
       meldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingMedDokumenterDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.PurringLegeerklæringRequest': {
+      /** Format: uuid */
+      behandlingsReferanse: string;
+      /** Format: uuid */
+      dialogmeldingPurringUUID: string;
     };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.UbesvarteForespørslerLegeerklæringResponse': {
       forespørsler: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingDto'][];
@@ -8962,6 +9082,7 @@ export interface components {
       vurdering?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.SykdomsvurderingForBrevVurderingDto'];
     };
     'no.nav.aap.behandlingsflyt.behandling.brev.SykdomsvurderingForBrevVurderingDto': {
+      kilder: components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.saksbehandler.sykdomsvurderingbrev.Dokumentkilde'][];
       vurdering?: string | null;
       vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
@@ -12599,12 +12720,8 @@ export interface components {
       person: components['schemas']['no.nav.aap.behandlingsflyt.drift.PersonDriftsinfo'];
       rettighetsperiode: components['schemas']['no.nav.aap.komponenter.type.Periode'];
       saksnummer: string;
-      /**
-       * @deprecated
-       * @description Saker hadde tidligere status, men de ble aldri satt til noe annet enn først OPPRETTET, og så noen millisekunder senere til UTREDES
-       * @enum {string}
-       */
-      status: 'UTREDES';
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'LØPENDE' | 'OPPRETTET' | 'UTREDES';
     };
     'no.nav.aap.behandlingsflyt.drift.SakTjenestePensjonYtelserDto': {
       forhold: components['schemas']['no.nav.aap.behandlingsflyt.drift.TjenestePensjonForholdDto'][];
@@ -14097,6 +14214,16 @@ export interface components {
        */
       tom?: string | null;
       yrkesskadeBegrunnelse?: string | null;
+    };
+    'no.nav.aap.behandlingsflyt.faktagrunnlag.saksbehandler.sykdomsvurderingbrev.Dokumentkilde': {
+      dokumentInfoId: string;
+      dokumentnavn: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      journalføringsdato: string;
+      journalpostId: string;
     };
     'no.nav.aap.behandlingsflyt.faktagrunnlag.saksbehandler.vedtakslengde.VedtakslengdeVurderingDto': {
       begrunnelse: string;
@@ -16989,12 +17116,8 @@ export interface components {
       opprettetTidspunkt: string;
       periode: components['schemas']['no.nav.aap.komponenter.type.Periode'];
       saksnummer: string;
-      /**
-       * @deprecated
-       * @description Saker hadde tidligere status, men de ble aldri satt til noe annet enn først OPPRETTET, og så noen millisekunder senere til UTREDES
-       * @enum {string}
-       */
-      status: 'UTREDES';
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'LØPENDE' | 'OPPRETTET' | 'UTREDES';
       søknadErTrukket?: boolean | null;
       /**
        * Format: date

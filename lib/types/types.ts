@@ -515,6 +515,8 @@ export type EtableringEierBrukerVirksomheten = EtableringEgenVirksomhetLøsningD
 export type SykdomBrevVurdering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.SykdomsvurderingForBrevVurderingDto'];
 
+export type Dokumentkilde = SykdomBrevVurdering['kilder'][number];
+
 export type LovvalgEØSLand =
   components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.lovvalgmedlemskap.LovvalgDto']['lovvalgsEØSLandEllerLandMedAvtale'];
 
