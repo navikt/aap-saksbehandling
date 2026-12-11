@@ -5,13 +5,12 @@ import styles from './BeOmOpplysninger.module.css';
 import { InnhentDokumentasjonSkjema } from '../innhentdokumentasjon/innhentdokumentasjonskjema/InnhentDokumentasjonSkjema';
 import { RelevanteDokumenter } from '../innhentdokumentasjon/relevantedokumenter/RelevanteDokumenter';
 import { useMeldingerFraDialog } from 'hooks/saksbehandling/SakMeldingerFraDialogHook';
-import { Behandlerdialog } from 'components/dialogmedbehandler/Behandlerdialog';
+import { Behandlerdialog } from 'components/behandlerdialog/Behandlerdialog';
 import { revalidateBehandlingPath } from 'lib/actions/actions';
 import { loggUmamiBehandlerdialogKlikk } from 'lib/utils/umami/behandlerdialog';
 
 export const BeOmOpplysninger = () => {
-  const { meldingerMedDokumentliste, kommendeMeldinger, isLoading, error, refetchDialogmeldingerClient } =
-    useMeldingerFraDialog();
+  const { meldinger, kommendeMeldinger, isLoading, error, refetchDialogmeldingerClient } = useMeldingerFraDialog();
   const params = useParamsMedType();
 
   const [visSkjema, oppdaterVisSkjema] = useState<boolean>(false);
@@ -29,7 +28,7 @@ export const BeOmOpplysninger = () => {
         <>
           <Behandlerdialog
             behandlingsreferanse={params.behandlingsreferanse}
-            meldingerMedDokumentliste={meldingerMedDokumentliste}
+            meldinger={meldinger}
             kommendeMeldinger={kommendeMeldinger}
             isLoading={isLoading}
             error={error}

@@ -4,11 +4,12 @@ import useSWR from 'swr';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { isError, isSuccess } from 'lib/utils/api';
 import { hentAlleDialogmeldingerMedDokumentIdPåSak } from 'lib/clientApi';
-import { KommendeMeldingDto, MeldingMedDokumenterDto } from 'lib/types/types';
 import { useRef } from 'react';
+import { AvbruttPåminnelseDto, KommendeMeldingDto, MeldingMedType } from 'lib/types/behandlerdialog';
 
 export function useMeldingerFraDialog(): {
-  meldingerMedDokumentliste?: MeldingMedDokumenterDto[];
+  meldinger?: MeldingMedType[];
+  avbruttePåminnelser?: AvbruttPåminnelseDto[];
   kommendeMeldinger?: KommendeMeldingDto[];
   isLoading: boolean;
   error?: string;
@@ -49,8 +50,27 @@ export function useMeldingerFraDialog(): {
 
   const response = isSuccess(data) ? data.data : undefined;
 
+  const avbruttePåminnelser = response?.avbruttePåminnelser.map((avbruttPåminnelse) => ({
+    dialogbobleType: 'AVBRUTT_PÅMINNELSE' as const,
+    melding: avbruttPåminnelse,
+  }));
+
+  const meldinger = response?.meldinger.map((melding) => ({
+    dialogbobleType: 'MELDING' as const,
+    melding: melding.melding,
+    dokumentIdListe: melding.dokumentIdListe,
+  }));
+
+  const sammenslåtteMeldinger = [...(meldinger ?? []), ...(avbruttePåminnelser ?? [])];
+
+  const meldingerSortertEtterTidspunkt = sammenslåtteMeldinger.sort((a, b) => {
+    const aTidspunkt = a.dialogbobleType === 'MELDING' ? a.melding.opprettetTidspunkt : a.melding.avbruttTidspunkt;
+    const bTidspunkt = b.dialogbobleType === 'MELDING' ? b.melding.opprettetTidspunkt : b.melding.avbruttTidspunkt;
+    return new Date(aTidspunkt).getTime() - new Date(bTidspunkt).getTime();
+  });
+
   return {
-    meldingerMedDokumentliste: response?.meldinger,
+    meldinger: meldingerSortertEtterTidspunkt,
     kommendeMeldinger: response?.kommendeMeldinger,
     isLoading,
     error: isError(data) ? data.apiException.message : undefined,
