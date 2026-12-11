@@ -241,7 +241,7 @@ export function mapTilSteggruppeTekst(steggruppe: string) {
     case 'AKTIVITETSPLIKT_11_9':
       return '§ 11-9 Aktivitetsplikt';
     case 'SØKNAD_UTENLANDSOPPHOLD':
-      return 'Søknad om å beholde AAP i utlandet';
+      return 'Vurder opphold';
     case 'UDEFINERT':
       return 'Udefinert';
     case 'OPPHOLDSKRAV':

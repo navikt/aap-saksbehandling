@@ -146,7 +146,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   return (
     <VilkårskortMedFormOgMellomlagring
-      heading="Søknad om å beholde AAP i utlandet"
+      heading="§ 11-3 tredje ledd Søknad om å beholde AAP i utlandet"
       steg="VURDER_SØKNAD_UTENLANDSOPPHOLD"
       vilkårTilhørerNavKontor={true}
       onSubmit={handleSubmit}
@@ -192,12 +192,12 @@ export const VurderSøknadUtenlandsopphold = ({
               <RadioGroupWrapper
                 name="årsak"
                 control={form.control}
-                label="Hva er årsaken til opprettelsen?"
+                label="Gjelder dette et nytt opphold?"
                 rules={{ required: 'Du må velge årsak' }}
                 readOnly={formReadOnly}
               >
-                <Radio value="NYTT">Registrer et nytt opphold</Radio>
-                <Radio value="ENDRE">Endre på eksisterende opphold</Radio>
+                <Radio value="NYTT">Ja, registrer nytt opphold</Radio>
+                <Radio value="ENDRE">Nei, endre tidligere opphold</Radio>
               </RadioGroupWrapper>
             )}
 
@@ -216,7 +216,7 @@ export const VurderSøknadUtenlandsopphold = ({
                 <RadioGroupWrapper
                   name="utfall"
                   control={form.control}
-                  label="Er oppholdet godkjent?"
+                  label="Får brukeren AAP ved oppholdet i utlandet?"
                   description={
                     <Veiledning
                       defaultOpen={false}
@@ -236,10 +236,10 @@ export const VurderSøknadUtenlandsopphold = ({
                   rules={{ validate: (_, verdier) => validerUtfall(verdier) }}
                   readOnly={formReadOnly}
                 >
-                  <Radio value="GODKJENT">Ja, godkjent</Radio>
-                  <Radio value="UNDERKJENT">Nei, ikke godkjent</Radio>
-                  <Radio value="DELVIS_GODKJENT">Delvis godkjent</Radio>
-                  <Radio value="SKAL_IKKE_VURDERES">Skal ikke vurderes</Radio>
+                  <Radio value="GODKJENT">Ja, for hele perioden</Radio>
+                  <Radio value="DELVIS_GODKJENT">Ja, for deler av perioden</Radio>
+                  <Radio value="UNDERKJENT">Nei</Radio>
+                  <Radio value="SKAL_IKKE_VURDERES">Skal ikke vurderes (brukeren får ikke brev)</Radio>
                 </RadioGroupWrapper>
 
                 {visGodkjente && (
@@ -248,6 +248,12 @@ export const VurderSøknadUtenlandsopphold = ({
                     liste="godkjente"
                     vedtattePerioder={vedtattePerioder}
                     readOnly={formReadOnly}
+                  />
+                )}
+                {utfall && (
+                  <DagerGodkjentPerKalenderår
+                    godkjentePerioder={[...vedtatteGodkjentePerioder, ...nyeGodkjente]}
+                    nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
                   />
                 )}
                 {visUnderkjente && (
@@ -259,13 +265,7 @@ export const VurderSøknadUtenlandsopphold = ({
                   />
                 )}
 
-                {utfall && (
-                  <DagerGodkjentPerKalenderår
-                    godkjentePerioder={[...vedtatteGodkjentePerioder, ...nyeGodkjente]}
-                    nyePerioder={[...nyeGodkjente, ...nyeUnderkjente]}
-                  />
-                )}
-
+                {/* TODO: ikke vis ved "Skal ikke vurderes" (backend) */}
                 {begrunnelse}
               </>
             )}

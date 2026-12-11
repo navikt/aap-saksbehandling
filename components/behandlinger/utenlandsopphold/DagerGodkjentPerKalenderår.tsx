@@ -30,7 +30,7 @@ export const DagerGodkjentPerKalenderår = ({ godkjentePerioder, nyePerioder }: 
         const dager = antallDagerIKalenderår(godkjentePerioder, år);
         return (
           <VStack key={år} gap="space-8">
-            <Box background="success-soft" borderRadius="12" padding="space-16">
+            <Box background="success-moderateA" borderRadius="12" padding="space-16">
               <HStack justify="space-between">
                 <Label as="p">Antall dager godkjent i {år}</Label>
                 <BodyShort>{dager} dager</BodyShort>

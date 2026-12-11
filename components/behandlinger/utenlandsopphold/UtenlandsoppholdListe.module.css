@@ -1,0 +1,7 @@
+.godkjentIkon {
+  color: var(--ax-text-success-decoration);
+}
+
+.avslåttIkon {
+  color: var(--ax-text-danger-decoration);
+}
