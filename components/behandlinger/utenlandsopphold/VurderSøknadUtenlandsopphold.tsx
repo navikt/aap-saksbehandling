@@ -265,7 +265,6 @@ export const VurderSøknadUtenlandsopphold = ({
                   />
                 )}
 
-                {/* TODO: ikke vis ved "Skal ikke vurderes" (backend) */}
                 {begrunnelse}
               </>
             )}
