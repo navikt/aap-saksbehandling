@@ -2,34 +2,24 @@
 
 import { VedtattStudentVurderinger } from 'components/behandlinger/sykdom/student/studentvurdering/VedtattStudentVurderinger';
 import { tilStudentvurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/innholdAdaptere';
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const StudentOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'StudentInnhold' ? (
-        <VedtattStudentVurderinger vurdering={tilStudentvurdering(periode.innhold, periode)} />
+export const StudentOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold, meta) =>
+      innhold.type === 'StudentInnhold' ? (
+        <VedtattStudentVurderinger vurdering={tilStudentvurdering(innhold, meta)} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'StudentInnhold' ? (
-              <VedtattStudentVurderinger vurdering={tilStudentvurdering(tidligere.innhold, tidligere)} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

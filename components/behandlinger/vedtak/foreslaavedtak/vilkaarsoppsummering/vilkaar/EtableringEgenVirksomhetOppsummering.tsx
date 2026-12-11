@@ -1,13 +1,10 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
+import type { AvklaringsbehovVurdering, EtableringEgenVirksomhetInnhold } from 'lib/types/vilkaarsoppsummering';
 import { VStack } from '@navikt/ds-react';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { EtableringEgenVirksomhetInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { getJaNeiEllerIkkeBesvart } from 'lib/utils/form';
 
@@ -20,6 +17,11 @@ const eierskapTekst: Record<NonNullable<EtableringEgenVirksomhetInnhold['brukerE
   EIER_MINST_50_PROSENT: 'Ja, bruker eier minst 50% av virksomheten',
   EIER_MINST_50_PROSENT_MED_FLER: 'Ja, bruker eier minst 50% av virksomheten sammen med andre',
   NEI: 'Nei',
+};
+
+const faseTekst: Record<NonNullable<EtableringEgenVirksomhetInnhold['fase']>, string> = {
+  UTVIKLING: 'Utvikling',
+  OPPSTART: 'Oppstart',
 };
 
 const EtableringEgenVirksomhetDetaljer = ({ innhold, fom }: DetaljerProps) => (
@@ -49,7 +51,9 @@ const EtableringEgenVirksomhetDetaljer = ({ innhold, fom }: DetaljerProps) => (
         svar={getJaNeiEllerIkkeBesvart(innhold.kanFøreTilSelvforsørget)}
       />
     )}
-    {innhold.fase != null && <SpørsmålOgSvar spørsmål="Hvilken fase er virksomheten i?" svar={innhold.fase} />}
+    {innhold.fase != null && (
+      <SpørsmålOgSvar spørsmål="Hvilken fase er virksomheten i?" svar={faseTekst[innhold.fase]} />
+    )}
     {innhold.fase === 'OPPSTART' && innhold.erRegistrertINødvendigeOffentligeRegister != null && (
       <SpørsmålOgSvar
         spørsmål="Er det dokumentert at virksomheten er registrert i de nødvendige offentlige registrene"
@@ -63,24 +67,16 @@ interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const EtableringEgenVirksomhetOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
-        <EtableringEgenVirksomhetDetaljer innhold={periode.innhold} fom={periode.fom} />
+export const EtableringEgenVirksomhetOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold, meta) =>
+      innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
+        <EtableringEgenVirksomhetDetaljer innhold={innhold} fom={meta.fom} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
-              <EtableringEgenVirksomhetDetaljer innhold={tidligere.innhold} fom={tidligere.fom} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

@@ -1,13 +1,12 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
-import { VStack } from '@navikt/ds-react';
+import type { AvklaringsbehovVurdering, BarnetilleggInnhold } from 'lib/types/vilkaarsoppsummering';
+import { BodyShort, Box, Detail, HStack, VStack } from '@navikt/ds-react';
+import { ChildEyesIcon, QuestionmarkDiamondIcon } from '@navikt/aksel-icons';
+import { kalkulerAlder } from 'components/behandlinger/alder/Alder';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { BarnetilleggInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { getJaEllerNei } from 'lib/utils/form';
 
@@ -18,10 +17,7 @@ interface DetaljerProps {
 
 const BarnetilleggDetaljer = ({ innhold, fom }: DetaljerProps) => (
   <VStack gap="space-20">
-    <SpørsmålOgSvar
-      spørsmål="Vurder om brukeren har rett til barnetillegg for dette barnet"
-      svar={innhold.begrunnelse}
-    />
+    <SpørsmålOgSvar spørsmål="Vurder om brukeren har rett til barnetillegg" svar={innhold.begrunnelse} />
     {innhold.erFosterforelder != null && (
       <SpørsmålOgSvar
         spørsmål="Har fosterhjemsordningen vart i to år eller er den av varig karakter?"
@@ -47,24 +43,68 @@ interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const BarnetilleggOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'BarnetilleggInnhold' ? (
-        <BarnetilleggDetaljer innhold={periode.innhold} fom={periode.fom} />
+type Periode = AvklaringsbehovVurdering['vurderinger'][number];
+
+const barnNøkkel = ({ innhold }: Periode): string =>
+  innhold.type === 'BarnetilleggInnhold' ? (innhold.ident ?? `${innhold.navn}|${innhold.fødselsdato}`) : '';
+
+/** Navn, ident og alder på samme format som i barnetillegg-steget. */
+const barnTekst = (innhold: BarnetilleggInnhold): string => {
+  const navnOgIdent = [innhold.navn ?? 'Ukjent navn', innhold.ident].filter(Boolean).join(', ');
+  const alder = innhold.fødselsdato ? kalkulerAlder(new Date(innhold.fødselsdato)) : 'Ukjent fødselsdato';
+  return `${navnOgIdent} (${alder})`;
+};
+
+const BarnOverskrift = ({ innhold }: { innhold: BarnetilleggInnhold }) => (
+  <Box background="neutral-soft" padding="space-12" borderRadius="12">
+    <HStack gap="space-8" align="center" wrap={false}>
+      {innhold.erFolkeregisterbarn ? (
+        <ChildEyesIcon title={`registrert barn ${innhold.ident ?? ''}`.trim()} fontSize="2rem" />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
+        <QuestionmarkDiamondIcon title="manuelt barn ikon" fontSize="2rem" />
       )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'BarnetilleggInnhold' ? (
-              <BarnetilleggDetaljer innhold={tidligere.innhold} fom={tidligere.fom} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+      <VStack gap="space-4">
+        <Detail textColor="subtle">Barn</Detail>
+        <BodyShort size="small" weight="semibold">
+          {barnTekst(innhold)}
+        </BodyShort>
+        {innhold.fødselsdato && (
+          <BodyShort size="small">Født: {formaterDatoForFrontend(innhold.fødselsdato)}</BodyShort>
+        )}
+      </VStack>
+    </HStack>
+  </Box>
+);
+
+/** Samler periodene per barn under én overskrift med barnets identitet. */
+export const BarnetilleggOppsummering = ({ kort }: Props) => {
+  const perBarn = new Map<string, Periode[]>();
+  for (const periode of kort.vurderinger) {
+    const nøkkel = barnNøkkel(periode);
+    perBarn.set(nøkkel, [...(perBarn.get(nøkkel) ?? []), periode]);
+  }
+
+  return (
+    <VStack gap="space-16">
+      {[...perBarn].map(([nøkkel, perioder]) => {
+        const førsteInnhold = perioder[0].innhold;
+        return (
+          <VStack key={nøkkel} gap="space-8">
+            {førsteInnhold.type === 'BarnetilleggInnhold' && <BarnOverskrift innhold={førsteInnhold} />}
+            <PerioderMedTidligereVurderinger
+              kort={kort}
+              perioder={perioder}
+              visInnhold={(innhold, { fom }) =>
+                innhold.type === 'BarnetilleggInnhold' ? (
+                  <BarnetilleggDetaljer innhold={innhold} fom={fom} />
+                ) : (
+                  <Begrunnelse innhold={innhold} />
+                )
+              }
+            />
+          </VStack>
+        );
+      })}
+    </VStack>
+  );
+};

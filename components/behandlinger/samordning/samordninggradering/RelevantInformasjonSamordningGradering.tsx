@@ -3,7 +3,7 @@ import { Periode, SamordningGraderingGrunnlag } from 'lib/types/types';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
 interface Props {
-  grunnlag: SamordningGraderingGrunnlag;
+  grunnlag: Pick<SamordningGraderingGrunnlag, 'mottarSykepenger' | 'feriePerioder' | 'ferieDager'>;
 }
 
 export const RelevantInformasjonSamordningGradering = ({ grunnlag }: Props) => {
@@ -29,8 +29,8 @@ export const RelevantInformasjonSamordningGradering = ({ grunnlag }: Props) => {
           </BodyShort>
 
           <List size={'small'}>
-            {feriePerioder.map((periode, index) => (
-              <List.Item key={index}>{formaterFeriePerioder(periode)}</List.Item>
+            {feriePerioder.map((periode) => (
+              <List.Item key={`${periode.fom}|${periode.tom}`}>{formaterFeriePerioder(periode)}</List.Item>
             ))}
           </List>
         </VStack>

@@ -11,6 +11,13 @@ type Props = {
   brukerRettPåAAP: boolean | undefined | null;
 };
 
+const vedtakResultatTekst: Record<NonNullable<OvergangUføreVedtakResultat>, string> = {
+  NEI: 'Nei',
+  JA_INNVILGET_FULL: 'Ja, brukeren har fått innvilget full uføretrygd',
+  JA_INNVILGET_GRADERT: 'Ja, brukeren har fått innvilget gradert uføretrygd',
+  JA_AVSLAG: 'Ja, brukeren har fått avslag på uføretrygd',
+};
+
 export const OvergangUforeTidligereVurdering = ({
   fraDato,
   begrunnelse,
@@ -26,7 +33,7 @@ export const OvergangUforeTidligereVurdering = ({
       {brukerHarFåttVedtakOmUføretrygd && (
         <SpørsmålOgSvar
           spørsmål="Har brukeren fått vedtak på søknaden om uføretrygd?"
-          svar={brukerHarFåttVedtakOmUføretrygd}
+          svar={vedtakResultatTekst[brukerHarFåttVedtakOmUføretrygd]}
         />
       )}
       {/*TODO: Denne ser ikke helt riktig ut. Skal spørsmålet under vises kun når brukerRettPåAAP er false? Og ikke vises når brukerRettPåAAP er false?*/}

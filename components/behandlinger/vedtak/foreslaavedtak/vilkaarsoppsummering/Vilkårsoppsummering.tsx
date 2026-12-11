@@ -3,16 +3,13 @@
 import { Heading, VStack } from '@navikt/ds-react';
 import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
 import { VilkårsoppsummeringKort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/VilkaarsoppsummeringKort';
-import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
 import type { Vilkårsoppsummering as VilkårsoppsummeringType } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
   vilkårsoppsummering?: VilkårsoppsummeringType;
-  foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
-  samordningGrunnlag?: SamordningGraderingGrunnlag;
 }
 
-export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlingsutfall, samordningGrunnlag }: Props) => {
+export const Vilkårsoppsummering = ({ vilkårsoppsummering }: Props) => {
   if (!vilkårsoppsummering?.avklaringsbehov.length) {
     return null;
   }
@@ -23,13 +20,9 @@ export const Vilkårsoppsummering = ({ vilkårsoppsummering, foreløpigBehandlin
         Vilkårsvurdering
       </Heading>
       <VStack gap="space-8">
-        {vilkårsoppsummering.avklaringsbehov.map((avklaringsbehov, index) => (
-          <VilkårsoppsummeringKort key={index} avklaringsbehovVurdering={avklaringsbehov} nummer={index + 1}>
-            <Vilkårsinnhold
-              avklaringsbehov={avklaringsbehov}
-              foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
-              samordningGrunnlag={samordningGrunnlag}
-            />
+        {vilkårsoppsummering.avklaringsbehov.map((kort, index) => (
+          <VilkårsoppsummeringKort key={kort.avklaringsbehovKode} kort={kort} nummer={index + 1}>
+            <Vilkårsinnhold kort={kort} />
           </VilkårsoppsummeringKort>
         ))}
       </VStack>
