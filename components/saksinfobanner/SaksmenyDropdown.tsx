@@ -116,6 +116,8 @@ export const SaksmenyDropdown = ({
 
   const avslag11_27Enable = useFeatureFlag('Avslag11_27');
 
+  const visKlarTilBehandlingMarkering = useFeatureFlag('KlarTilBehandlingMarkering');
+
   const visValgForAvslag1127 =
     avslag11_27Enable &&
     behandlingErIkkeIverksatt &&
@@ -160,19 +162,22 @@ export const SaksmenyDropdown = ({
               Vurder § 22-13 syvende ledd
             </ActionMenu.Item>
           )}
-          {visValgForÅSetteMarkering && (
-            <ActionMenu.Sub>
-              <ActionMenu.SubTrigger>Marker behandlingen</ActionMenu.SubTrigger>
-              <ActionMenu.SubContent>
-                <Detail className={styles.markeringDetail}> Marker behandlingen med</Detail>
-                {markeringer.map(({ type, tekst, ikon }) => (
-                  <ActionMenu.Item key={type} onClick={() => settAktivMarkeringType(type)} icon={ikon}>
-                    {tekst}
-                  </ActionMenu.Item>
-                ))}
-              </ActionMenu.SubContent>
-            </ActionMenu.Sub>
-          )}
+          {visValgForÅSetteMarkering &&
+            (visKlarTilBehandlingMarkering ? (
+              <ActionMenu.Sub>
+                <ActionMenu.SubTrigger>Marker behandlingen</ActionMenu.SubTrigger>
+                <ActionMenu.SubContent>
+                  <Detail className={styles.markeringDetail}> Marker behandlingen med</Detail>
+                  {markeringer.map(({ type, tekst, ikon }) => (
+                    <ActionMenu.Item key={type} onClick={() => settAktivMarkeringType(type)} icon={ikon}>
+                      {tekst}
+                    </ActionMenu.Item>
+                  ))}
+                </ActionMenu.SubContent>
+              </ActionMenu.Sub>
+            ) : (
+              <ActionMenu.Item onClick={() => settAktivMarkeringType('HASTER')}>Marker som haster</ActionMenu.Item>
+            ))}
           {visValgForAvslag1127 && (
             <ActionMenu.Item onClick={() => settVisAvslag1127Modal(true)}>Vurder avslag § 11-27</ActionMenu.Item>
           )}
