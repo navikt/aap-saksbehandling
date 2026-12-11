@@ -629,6 +629,7 @@ export interface paths {
             | 'BEHANDLINGSTYPE'
             | 'BEHANDLING_OPPRETTET'
             | 'HASTEMARKERT_DATO'
+            | 'KRAVDATO_ARENA'
             | 'MAKSDATO_ARENA'
             | 'MAKSDATO_SP'
             | 'OPPRETTET_TIDSPUNKT'
@@ -1984,6 +1985,7 @@ export interface components {
        */
       hendelsesTidspunkt: string;
       mottattDokumenter: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.MottattDokumentDto'][];
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto'];
       /**
        * Format: date-time
        * @example 2025-04-01T12:30:00
@@ -2169,6 +2171,19 @@ export interface components {
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
+    };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.TilbakekrevingsbehandlingOppdatertHendelse': {
       /** @enum {string} */
       behandlingStatus:
@@ -2327,6 +2342,19 @@ export interface components {
       /** @enum {string} */
       dokumentType: 'DIALOGMELDING' | 'LEGEERKLÆRING';
     };
+    'no.nav.aap.oppgave.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
+    };
     'no.nav.aap.oppgave.OppdaterPåminnelseRequest': {
       påminnelseAvbrutt?: boolean | null;
       /**
@@ -2457,7 +2485,7 @@ export interface components {
       )[];
       beskrivelse: string;
       ekskluderteEnheter: string[];
-      ekskluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      ekskluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
       endretAv?: string | null;
       /**
        * Format: date-time
@@ -2467,7 +2495,7 @@ export interface components {
       /** Format: int64 */
       id: number;
       inkluderteEnheter: string[];
-      inkluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      inkluderteMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
       navn: string;
       opprettetAv: string;
       /**
@@ -2482,7 +2510,7 @@ export interface components {
       /** @enum {string} */
       filtermodus: 'EKSKLUDER' | 'INKLUDER';
       /** @enum {string} */
-      type: 'AVSLAG_11_5' | 'HASTER';
+      type: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
     };
     'no.nav.aap.oppgave.drift.OppgaveDriftsinfoDTO': {
       avklaringsbehovKode: string;
@@ -2674,19 +2702,7 @@ export interface components {
       behandlingOpprettet: string;
       behandlingskontekst: components['schemas']['no.nav.aap.oppgave.BehandlingskontekstResponse'];
       gjenståendeSykedager?: components['schemas']['no.nav.aap.oppgave.GjenståendeSykedagerDto'];
-      nySakEtterOpphørArena?: {
-        erKantIKant: boolean;
-        /**
-         * Format: date
-         * @example 2025-04-01
-         */
-        kravFradato?: string | null;
-        /**
-         * Format: date
-         * @example 2025-04-01
-         */
-        maksdato: string;
-      } | null;
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.oppgave.NySakEtterOpphørArenaDto'];
       oppgaveMetadata: components['schemas']['no.nav.aap.oppgave.liste.OppgaveMetadataResponse'];
       oppgavelisteTags: components['schemas']['no.nav.aap.oppgave.liste.OppgavelisteTagsResponse'];
       personOgEnhet: components['schemas']['no.nav.aap.oppgave.liste.PersonOgEnhetResponse'];
@@ -2718,6 +2734,7 @@ export interface components {
         | 'BEHANDLINGSTYPE'
         | 'BEHANDLING_OPPRETTET'
         | 'HASTEMARKERT_DATO'
+        | 'KRAVDATO_ARENA'
         | 'MAKSDATO_ARENA'
         | 'MAKSDATO_SP'
         | 'OPPRETTET_TIDSPUNKT'
@@ -2838,7 +2855,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
       opprettetAv?: string | null;
       opprettetAvNavn?: string | null;
       /**
@@ -2853,7 +2870,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
       opprettetAv: string;
       opprettetAvNavn?: string | null;
       /**
@@ -2867,7 +2884,7 @@ export interface components {
       /** @enum {string|null} */
       hendelseType?: 'FJERNET' | 'OPPRETTET' | null;
       /** @enum {string} */
-      markeringType: 'AVSLAG_11_5' | 'HASTER';
+      markeringType: 'AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING';
     };
     'no.nav.aap.oppgave.mottattdokument.DokumenterLestDto': {
       /** Format: uuid */
@@ -2892,7 +2909,7 @@ export interface components {
       erPåVent: boolean;
       personNavn?: string | null;
       reservertAvIdent?: string | null;
-      typeMarkeringer: ('AVSLAG_11_5' | 'HASTER')[];
+      typeMarkeringer: ('AVSLAG_11_5' | 'HASTER' | 'KLAR_TIL_BEHANDLING')[];
     };
     'no.nav.aap.oppgave.søk.SøkRequest': {
       søketekst: string;
