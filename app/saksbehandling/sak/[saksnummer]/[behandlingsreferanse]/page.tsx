@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { isError } from 'lib/utils/api';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 const Page = async (props: { params: Promise<{ saksnummer: string; behandlingsreferanse: string }> }) => {
   const { saksnummer, behandlingsreferanse } = await props.params;
@@ -14,7 +15,8 @@ const Page = async (props: { params: Promise<{ saksnummer: string; behandlingsre
   }
 
   const skalHoppeOverVurdertGruppe =
-    unleashService.isEnabled('NyBeslutterKomponent') && flyt.data.aktivtSteg === 'FATTE_VEDTAK';
+    skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.data.visning.typeBehandling) &&
+    flyt.data.aktivtSteg === 'FATTE_VEDTAK';
 
   /**
    * vurdertGruppe er første manuelle vurdering som har blitt gjort som skal totrinnsvurderes.

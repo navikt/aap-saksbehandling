@@ -39,6 +39,7 @@ import { KlagebehandlingNay } from '../behandlinger/klage/klagebehandlingnay/Kla
 import { Rettighetsperiode } from '../behandlinger/rettighetsperiode/Rettighetsperiode';
 import { StartBehandling } from '../behandlinger/startbehandling/StartBehandling';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 interface Props {
   behandlingsreferanse: string;
@@ -48,7 +49,9 @@ interface Props {
 }
 
 export const OppgaveKolonne = async ({ behandlingsreferanse, aktivGruppe, className, flyt }: Props) => {
-  const skalViseBeslutterIVedtak = unleashService.isEnabled('NyBeslutterKomponent') && aktivGruppe === 'FATTE_VEDTAK';
+  const skalViseBeslutterIVedtak =
+    skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
+    aktivGruppe === 'FATTE_VEDTAK';
 
   return (
     <section className={className}>

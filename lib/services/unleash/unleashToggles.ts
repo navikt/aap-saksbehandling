@@ -40,5 +40,5 @@ export const mockedFlags: Flags = {
   UtenlandsoppholdBehandling: true,
   VilkaarsoppsummeringForeslaaVedtak: true,
   SimuleringStegFrontend: true,
-  NyBeslutterKomponent: true,
+  NyBeslutterKomponent: false,
 };

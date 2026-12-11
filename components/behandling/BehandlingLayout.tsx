@@ -27,6 +27,7 @@ import { SaksinfoBanner } from 'components/saksinfobanner/SaksinfoBanner';
 import { StegGruppeIndikatorAksel } from 'components/steggruppeindikator/StegGruppeIndikatorAksel';
 import { ToTrinnsvurderingMedDataFetching } from 'components/totrinnsvurdering/ToTrinnsvurderingMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 interface Props {
   saksnummer: string;
@@ -37,7 +38,6 @@ interface Props {
 export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, children }: Props) => {
   const behandling = await hentBehandling(behandlingsreferanse);
   const vedtaksperiodeBeslutterEnabled = unleashService.isEnabled('VedtaksperiodeBeslutter');
-  const nyBeslutterKomponentEnabled = unleashService.isEnabled('NyBeslutterKomponent');
 
   if (isError(behandling)) {
     return (
@@ -75,6 +75,11 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
       </VStack>
     );
   }
+
+  const nyBeslutterKomponentEnabled = skalBrukeNyBeslutter(
+    unleashService.isEnabled('NyBeslutterKomponent'),
+    flytResponse.data.visning.typeBehandling
+  );
 
   // Beslutter vises sammen med vedtak, selv om FATTE_VEDTAK fortsatt er aktivt steg i backend
   const stegGrupperSomSkalVises: StegGruppe[] = flytResponse.data.flyt

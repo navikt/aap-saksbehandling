@@ -4,6 +4,7 @@ import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
 import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
 
 interface Props {
@@ -12,7 +13,9 @@ interface Props {
 }
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
-  const skalViseBeslutter = unleashService.isEnabled('NyBeslutterKomponent') && flyt.aktivtSteg === 'FATTE_VEDTAK';
+  const skalViseBeslutter =
+    skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
+    flyt.aktivtSteg === 'FATTE_VEDTAK';
   const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && !skalViseBeslutter;
 
   return (
