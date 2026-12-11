@@ -30,8 +30,8 @@ describe('byggKelvinURL', () => {
   });
 
   test('lenker til unntaksvurdering med Arena-saksnummer og behandlingsreferanse for § 11-12-oppgaver', () => {
-    const url = byggKelvinURL({ ...kontekst, behandlingstype: 'ARENA_UNNTAK_11_12', saksnummer: '202412345' });
-    expect(url).toBe('/unntaksvurdering/202412345/123e4567-e89b-12d3-a456-426614174000');
+    const url = byggKelvinURL({ ...kontekst, behandlingstype: 'ARENA_UNNTAK_11_12', saksnummer: '2024-12345' });
+    expect(url).toBe('/unntaksvurdering/2024-12345/123e4567-e89b-12d3-a456-426614174000');
   });
 
   test('feiler for § 11-12-oppgaver uten saksnummer', () => {
