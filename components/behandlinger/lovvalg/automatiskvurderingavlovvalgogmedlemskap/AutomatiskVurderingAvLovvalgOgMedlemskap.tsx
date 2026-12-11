@@ -4,7 +4,7 @@ import { Accordion, Button, Detail, HStack, VStack } from '@navikt/ds-react';
 import { VilkårsKort } from 'components/vilkaarskort/Vilkårskort';
 import { DelvurderingForKrav } from 'lib/types/types';
 import { formaterDatoForFrontend } from 'lib/utils/date';
-import { TilhørighetsVurderingTabeller } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/TilhørighetsVurderingTabeller';
+import { TilhørighetsVurderingTabeller } from 'components/behandlinger/lovvalg-og-forutgaaende/TilhørighetsVurderingTabeller';
 import { Dispatch, SetStateAction } from 'react';
 import { Alert } from 'components/alert/Alert';
 

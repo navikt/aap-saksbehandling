@@ -264,6 +264,10 @@ export type UtbetalingOgSimuleringGrunnlag =
   components['schemas']['no.nav.aap.utbetal.simulering.UtbetalingOgSimuleringDto'];
 export type SimulertUtbetaling = components['schemas']['no.nav.aap.utbetal.simulering.SimulertUtbetalingDto'];
 
+export type SimuleringGrunnlag = ResponseOfGet<'/api/behandling/{referanse}/utbetaling/simulering/v2'>;
+export type Simuleringsperiode = SimuleringGrunnlag['perioder'][number];
+export type Postering = Simuleringsperiode['utbetalinger'][number]['posteringer'][number];
+
 // Behandling
 export type DetaljertBehandling = components['schemas']['no.nav.aap.behandlingsflyt.flyt.DetaljertBehandlingDTO'];
 export type ForenkletBehandling = components['schemas']['no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO'];
@@ -465,6 +469,9 @@ export type AutomatiskLovvalgOgMedlemskapVurdering =
 
 export type DelvurderingForKrav =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.lovvalgmedlemskap.grunnlag.DelvurderingForKravResponse'];
+
+export type ForutgåendeDelvurderingForKrav =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.ForutgåendeDelvurderingForKravResponse'];
 
 export type tilhørighetVurdering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilk\u00E5r.medlemskap.Tilh\u00F8righetVurdering'];

@@ -4,36 +4,6 @@
   z-index: 10;
 }
 
-.kelvinTitle {
-  position: relative;
-  display: inline-block;
-}
-
-.kelvinTitle::before {
-  position: absolute;
-  top: -0.3rem;
-  left: -0.7rem;
-  width: 1.7rem;
-  height: 1.7rem;
-  transform: rotate(-45deg);
-  background-image: url('/nissehatt.svg');
-  background-size: contain;
-  background-repeat: no-repeat;
-  content: '';
-  pointer-events: none;
-}
-
-.christmasLights {
-  flex: 1 1 0;
-  min-width: 0;
-  align-self: stretch;
-  background-image: url('/xmas.svg');
-  background-repeat: repeat-x;
-  background-size: auto 100%;
-  background-position: left -3px;
-  pointer-events: none;
-}
-
 .kelvinAppHeaderSearchResult {
   border-top: 1px solid var(--ax-neutral-100);
   padding-bottom: var(--ax-space-12);
