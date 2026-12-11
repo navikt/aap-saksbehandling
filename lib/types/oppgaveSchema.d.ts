@@ -115,6 +115,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/oppdater-arena-1112-oppgaver': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['no.nav.aap.oppgave.unntaksvurdering.Vurdering1112OppdatertHendelse'];
+        };
+      };
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content?: never;
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/oppdater-paaminnelse': {
     parameters: {
       query?: never;
@@ -629,6 +666,7 @@ export interface paths {
             | 'BEHANDLINGSTYPE'
             | 'BEHANDLING_OPPRETTET'
             | 'HASTEMARKERT_DATO'
+            | 'KRAVDATO_ARENA'
             | 'MAKSDATO_ARENA'
             | 'MAKSDATO_SP'
             | 'OPPRETTET_TIDSPUNKT'
@@ -1984,6 +2022,7 @@ export interface components {
        */
       hendelsesTidspunkt: string;
       mottattDokumenter: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.MottattDokumentDto'][];
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto'];
       /**
        * Format: date-time
        * @example 2025-04-01T12:30:00
@@ -2169,6 +2208,19 @@ export interface components {
         | 'TILBAKEKREVING_HENDELSE'
         | 'UFØRE_VEDTAK_HENDELSE';
     };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
+    };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.TilbakekrevingsbehandlingOppdatertHendelse': {
       /** @enum {string} */
       behandlingStatus:
@@ -2274,6 +2326,7 @@ export interface components {
       behandlingstype:
         | 'AKTIVITETSPLIKT'
         | 'AKTIVITETSPLIKT_11_9'
+        | 'ARENA_UNNTAK_11_12'
         | 'DOKUMENT_HÅNDTERING'
         | 'FORDELING'
         | 'FØRSTEGANGSBEHANDLING'
@@ -2326,6 +2379,19 @@ export interface components {
     'no.nav.aap.oppgave.HarMottattDokument': {
       /** @enum {string} */
       dokumentType: 'DIALOGMELDING' | 'LEGEERKLÆRING';
+    };
+    'no.nav.aap.oppgave.NySakEtterOpphørArenaDto': {
+      erKantIKant: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      kravFradato?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      maksdato: string;
     };
     'no.nav.aap.oppgave.OppdaterPåminnelseRequest': {
       påminnelseAvbrutt?: boolean | null;
@@ -2407,6 +2473,7 @@ export interface components {
       behandlingstyper: (
         | 'AKTIVITETSPLIKT'
         | 'AKTIVITETSPLIKT_11_9'
+        | 'ARENA_UNNTAK_11_12'
         | 'DOKUMENT_HÅNDTERING'
         | 'FORDELING'
         | 'FØRSTEGANGSBEHANDLING'
@@ -2443,6 +2510,7 @@ export interface components {
       behandlingstyper: (
         | 'AKTIVITETSPLIKT'
         | 'AKTIVITETSPLIKT_11_9'
+        | 'ARENA_UNNTAK_11_12'
         | 'DOKUMENT_HÅNDTERING'
         | 'FORDELING'
         | 'FØRSTEGANGSBEHANDLING'
@@ -2674,19 +2742,7 @@ export interface components {
       behandlingOpprettet: string;
       behandlingskontekst: components['schemas']['no.nav.aap.oppgave.BehandlingskontekstResponse'];
       gjenståendeSykedager?: components['schemas']['no.nav.aap.oppgave.GjenståendeSykedagerDto'];
-      nySakEtterOpphørArena?: {
-        erKantIKant: boolean;
-        /**
-         * Format: date
-         * @example 2025-04-01
-         */
-        kravFradato?: string | null;
-        /**
-         * Format: date
-         * @example 2025-04-01
-         */
-        maksdato: string;
-      } | null;
+      nySakEtterOpphørArena?: components['schemas']['no.nav.aap.oppgave.NySakEtterOpphørArenaDto'];
       oppgaveMetadata: components['schemas']['no.nav.aap.oppgave.liste.OppgaveMetadataResponse'];
       oppgavelisteTags: components['schemas']['no.nav.aap.oppgave.liste.OppgavelisteTagsResponse'];
       personOgEnhet: components['schemas']['no.nav.aap.oppgave.liste.PersonOgEnhetResponse'];
@@ -2718,6 +2774,7 @@ export interface components {
         | 'BEHANDLINGSTYPE'
         | 'BEHANDLING_OPPRETTET'
         | 'HASTEMARKERT_DATO'
+        | 'KRAVDATO_ARENA'
         | 'MAKSDATO_ARENA'
         | 'MAKSDATO_SP'
         | 'OPPRETTET_TIDSPUNKT'
@@ -2751,6 +2808,7 @@ export interface components {
         | (
             | 'AKTIVITETSPLIKT'
             | 'AKTIVITETSPLIKT_11_9'
+            | 'ARENA_UNNTAK_11_12'
             | 'DOKUMENT_HÅNDTERING'
             | 'FORDELING'
             | 'FØRSTEGANGSBEHANDLING'
@@ -2800,6 +2858,7 @@ export interface components {
       behandlingstyper: (
         | 'AKTIVITETSPLIKT'
         | 'AKTIVITETSPLIKT_11_9'
+        | 'ARENA_UNNTAK_11_12'
         | 'DOKUMENT_HÅNDTERING'
         | 'FORDELING'
         | 'FØRSTEGANGSBEHANDLING'
@@ -2937,6 +2996,36 @@ export interface components {
        * @example 2025-04-01
        */
       virkningsdato: string;
+    };
+    'no.nav.aap.oppgave.unntaksvurdering.Vurdering1112OppdatertHendelse': {
+      arenasaksnummer: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      opprettetTidspunkt: string;
+      personIdent: string;
+      /** Format: uuid */
+      referanse: string;
+      retur?: components['schemas']['no.nav.aap.oppgave.unntaksvurdering.Vurdering1112Retur'];
+      sendtTilBeslutningAv?: string | null;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      sendtTilBeslutningTidspunkt?: string | null;
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'BESLUTTET' | 'SENDT_TILBAKE' | 'TIL_BESLUTNING' | 'ÅPEN';
+      vurdertAv?: string[] | null;
+    };
+    'no.nav.aap.oppgave.unntaksvurdering.Vurdering1112Retur': {
+      begrunnelse?: string | null;
+      beslutter: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      tidspunkt: string;
     };
     'no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon': {
       /** @enum {string} */

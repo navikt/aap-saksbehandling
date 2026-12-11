@@ -10,7 +10,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
-import { isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
+import { erArenaOppgave, isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
 import { formaterTilNok } from 'lib/utils/string';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
 import Link from 'next/link';
@@ -148,7 +148,7 @@ export const AlleOppgaverTabell = ({
                   </Checkbox>
                 </Table.DataCell>
                 <Table.DataCell textSize={'small'}>
-                  {oppgave.behandlingskontekst.saksnummer ? (
+                  {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
                     <AkselLink
                       as={Link}
                       prefetch={false}
@@ -157,7 +157,7 @@ export const AlleOppgaverTabell = ({
                       {oppgave.behandlingskontekst.saksnummer}
                     </AkselLink>
                   ) : (
-                    <span>{oppgave.behandlingskontekst.journalpostId}</span>
+                    <span>{oppgave.behandlingskontekst.saksnummer ?? oppgave.behandlingskontekst.journalpostId}</span>
                   )}
                 </Table.DataCell>
                 <Table.DataCell textSize={'small'}>
