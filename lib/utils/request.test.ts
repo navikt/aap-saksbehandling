@@ -2,7 +2,25 @@ import { describe, expect, test } from 'vitest';
 
 import { BehandlingskontekstForOppgave } from 'lib/types/oppgaveTypes';
 
-import { byggKelvinURL, erArenaOppgave, mineOppgaverQueryParams, tilpassMaksdatoSortering } from './request';
+import {
+  byggKelvinURL,
+  erArenaAvklaringsbehov,
+  erArenaOppgave,
+  mineOppgaverQueryParams,
+  tilpassMaksdatoSortering,
+} from './request';
+
+describe('erArenaAvklaringsbehov', () => {
+  test('er sann for vurder og beslutt § 11-12', () => {
+    expect(erArenaAvklaringsbehov('9101')).toBe(true);
+    expect(erArenaAvklaringsbehov('9102')).toBe(true);
+  });
+
+  test('er usann for andre avklaringsbehov', () => {
+    expect(erArenaAvklaringsbehov('5003')).toBe(false);
+    expect(erArenaAvklaringsbehov('9083')).toBe(false);
+  });
+});
 
 describe('erArenaOppgave', () => {
   test('er sann for unntaksvurdering § 11-12 fra Arena', () => {

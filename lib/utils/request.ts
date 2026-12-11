@@ -123,8 +123,12 @@ function buildSaksbehandlingsURL(saksnummer: string, behandlingsreferanse: strin
 function buildPostmottakURL(behandlingsreferanse: string): string {
   return `/postmottak/${behandlingsreferanse}`;
 }
+// Midlertidig: § 11-12-oppgaver fra Arena. Fjernes sammen med ARENA_UNNTAK_11_12.
 export function erArenaOppgave(oppgaveInfo: BehandlingskontekstForOppgave): boolean {
   return oppgaveInfo.behandlingstype === 'ARENA_UNNTAK_11_12';
+}
+export function erArenaAvklaringsbehov(avklaringsbehovKode: string): boolean {
+  return avklaringsbehovKode === '9101' || avklaringsbehovKode === '9102';
 }
 function byggUnntaksvurderingURL(saksnummer: string, behandlingsreferanse: string): string {
   return `/unntaksvurdering/${saksnummer}/${behandlingsreferanse}`;
