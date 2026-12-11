@@ -121,7 +121,13 @@ export const Beslutter = ({
 
   const formErrors = hentFeilmeldingerForForm(form.formState.errors);
 
-  const manuelleVurderteAvklaringsbehov = grunnlag.vurderteAvklaringsbehov;
+  const finnOppsummering = (definisjon: AvklaringsbehovKode) =>
+    vilkårsoppsummering?.avklaringsbehov.find((avklaringsbehov) => avklaringsbehov.avklaringsbehovKode === definisjon);
+
+  /** Behov som bare finnes i oppsummeringen og ikke skal beslutes, vises etter kortene fra grunnlag.vurderinger. */
+  const definisjonerUtenBeslutning = grunnlag.vurderteAvklaringsbehov.filter(
+    (definisjon) => !fields.some((field) => field.definisjon === definisjon)
+  );
 
   return (
     <VStack gap={'space-12'}>
@@ -132,19 +138,36 @@ export const Beslutter = ({
             <Alert variant={'info'}>Du har jobbet på denne behandlingen tidligere og kan ikke være beslutter.</Alert>
           )}
           <FormProvider {...form}>
-            {manuelleVurderteAvklaringsbehov.map((definisjon, kortIndex) => {
-              const index = fields.findIndex((field) => field.definisjon === definisjon);
-              const behøverBeslutning = index !== -1;
-              const avklaringsbehov = vilkårsoppsummering?.avklaringsbehov.find(
-                (avklringsbehov) => avklringsbehov.avklaringsbehovKode === definisjon
-              );
+            {fields.map((field, index) => {
+              const avklaringsbehov = finnOppsummering(field.definisjon);
 
-              if (!behøverBeslutning && avklaringsbehov) {
+              return (
+                <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
+                  <VStack gap={'space-16'}>
+                    {avklaringsbehov ? (
+                      <Vilkårsinnhold avklaringsbehov={avklaringsbehov} />
+                    ) : (
+                      <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
+                    )}
+                    <BeslutterForm
+                      index={index}
+                      sendInnBeslutning={sendInnBeslutning}
+                      sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
+                      readOnly={readOnly}
+                    />
+                  </VStack>
+                </BeslutterKort>
+              );
+            })}
+            {definisjonerUtenBeslutning.map((definisjon, kortIndex) => {
+              const avklaringsbehov = finnOppsummering(definisjon);
+
+              if (avklaringsbehov) {
                 return (
                   <VilkårsoppsummeringKort
                     key={definisjon}
                     avklaringsbehovVurdering={avklaringsbehov}
-                    nummer={kortIndex + 1}
+                    nummer={fields.length + kortIndex + 1}
                   >
                     <Vilkårsinnhold avklaringsbehov={avklaringsbehov} />
                   </VilkårsoppsummeringKort>
@@ -152,26 +175,8 @@ export const Beslutter = ({
               }
 
               return (
-                <BeslutterKort
-                  key={behøverBeslutning ? fields[index].id : definisjon}
-                  tittel={mapBehovskodeTilBehovstype(definisjon)}
-                  index={behøverBeslutning ? index : undefined}
-                >
-                  <VStack gap={'space-16'}>
-                    {avklaringsbehov ? (
-                      <Vilkårsinnhold avklaringsbehov={avklaringsbehov} />
-                    ) : (
-                      <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
-                    )}
-                    {behøverBeslutning && (
-                      <BeslutterForm
-                        index={index}
-                        sendInnBeslutning={sendInnBeslutning}
-                        sendInnBeslutningIsLoading={løsAvklaringsbehovIsLoading}
-                        readOnly={readOnly}
-                      />
-                    )}
-                  </VStack>
+                <BeslutterKort key={definisjon} tittel={mapBehovskodeTilBehovstype(definisjon)}>
+                  <Alert variant={'info'}>Ingen oppsummering tilgjengelig for dette avklaringsbehovet.</Alert>
                 </BeslutterKort>
               );
             })}

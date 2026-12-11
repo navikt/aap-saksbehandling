@@ -95,6 +95,15 @@ describe('Beslutter', () => {
       expect(kort(tittel1).getByText('Mangler vurdering av beslutter')).toBeVisible();
     });
 
+    it('viser kort med skjema for vurderinger som ikke finnes i vurderteAvklaringsbehov', () => {
+      mockHooks();
+      renderBeslutter({ grunnlag: lagGrunnlag({ vurderteAvklaringsbehov: [] }) });
+
+      expect(screen.getAllByRole('region')).toHaveLength(3);
+      expect(kort(tittel1).getByRole('radiogroup')).toBeVisible();
+      expect(kort(tittel1).getByText('Ingen oppsummering tilgjengelig for dette avklaringsbehovet.')).toBeVisible();
+    });
+
     it('viser oppsummering med perioder både med og uten krav om beslutning', async () => {
       mockHooks();
       renderBeslutter({
@@ -370,7 +379,7 @@ describe('Beslutter', () => {
   });
 
   describe('innsending', () => {
-    it('kobler skjema og status til riktig behov når kortene har en annen rekkefølge enn vurderingene', async () => {
+    it('kobler skjema og status til riktig behov selv om oppsummeringslisten har en annen rekkefølge', async () => {
       const { løsAvklaringsbehov } = mockHooks();
       renderBeslutter({
         grunnlag: lagGrunnlag({
@@ -379,10 +388,10 @@ describe('Beslutter', () => {
       });
 
       expect(screen.getAllByTestId('vilkår-heading').map((heading) => heading.textContent)).toEqual([
-        mapBehovskodeTilBehovstype('5002'),
-        tittel3,
-        tittel2,
         tittel1,
+        tittel2,
+        tittel3,
+        mapBehovskodeTilBehovstype('5002'),
       ]);
 
       await velg(tittel1, 'Ja');
