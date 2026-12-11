@@ -131,7 +131,7 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
   return (
     <VStack gap={'space-16'}>
       <Heading size={'small'}>Simuler journalpost hendelse</Heading>
-      <InfoCard data-color="info" size={"small"}>
+      <InfoCard data-color="info" size={'small'}>
         <InfoCard.Header>
           <InfoCard.Title>Postmottak må kjøre</InfoCard.Title>
         </InfoCard.Header>
