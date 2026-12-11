@@ -17,7 +17,8 @@ export const StegGruppeIndikatorAksel = ({ flytRespons, stegGrupperSomSkalVises 
   const params = useParamsMedType();
   const { saksnummer, behandlingsreferanse, aktivGruppe } = params;
   const stegGrupper = flytRespons.flyt.filter((gruppe) => stegGrupperSomSkalVises.includes(gruppe.stegGruppe));
-  const activeStepIndex = stegGrupper.findIndex((gruppe) => gruppe.stegGruppe === decodeURI(aktivGruppe)) + 1;
+  const aktivGruppeIStegviser = finnAktivGruppeIStegviser(decodeURI(aktivGruppe), stegGrupperSomSkalVises);
+  const activeStepIndex = stegGrupper.findIndex((gruppe) => gruppe.stegGruppe === aktivGruppeIStegviser) + 1;
 
   return (
     <div className={styles?.stegMenyWrapper}>
@@ -43,3 +44,13 @@ export const StegGruppeIndikatorAksel = ({ flytRespons, stegGrupperSomSkalVises 
     </div>
   );
 };
+
+/**
+ * Når FATTE_VEDTAK ikke vises som eget steg, hører den til VEDTAK i stegviseren.
+ */
+function finnAktivGruppeIStegviser(aktivGruppe: string, stegGrupperSomSkalVises: StegGruppe[]): string {
+  if (aktivGruppe === 'FATTE_VEDTAK' && !stegGrupperSomSkalVises.includes('FATTE_VEDTAK')) {
+    return 'VEDTAK';
+  }
+  return aktivGruppe;
+}

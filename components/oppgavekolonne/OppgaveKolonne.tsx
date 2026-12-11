@@ -38,6 +38,8 @@ import { KlagebehandlingKontor } from '../behandlinger/klage/klagebehandlingkont
 import { KlagebehandlingNay } from '../behandlinger/klage/klagebehandlingnay/KlagebehandlingNay';
 import { Rettighetsperiode } from '../behandlinger/rettighetsperiode/Rettighetsperiode';
 import { StartBehandling } from '../behandlinger/startbehandling/StartBehandling';
+import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 interface Props {
   behandlingsreferanse: string;
@@ -46,89 +48,101 @@ interface Props {
   flyt: BehandlingFlytOgTilstand;
 }
 
-export const OppgaveKolonne = async ({ behandlingsreferanse, aktivGruppe, className, flyt }: Props) => (
-  <section className={className}>
-    {aktivGruppe === 'START_BEHANDLING' && <StartBehandling behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'KRAV' && <Krav behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'SØKNAD' && <Søknad behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'AVBRYT_REVURDERING' && (
-      <AvbrytRevurdering behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'LOVVALG' && (
-      <StegSuspense>
-        <LovvalgPeriodisert behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-      </StegSuspense>
-    )}
-    {aktivGruppe === 'RETTIGHETSPERIODE' && (
-      <Rettighetsperiode behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'ALDER' && (
-      <StegSuspense>
-        <AlderMedDataFetching behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-      </StegSuspense>
-    )}
-    {aktivGruppe === 'AVSLAG_11_27' && (
-      <AvslagForAndreYtelser behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'STUDENT' && <Student behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'SYKDOM' && <Sykdom behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'MEDLEMSKAP' && (
-      <StegSuspense>
-        <PeriodisertForutgåendeMedlemskap behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-      </StegSuspense>
-    )}
-    {aktivGruppe === 'OPPHOLDSKRAV' && (
-      <OppholdskravStegGruppe behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'GRUNNLAG' && <Grunnlag behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'VEDTAKSLENGDE' && <Vedtakslengde behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'UNDERVEIS' && <Underveis behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'SAMORDNING' && <Samordning behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'ET_ANNET_STED' && (
-      <StegSuspense>
-        <Institusjonsopphold behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-      </StegSuspense>
-    )}
-    {aktivGruppe === 'BARNETILLEGG' && <Barnetillegg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'TILKJENT_YTELSE' && <TilkjentYtelse behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'SIMULERING' && <Simulering behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'VEDTAK' && <Vedtak behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'FATTE_VEDTAK' && <FatteVedtak behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'IVERKSETT_VEDTAK' && <div>Behandling avsluttet</div>}
-    {aktivGruppe === 'BREV' && <Brev behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {/* Klage */}
-    {aktivGruppe === 'FORMKRAV' && <Formkrav behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'KLAGEBEHANDLING_KONTOR' && (
-      <KlagebehandlingKontor behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'KLAGEBEHANDLING_NAY' && (
-      <KlagebehandlingNay behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'OMGJØRING' && <Omgjøring behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'OPPRETTHOLDELSE' && <Opprettholdelse behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'TREKK_KLAGE' && <TrekkKlage behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
-    {aktivGruppe === 'SVAR_FRA_ANDREINSTANS' && (
-      <SvarFraAndreinstansGruppe behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'IVERKSETT_KONSEKVENS' && (
-      <KabalIverksettKonsekvensSteg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {/* Oppfølgingsbehandling */}
-    {(aktivGruppe === 'START_OPPFØLGINGSBEHANDLING' || aktivGruppe === 'AVKLAR_OPPPFØLGING') && (
-      <AvklarOppfolgingsSteg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {/* Aktivitetsplikt */}
-    {aktivGruppe === 'AKTIVITETSPLIKT_11_7' && (
-      <Aktivitetsplikt11_7 behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'AKTIVITETSPLIKT_11_9' && (
-      <Aktivitetsplikt11_9 behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'SØKNAD_UTENLANDSOPPHOLD' && (
-      <Utenlandsopphold behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-    {aktivGruppe === 'AVBRYT_AKTIVITETSPLIKTBEHANDLING' && (
-      <AvbrytAktivitetspliktbehandling behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
-    )}
-  </section>
-);
+export const OppgaveKolonne = async ({ behandlingsreferanse, aktivGruppe, className, flyt }: Props) => {
+  const skalViseBeslutterIVedtak =
+    skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
+    aktivGruppe === 'FATTE_VEDTAK';
+
+  return (
+    <section className={className}>
+      {aktivGruppe === 'START_BEHANDLING' && (
+        <StartBehandling behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'KRAV' && <Krav behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'SØKNAD' && <Søknad behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'AVBRYT_REVURDERING' && (
+        <AvbrytRevurdering behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'LOVVALG' && (
+        <StegSuspense>
+          <LovvalgPeriodisert behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+        </StegSuspense>
+      )}
+      {aktivGruppe === 'RETTIGHETSPERIODE' && (
+        <Rettighetsperiode behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'ALDER' && (
+        <StegSuspense>
+          <AlderMedDataFetching behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+        </StegSuspense>
+      )}
+      {aktivGruppe === 'AVSLAG_11_27' && (
+        <AvslagForAndreYtelser behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'STUDENT' && <Student behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'SYKDOM' && <Sykdom behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'MEDLEMSKAP' && (
+        <StegSuspense>
+          <PeriodisertForutgåendeMedlemskap behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+        </StegSuspense>
+      )}
+      {aktivGruppe === 'OPPHOLDSKRAV' && (
+        <OppholdskravStegGruppe behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'GRUNNLAG' && <Grunnlag behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'VEDTAKSLENGDE' && <Vedtakslengde behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'UNDERVEIS' && <Underveis behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'SAMORDNING' && <Samordning behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'ET_ANNET_STED' && (
+        <StegSuspense>
+          <Institusjonsopphold behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+        </StegSuspense>
+      )}
+      {aktivGruppe === 'BARNETILLEGG' && <Barnetillegg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'TILKJENT_YTELSE' && <TilkjentYtelse behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'SIMULERING' && <Simulering behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {(aktivGruppe === 'VEDTAK' || skalViseBeslutterIVedtak) && (
+        <Vedtak behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'FATTE_VEDTAK' && !skalViseBeslutterIVedtak && (
+        <FatteVedtak behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'IVERKSETT_VEDTAK' && <div>Behandling avsluttet</div>}
+      {aktivGruppe === 'BREV' && <Brev behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {/* Klage */}
+      {aktivGruppe === 'FORMKRAV' && <Formkrav behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'KLAGEBEHANDLING_KONTOR' && (
+        <KlagebehandlingKontor behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'KLAGEBEHANDLING_NAY' && (
+        <KlagebehandlingNay behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'OMGJØRING' && <Omgjøring behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'OPPRETTHOLDELSE' && <Opprettholdelse behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'TREKK_KLAGE' && <TrekkKlage behandlingsreferanse={behandlingsreferanse} flyt={flyt} />}
+      {aktivGruppe === 'SVAR_FRA_ANDREINSTANS' && (
+        <SvarFraAndreinstansGruppe behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'IVERKSETT_KONSEKVENS' && (
+        <KabalIverksettKonsekvensSteg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {/* Oppfølgingsbehandling */}
+      {(aktivGruppe === 'START_OPPFØLGINGSBEHANDLING' || aktivGruppe === 'AVKLAR_OPPPFØLGING') && (
+        <AvklarOppfolgingsSteg behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {/* Aktivitetsplikt */}
+      {aktivGruppe === 'AKTIVITETSPLIKT_11_7' && (
+        <Aktivitetsplikt11_7 behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'AKTIVITETSPLIKT_11_9' && (
+        <Aktivitetsplikt11_9 behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'SØKNAD_UTENLANDSOPPHOLD' && (
+        <Utenlandsopphold behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+      {aktivGruppe === 'AVBRYT_AKTIVITETSPLIKTBEHANDLING' && (
+        <AvbrytAktivitetspliktbehandling behandlingsreferanse={behandlingsreferanse} flyt={flyt} />
+      )}
+    </section>
+  );
+};
