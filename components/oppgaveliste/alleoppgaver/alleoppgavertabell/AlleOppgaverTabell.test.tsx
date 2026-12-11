@@ -135,6 +135,54 @@ describe('AlleOppgaverTabell', () => {
     expect(påVentKnapp).toBeInTheDocument();
   });
 
+  it('skal vise Arena-saksnummer som tekst uten lenke for unntaksvurdering § 11-12', () => {
+    customRenderWithTildelOppgaveContext(
+      <AlleOppgaverTabell
+        oppgaver={[
+          {
+            ...baseOppgave,
+            behandlingskontekst: {
+              ...baseOppgave.behandlingskontekst,
+              behandlingstype: 'ARENA_UNNTAK_11_12',
+              saksnummer: '2024-12345',
+            },
+          },
+        ]}
+        revalidateFunction={vi.fn()}
+        setValgteRader={vi.fn()}
+        valgteRader={[]}
+        setSortBy={() => {}}
+        sort={undefined}
+        aktivKø={undefined}
+        visBeløpKolonne={false}
+        erNySakEtterOpphørKø={false}
+      />,
+      false
+    );
+
+    expect(screen.getByText('2024-12345')).toBeVisible();
+    expect(screen.queryByRole('link', { name: '2024-12345' })).not.toBeInTheDocument();
+  });
+
+  it('skal vise saksnummer som lenke til saksoversikten for saker i Kelvin', () => {
+    customRenderWithTildelOppgaveContext(
+      <AlleOppgaverTabell
+        oppgaver={[baseOppgave]}
+        revalidateFunction={vi.fn()}
+        setValgteRader={vi.fn()}
+        valgteRader={[]}
+        setSortBy={() => {}}
+        sort={undefined}
+        aktivKø={undefined}
+        visBeløpKolonne={false}
+        erNySakEtterOpphørKø={false}
+      />,
+      false
+    );
+
+    expect(screen.getByRole('link', { name: '12345' })).toHaveAttribute('href', '/saksbehandling/sak/12345');
+  });
+
   it('skal vise maksdato fra sykepenger i kolonnen Maksdato SP i andre køer', () => {
     customRenderWithTildelOppgaveContext(
       <AlleOppgaverTabell

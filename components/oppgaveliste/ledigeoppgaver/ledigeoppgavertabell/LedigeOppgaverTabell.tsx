@@ -10,7 +10,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
-import { isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
+import { erArenaOppgave, isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
 import { formaterTilNok, storForbokstavIHvertOrd } from 'lib/utils/string';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
 import Link from 'next/link';
@@ -142,7 +142,7 @@ export const LedigeOppgaverTabell = ({
             return (
               <Table.Row key={`oppgave-${i}`}>
                 <Table.DataCell textSize={'small'}>
-                  {oppgave.behandlingskontekst.saksnummer ? (
+                  {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
                     <AkselLink
                       as={Link}
                       prefetch={false}
