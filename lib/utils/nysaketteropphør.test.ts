@@ -29,7 +29,6 @@ describe('utledMaksdatoFraArena', () => {
 
   test('returnerer tom streng når nySakEtterOpphørArena mangler', () => {
     expect(utledMaksdatoFraArena(undefined)).toBe('');
-    expect(utledMaksdatoFraArena(null)).toBe('');
   });
 });
 

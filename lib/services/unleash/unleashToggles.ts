@@ -15,6 +15,7 @@ export const FLAGS = [
   'UtenlandsoppholdBehandling',
   'NyBeslutterKomponent',
   'VilkaarsoppsummeringForeslaaVedtak',
+  'KlarTilBehandlingMarkering',
   'SimuleringStegFrontend',
 ] as const;
 
@@ -38,5 +39,6 @@ export const mockedFlags: Flags = {
   UtenlandsoppholdBehandling: true,
   VilkaarsoppsummeringForeslaaVedtak: true,
   SimuleringStegFrontend: true,
+  KlarTilBehandlingMarkering: true,
   NyBeslutterKomponent: true,
 };

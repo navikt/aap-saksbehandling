@@ -1,4 +1,4 @@
-import { ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
+import { CheckmarkIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, Dialog, HStack, Link, VStack } from '@navikt/ds-react';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { revalidateBehandlingPath } from 'lib/actions/actions';
@@ -83,7 +83,12 @@ export const SettMarkeringForBehandlingModal = ({ referanse, type, isOpen, onClo
                   setIsLoading(true);
 
                   const res = await clientOpprettMarkeringHendelse(referanse, {
-                    begrunnelse: markeringsType === 'HASTER' ? data.hasteBegrunnelse : data.begrunnelse,
+                    begrunnelse:
+                      markeringsType === 'KLAR_TIL_BEHANDLING'
+                        ? ''
+                        : markeringsType === 'HASTER'
+                          ? data.hasteBegrunnelse
+                          : data.begrunnelse,
                     markeringType: markeringsType,
                     hendelseType: 'OPPRETTET',
                   });
@@ -117,9 +122,9 @@ export const SettMarkeringForBehandlingModal = ({ referanse, type, isOpen, onClo
                 )}
                 {markeringsType === 'HASTER' ? (
                   <FormField form={form} formField={formFields.hasteBegrunnelse} />
-                ) : (
+                ) : markeringsType !== 'KLAR_TIL_BEHANDLING' ? (
                   <FormField form={form} formField={formFields.begrunnelse} />
-                )}
+                ) : null}
                 {avtaltMellomLedereValgt && (
                   <Alert variant={'warning'}>
                     {`Før du markerer oppgaven som haster med årsak “${avtaltMellomLedereLabel}” skal leder på Nav-kontoret og i Nav arbeid og ytelser ha snakket sammen og avtalt dette.`}
@@ -149,6 +154,8 @@ const markeringTypeTilEnum = (type: MarkeringType) => {
       return 'HASTER' satisfies MarkeringType;
     case 'AVSLAG_11_5':
       return 'AVSLAG_11_5' satisfies MarkeringType;
+    case 'KLAR_TIL_BEHANDLING':
+      return 'KLAR_TIL_BEHANDLING' satisfies MarkeringType;
     default:
       return 'HASTER' satisfies MarkeringType;
   }
@@ -160,6 +167,11 @@ const markeringTypeTilOverskrift = (type: MarkeringType) => {
       return {
         heading: 'Marker behandling som haster',
         icon: <ExclamationmarkTriangleIcon fontSize={'1.5rem'} aria-hidden />,
+      };
+    case 'KLAR_TIL_BEHANDLING':
+      return {
+        heading: 'Marker behandling som klar til behandling',
+        icon: <CheckmarkIcon fontSize={'1.5rem'} aria-hidden />,
       };
     default:
       return {
