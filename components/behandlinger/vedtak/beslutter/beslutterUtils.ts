@@ -22,10 +22,18 @@ export function mapMellomlagringTilFormFields(
   );
 
   return {
-    totrinnsvurderinger: vurderingerFraGrunnlag.totrinnsvurderinger.map((vurdering) => ({
-      ...vurdering,
-      ...mellomlagredeVurderinger.get(vurdering.definisjon),
-    })),
+    totrinnsvurderinger: vurderingerFraGrunnlag.totrinnsvurderinger.map((vurdering) => {
+      const mellomlagret = mellomlagredeVurderinger.get(vurdering.definisjon);
+      if (!mellomlagret) {
+        return vurdering;
+      }
+      const godkjent = mellomlagret.godkjent as JaEllerNei | 'true' | 'false' | undefined;
+      return {
+        ...vurdering,
+        ...mellomlagret,
+        godkjent: godkjent === 'true' ? JaEllerNei.Ja : godkjent === 'false' ? JaEllerNei.Nei : godkjent,
+      };
+    }),
   };
 }
 

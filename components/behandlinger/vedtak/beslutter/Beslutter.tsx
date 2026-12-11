@@ -125,9 +125,12 @@ export const Beslutter = ({
     vilkårsoppsummering?.avklaringsbehov.find((avklaringsbehov) => avklaringsbehov.avklaringsbehovKode === definisjon);
 
   /** Behov som bare finnes i oppsummeringen og ikke skal beslutes, vises etter kortene fra grunnlag.vurderinger. */
-  const definisjonerUtenBeslutning = grunnlag.vurderteAvklaringsbehov.filter(
-    (definisjon) => !fields.some((field) => field.definisjon === definisjon)
-  );
+  const definisjonerUtenBeslutning = [
+    ...new Set([
+      ...grunnlag.vurderteAvklaringsbehov,
+      ...(vilkårsoppsummering?.avklaringsbehov.map((behov) => behov.avklaringsbehovKode) ?? []),
+    ]),
+  ].filter((definisjon) => !fields.some((field) => field.definisjon === definisjon));
 
   return (
     <VStack gap={'space-12'}>
@@ -198,7 +201,11 @@ export const Beslutter = ({
             )}
             {mellomlagretVurdering && (
               <HStack align={'baseline'}>
-                <Detail>{`Utkast lagret ${formaterDatoMedTidspunktForFrontend(mellomlagretVurdering.vurdertDato)} (${mellomlagretVurdering.vurdertAv})`}</Detail>
+                <Detail>
+                  {`Utkast lagret ${formaterDatoMedTidspunktForFrontend(
+                    mellomlagretVurdering.vurdertDato
+                  )} (${mellomlagretVurdering.vurdertAv})`}
+                </Detail>
                 {!readOnly && (
                   <Button
                     type={'button'}
