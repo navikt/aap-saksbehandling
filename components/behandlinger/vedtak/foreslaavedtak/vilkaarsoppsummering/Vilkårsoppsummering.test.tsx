@@ -56,10 +56,13 @@ const eksempel: VilkårsoppsummeringType = {
 
 const åpnePerioder = async (user: ReturnType<typeof userEvent.setup>) => {
   for (const region of screen.getAllByRole('region')) {
-    await user.click(within(region).getAllByRole('button')[0]);
+    const knapp = within(region).getAllByRole('button')[0];
+    if (knapp.getAttribute('aria-expanded') === 'false') await user.click(knapp);
   }
   const knapper = screen.getAllByRole('button').filter((knapp) => /\d{4}/.test(knapp.textContent ?? ''));
-  for (const knapp of knapper) await user.click(knapp);
+  for (const knapp of knapper) {
+    if (knapp.getAttribute('aria-expanded') === 'false') await user.click(knapp);
+  }
 };
 
 const kortKnapp = (navn: RegExp) => within(screen.getByRole('region', { name: navn })).getAllByRole('button')[0];
@@ -579,13 +582,13 @@ describe('Vilkårsoppsummering', () => {
       />
     );
 
+    await åpnePerioder(user);
+
     expect(screen.getByText(/Kari Nordmann, 12345678901/)).toBeVisible();
     expect(screen.getByText(/Ola Nordmann, 10987654321/)).toBeVisible();
     expect(screen.getAllByText('Barn')).toHaveLength(2);
     expect(screen.getByTitle('registrert barn 12345678901')).toBeInTheDocument();
     expect(screen.getAllByTitle('manuelt barn ikon')).toHaveLength(1);
-
-    await åpnePerioder(user);
 
     expect(screen.getByText('Begrunnelse for Kari Nordmann')).toBeVisible();
     expect(screen.getByText('Begrunnelse for Ola Nordmann')).toBeVisible();
@@ -1145,6 +1148,8 @@ describe('Vilkårsoppsummering', () => {
         />
       );
 
+      await user.click(within(screen.getByRole('region')).getAllByRole('button')[0]);
+
       expect(screen.getByText('Oppfylt')).toBeVisible();
       expect(screen.getByText('Ny')).toBeVisible();
       expect(screen.queryByText('Vurdering uten egen innholdsvisning.')).not.toBeInTheDocument();
@@ -1161,7 +1166,7 @@ describe('Vilkårsoppsummering', () => {
     expect(() =>
       customRender(
         <Vilkårsinnhold
-          kort={{
+          avklaringsbehov={{
             avklaringsbehovKode: ukjentKode,
             vurderinger: [
               {

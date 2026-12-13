@@ -20,9 +20,13 @@ export const Vilkårsoppsummering = ({ vilkårsoppsummering }: Props) => {
         Vilkårsvurdering
       </Heading>
       <VStack gap="space-8">
-        {vilkårsoppsummering.avklaringsbehov.map((kort, index) => (
-          <VilkårsoppsummeringKort key={kort.avklaringsbehovKode} kort={kort} nummer={index + 1}>
-            <Vilkårsinnhold kort={kort} />
+        {vilkårsoppsummering.avklaringsbehov.map((avklaringsbehov, index) => (
+          <VilkårsoppsummeringKort
+            key={avklaringsbehov.avklaringsbehovKode}
+            avklaringsbehovVurdering={avklaringsbehov}
+            nummer={index + 1}
+          >
+            <Vilkårsinnhold avklaringsbehov={avklaringsbehov} />
           </VilkårsoppsummeringKort>
         ))}
       </VStack>

@@ -30,7 +30,7 @@ const førsteNyePeriodeFraDato = (perioder: Periode[]): Date | null => {
 };
 
 const vurderingNøkkel = (vurdering: Periode | TidligereVurderingData): string =>
-  `${vurdering.fom}|${vurdering.tom}|${vurdering.status}|${vurdering.vurdertAv?.dato}`;
+  JSON.stringify([vurdering.fom, vurdering.tom, vurdering.status, vurdering.vurdertAv, vurdering.innhold]);
 
 /**
  * Backend kobler tidligere vurderinger til hver ny periode ved overlapp, så samme tidligere vurdering kan komme flere
