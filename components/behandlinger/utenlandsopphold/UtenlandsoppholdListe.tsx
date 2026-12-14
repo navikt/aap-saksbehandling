@@ -1,13 +1,12 @@
 'use client';
 
-import { PlusIcon, TrashIcon } from '@navikt/aksel-icons';
+import { CheckmarkCircleFillIcon, PlusIcon, TrashIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, Heading, HStack, VStack } from '@navikt/ds-react';
 import { ComboboxWrapper } from 'components/form/comboboxwrapper/ComboboxWrapper';
 import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrapper';
 import { alleLandUtenNorge } from 'lib/utils/countries';
 import { validerDato } from 'lib/validation/dateValidation';
 import { useFieldArray, UseFormReturn } from 'react-hook-form';
-
 import {
   aktiveOpphold,
   antallDager,
@@ -19,6 +18,7 @@ import {
   tomtOpphold,
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
+import styles from './UtenlandsoppholdListe.module.css';
 
 type Props = {
   form: UseFormReturn<SøknadUtenlandsoppholdForm>;
@@ -30,14 +30,14 @@ type Props = {
 
 const tekster: Record<Oppholdsliste, { tittel: string; tomListe: string; leggTil: string }> = {
   godkjente: {
-    tittel: 'Registrer godkjent utenlandsopphold',
+    tittel: 'Registrer godkjent opphold',
     tomListe: 'Ingen godkjente opphold er registrert.',
-    leggTil: 'Legg til godkjent opphold',
+    leggTil: 'Legg til opphold',
   },
   underkjente: {
-    tittel: 'Registrer ikke-godkjent utenlandsopphold',
-    tomListe: 'Ingen ikke-godkjente opphold er registrert.',
-    leggTil: 'Legg til ikke-godkjent opphold',
+    tittel: 'Registrer avslått opphold',
+    tomListe: 'Ingen avslåtte opphold er registrert.',
+    leggTil: 'Legg til opphold',
   },
 };
 
@@ -61,13 +61,20 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
     <Box
       as="section"
       aria-label={tittel}
-      background={liste === 'godkjente' ? 'success-soft' : 'danger-soft'}
+      background={liste === 'godkjente' ? 'success-moderateA' : 'danger-moderateA'}
       borderRadius="12"
       padding="space-16"
     >
       <VStack gap="space-16">
         <Heading level="3" size="xsmall">
-          {tittel}
+          <HStack gap={'space-8'} align={'center'}>
+            {liste == 'godkjente' ? (
+              <CheckmarkCircleFillIcon className={styles.godkjentIkon} fontSize={'1.5rem'} aria-hidden />
+            ) : (
+              <XMarkOctagonFillIcon className={styles.avslåttIkon} fontSize={'1.5rem'} aria-hidden />
+            )}
+            {tittel}
+          </HStack>
         </Heading>
         {fields.length === 0 && <BodyShort size="small">{tomListe}</BodyShort>}
         {fields.map((field, index) => {
@@ -77,7 +84,7 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
               <ComboboxWrapper
                 name={`${liste}.${index}.land`}
                 control={control}
-                label="Hvilket land skal brukeren oppholde seg i?"
+                label="I hvilket land søker brukeren opphold?"
                 options={alleLandUtenNorge}
                 rules={{ required: 'Du må velge et land' }}
                 readOnly={readOnly}
@@ -123,7 +130,7 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
                   Fjern opphold
                 </Button>
               )}
-              <Box borderWidth="0 0 1 0" borderColor="neutral-subtle" />
+              <Box borderWidth="0 0 1 0" borderColor="neutral-subtleA" />
             </VStack>
           );
         })}
