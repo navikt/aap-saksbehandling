@@ -231,9 +231,20 @@ describe('VurderKrav - handleSubmit', () => {
     });
   });
 
-  it('sender ikke inn og viser feil når to relevante krav har samme søknadsdato', async () => {
+  it('viser feilmeldingen fra backend når løsningen avvises', async () => {
     const a = relevantKrav({ referanse: 'krav-a', journalpostId: { identifikator: 'jp-a' } });
     const b = relevantKrav({ referanse: 'krav-b', journalpostId: { identifikator: 'jp-b' } });
+    const melding = 'To relevante krav kan ikke ha samme søknadsdato (01.04.2025).';
+    fetchMock.mockResponse(async (req) => {
+      const body = req.method === 'POST' ? await req.text() : '';
+      return body.includes(Behovstype.VURDER_KRAV_KODE)
+        ? JSON.stringify({
+            type: 'ERROR',
+            status: 400,
+            apiException: { message: melding, code: 'UGYLDIG_FORESPØRSEL' },
+          })
+        : JSON.stringify({ type: 'SUCCESS', status: 200, data: {} });
+    });
 
     render(
       <VurderKrav
@@ -246,8 +257,7 @@ describe('VurderKrav - handleSubmit', () => {
 
     await user.click(screen.getByRole('button', { name: 'Bekreft' }));
 
-    expect(screen.getByText('To relevante krav kan ikke ha samme søknadsdato (01.04.2025).')).toBeVisible();
-    expect(capturedRequest).toBeNull();
+    expect(await screen.findByText(melding)).toBeVisible();
   });
 
   it('sender en tom liste og lar saksbehandler bekrefte når systemforslagene ikke er endret', async () => {
@@ -449,19 +459,13 @@ describe('VurderKrav - informasjon om ett krav uten avslag etter § 11-27', () =
   const renderMed = (kravGrunnlag: KravGrunnlag) =>
     render(<VurderKrav grunnlag={kravGrunnlag} behandlingVersjon={0} readOnly={false} harMigreringsbehov={false} />);
 
-  it('navngir kravene som må få avslag når flere relevante krav mangler avslag', () => {
+  it('viser ikke infoen når backend ikke melder om flere krav uten avslag', () => {
     renderMed(grunnlag({ nyeVurderinger: [eldst, nyest] }));
-
-    expect(screen.getByText(/Krav med søknadsdato 01\.03\.2025 må få avslag i steget for § 11-27/)).toBeVisible();
-  });
-
-  it('viser ikke infoen når alle krav unntatt ett har avslag', () => {
-    renderMed(grunnlag({ nyeVurderinger: [{ ...eldst, harAvslag11_27: true }, nyest] }));
 
     expect(screen.queryByText(/Saken kan bare ha ett krav uten avslag/)).not.toBeInTheDocument();
   });
 
-  it('viser infoen uten datoer når backend sier at det er flere krav uten avslag', () => {
+  it('viser infoen når backend sier at det er flere krav uten avslag', () => {
     renderMed(grunnlag({ nyeVurderinger: [nyest], harFlereIkkeAvslåtteKrav: true }));
 
     expect(screen.getByText(/De andre kravene må få avslag i steget for § 11-27/)).toBeVisible();

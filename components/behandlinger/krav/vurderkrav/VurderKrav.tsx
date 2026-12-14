@@ -33,14 +33,6 @@ import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov
 import { MigrerteKravTabell } from 'components/behandlinger/krav/kravtabell/MigrerteKravTabell';
 import { useFeatureFlag } from 'context/UnleashContext';
 import { Alert } from 'components/alert/Alert';
-import { FormErrorSummary } from 'components/formerrorsummary/FormErrorSummary';
-import {
-  byggKravUtkast,
-  finnKravSomMåAvslås,
-  KravValideringsfeil,
-  validerKrav,
-} from 'components/behandlinger/krav/kravValidering';
-import { formaterDatoForFrontend } from 'lib/utils/date';
 
 interface Props {
   grunnlag: KravGrunnlag;
@@ -93,13 +85,7 @@ export const VurderKrav = ({
     useLøsAvklaringsbehov('KRAV');
 
   const valgteKrav = useWatch({ control, name: 'valgteKrav' }) ?? [];
-  const vurderingerIskjema = useWatch({ control, name: 'vurderinger' });
-  const [valideringsfeil, setValideringsfeil] = useState<KravValideringsfeil[]>([]);
-
-  const kravUtkast = byggKravUtkast(grunnlag, vurderingerIskjema ?? {});
-  const kravSomMåAvslås = finnKravSomMåAvslås(kravUtkast.relevanteKrav);
-  const visBegrensningInfo =
-    kravManuellVurderingErEnablet && (kravSomMåAvslås.length > 0 || grunnlag.harFlereIkkeAvslåtteKrav);
+  const visBegrensningInfo = kravManuellVurderingErEnablet && grunnlag.harFlereIkkeAvslåtteKrav;
   const harKravForSøknad =
     grunnlag.søknader.length +
       grunnlag.søknaderUtenKravvurdering.length +
@@ -141,16 +127,6 @@ export const VurderKrav = ({
 
   const handleSubmit: SubmitEventHandler = (event) => {
     form.handleSubmit((data) => {
-      if (kravManuellVurderingErEnablet) {
-        const feil = validerKrav(
-          grunnlag,
-          byggKravUtkast(grunnlag, data.vurderinger),
-          migrertKravÅpen || migrertKrav != null
-        );
-        setValideringsfeil(feil);
-        if (feil.length > 0) return;
-      }
-
       const migrertKravLøsning = byggMigrertKravLøsningFraSkjema(grunnlag, data.migrertKravVurdering, migrertKravÅpen);
 
       løsAvklaringsbehov(
@@ -196,8 +172,7 @@ export const VurderKrav = ({
       <VStack gap={'space-16'}>
         <FormProvider {...form}>
           <VStack gap="space-16">
-            {valideringsfeil.length > 0 && <FormErrorSummary errorList={valideringsfeil} />}
-            {visBegrensningInfo && <BegrensningInfo kravSomMåAvslås={kravSomMåAvslås} />}
+            {visBegrensningInfo && <BegrensningInfo />}
             {migrertKrav && (
               <MigrerteKravTabell
                 migrertKrav={migrertKrav}
@@ -240,19 +215,11 @@ export const VurderKrav = ({
   );
 };
 
-const BegrensningInfo = ({ kravSomMåAvslås }: { kravSomMåAvslås: ReturnType<typeof finnKravSomMåAvslås> }) => {
-  const datoer = kravSomMåAvslås.map((krav) => formaterDatoForFrontend(krav.søknadsdato));
-  const datoTekst = datoer.length > 1 ? `${datoer.slice(0, -1).join(', ')} og ${datoer.at(-1)}` : datoer[0];
-
-  return (
-    <Alert variant={'info'}>
-      <BodyShort size={'small'}>
-        Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato.{' '}
-        {datoTekst
-          ? `Krav med søknadsdato ${datoTekst} må få avslag i steget for § 11-27.`
-          : 'De andre kravene må få avslag i steget for § 11-27.'}{' '}
-        Du kan fortsette her.
-      </BodyShort>
-    </Alert>
-  );
-};
+const BegrensningInfo = () => (
+  <Alert variant={'info'}>
+    <BodyShort size={'small'}>
+      Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato. De andre
+      kravene må få avslag i steget for § 11-27. Du kan fortsette her.
+    </BodyShort>
+  </Alert>
+);

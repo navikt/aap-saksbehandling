@@ -8,9 +8,9 @@ Frontend på branchen `flere-krav-11-27/fe-3-info-og-validering` har kopiert bac
 
 ## Beslutning
 
-Backend er fasit for forretningsreglene. Frontend validerer bare det som er enkelt, kun avhenger av skjemaets egen tilstand og aldri kan være strengere enn backend. Det som slipper gjennom, avvises av backend, og frontend viser den lesbare meldingen fra `UgyldigForespørselException`.
+Backend er fasit for alle forretningsreglene K1–K4, A1–A2 og foreldreløst avslag. Frontend validerer ingen av dem. Frontend beholder bare påkrevd-felt og betingede felt i skjemaene, og viser den lesbare meldingen fra `UgyldigForespørselException` når backend avviser løsningen.
 
-Ingen endring i backend er nødvendig for dette. En strukturert feilkontrakt er vurdert og utsatt (se «Mulig senere utvidelse»).
+Ingen endring i backend er nødvendig. En strukturert feilkontrakt er vurdert og utsatt (se «Mulig senere utvidelse»).
 
 ## Fakta som planen bygger på
 
@@ -26,26 +26,15 @@ Verifisert i kode (kilder nederst):
 
 ### Frontend (aap-saksbehandling)
 
-**F1. Fjern K2 og K4 fra `kravValidering.ts`.** De trenger utledet tilstand (søknader uten kravvurdering, mottatt-dato, overstyrt mulig rett fra, migrert krav) og er den dyreste delen å speile. Backend dekker dem, og feilen vises i Alert ved innsending.
+**F1. Ingen klientvalidering av krav.** `kravValidering.ts` og `byggKravUtkast` er fjernet. K1–K4 avgjøres av backend, og meldingen vises i feilvarselet (`LøsBehovOgGåTilNesteStegStatusAlert`) etter innsending.
 
-**F2. Behold K1 og K3 som rene skjemakontroller.**
+**F2. Behold påkrevd-felt og betingede felt** i `KravBoks` og `Avslag11_27Vurdering` (tomme felt, dato ikke i fremtiden). Det er utfyllingshjelp, ikke forretningsregler.
 
-- K1 «minst ett relevant krav»: teller relevante krav i skjemaet.
-- K3 «ikke samme søknadsdato»: sammenligner datoer mellom relevante krav i skjemaet.
+**F3. Infoboksen om krav uten avslag** vises når `grunnlag.harFlereIkkeAvslåtteKrav` er sann, med en generell tekst uten datoer. Den oppdateres ikke mens saksbehandler fyller ut skjemaet. Steget for § 11-27 viser den ferdige listen (`kravSomMåAvslås`).
 
-Begge er enkle, avhenger bare av skjemaets egen tilstand og endrer seg sjelden. Backend avgjør uansett.
+**F4. Test:** at backendmeldingen vises i feilvarselet når løsningen avvises.
 
-Vilkår for å beholde en frontendregel:
-
-1. Den bruker bare skjemaets tilstand og grunnlaget slik det er, uten egen avledning.
-2. Den kan ikke være strengere enn backend. Er du i tvil, gjør den mildere eller fjern den.
-3. Den har en kommentar med navnet på backendregelen (`KravValidering.validerRelevanteKrav` eller `validerUlikSøknadsdato`) og en enhetstest.
-
-**F3. Behold påkrevd-felt og betingede felt** i `KravBoks` og `Avslag11_27Vurdering` (tomme felt, dato ikke i fremtiden). Det er utfyllingshjelp, ikke forretningsregler.
-
-**F4. A1–A2 forblir informasjon** fra `kravSomMåAvslås`. Ingen egen frontendregel.
-
-**F5. Fjern frontendtester for K2 og K4.** Backend har allerede `KravValideringTest`. Sjekk at den dekker begge reglene.
+Hvis en regel senere flyttes tilbake til frontend, må den bare bruke skjemaets egen tilstand, aldri være strengere enn backend, og ha en kommentar som peker til backendregelen.
 
 ### Backend (aap-behandlingsflyt)
 
@@ -55,18 +44,18 @@ Valgfritt, uavhengig av resten: sjekk at feilmeldingene for K2 og K4 er forståe
 
 ## Rekkefølge
 
-Én PR i aap-saksbehandling med F1, F2 og F5. Ingen avhengighet til backend.
+Én PR i aap-saksbehandling. Ingen avhengighet til backend.
 
 ## Test
 
-- Frontend: tester for K1 og K3 beholdes. Testene for K2 og K4 fjernes.
-- Backend: eksisterende `KravValideringTest` er fasit for alle fire reglene.
+- Frontend: test av at backendmeldingen vises i feilvarselet.
+- Backend: `KravValideringTest` og løsertestene er fasit for reglene. Meldingene er nå den eneste brukerflaten, så vurder å sjekke meldingstekst også for K3 og i løsertestene.
 
 ## Risiko og avveininger
 
-- Saksbehandler ser feil på K2 og K4 først ved innsending, ikke mens de fyller ut. Feilen stopper innsendingen i dag også, så det som endres er hvor tidlig meldingen kommer.
-- Feilen vises i en global Alert, ikke ved kravet. Meldingen nevner søknadsdatoene, så kravet er mulig å finne.
-- K1 og K3 finnes fortsatt to steder. Vilkårene i F2 holder dette lite.
+- Saksbehandler ser feil på alle krav-reglene først ved innsending, ikke mens de fyller ut. Skjemaet er fortsatt utfylt.
+- Feilen vises i en global Alert som også viser sak-ID og behandlingsreferanse, ikke ved kravet. Meldingene nevner søknadsdatoene, så kravet er mulig å finne.
+- Infoboksen oppdateres ikke dynamisk.
 
 ## Mulig senere utvidelse
 
@@ -78,12 +67,12 @@ Gjør dette bare hvis saksbehandlerne sier at de ikke finner riktig krav, eller 
 
 ## Ikke verifisert
 
-- Om `KravValideringTest` dekker K2 og K4 godt nok til at frontendtestene kan fjernes (sjekk før F5).
+- Testene i backend er lest, men ikke kjørt (sandboxen nektet Gradle skrivetilgang).
 - Om meldingene for K2 og K4 er gode nok til å stå alene. Test med en saksbehandler.
 
 ## Kilder
 
-- Frontendregler: `components/behandlinger/krav/kravValidering.ts:10–162`, `components/behandlinger/krav/vurderkrav/VurderKrav.tsx:142–153`, branch `flere-krav-11-27/fe-3-info-og-validering`.
+- Frontendregler som er fjernet: `components/behandlinger/krav/kravValidering.ts` og `vurderkrav/VurderKrav.tsx` på branchen `flere-krav-11-27/fe-3-info-og-validering`.
 - Backend: `KravValidering.kt:86–189`, `VurderKravLøser.kt:61–64`, `VurderAvslag11_27Løser.kt:61–72`, `StatusPagesConfigHelper.kt:48–51,142–146`.
 - Feilhåndtering i frontend: `lib/utils/api.ts:3–12`, `lib/services/apiFetch.ts:61–74`, `LøsBehovOgGåTilNesteStegStatusAlert.tsx:15–32`.
 - Biblioteket: `httpklient-3.0.7.jar` (`ApiException`, `ApiErrorRespons`, `ApiErrorCode`, `UgyldigForespørselException`).
