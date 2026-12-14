@@ -21,7 +21,7 @@ function formatPeriode(fom?: string | null, tom?: string | null): string {
   return fraDato && tilDato ? `${fraDato} – ${tilDato}` : fraDato || tilDato;
 }
 
-function utledVurdertAvTekst(vurdertAv: VurdertAvAnsatt): string {
+export function utledVurdertAvTekst(vurdertAv: VurdertAvAnsatt): string {
   const dato = formaterDatoForFrontend(vurdertAv.dato);
 
   if (vurdertAv.kilde === 'AUTOMATISK') {
