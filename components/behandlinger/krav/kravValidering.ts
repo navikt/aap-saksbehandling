@@ -1,6 +1,6 @@
 import { KravGrunnlag } from 'lib/types/types';
 import { formaterDatoForBackend, formaterDatoForFrontend, parseDatoFraDatePicker } from 'lib/utils/date';
-import { JaEllerNei, MuligRettFraTilbakedateresValg } from 'lib/utils/form';
+import { JaEllerNei } from 'lib/utils/form';
 import {
   finnMigrertKrav,
   fyllInnManglendeSøknadsdato,
@@ -10,29 +10,23 @@ import {
 } from 'components/behandlinger/krav/vurderKravUtils';
 
 /**
- * Speiler reglene K1–K4 i KravValidering i behandlingsflyt. Backend er fasit. Dette gir bare tidlig og tydelig
- * tilbakemelding før innsending.
+ * Tidlig tilbakemelding før innsending for to enkle regler som bare avhenger av skjemaets egen tilstand:
+ *  - K1 speiler KravValidering.validerRelevanteKrav i behandlingsflyt
+ *  - K3 speiler KravValidering.validerUlikSøknadsdato i behandlingsflyt
+ *
+ * Backend er fasit. En regel her må aldri være strengere enn backend. De øvrige reglene (K2 og K4) valideres bare i
+ * backend, og meldingen vises i feilvarselet etter innsending. Se docs/flere-krav-11-27-validering.md.
  */
 
 export interface RelevantKravIUtkast {
   referanse: string;
   /** ISO-dato (yyyy-MM-dd) */
   søknadsdato: string;
-  /** ISO-dato (yyyy-MM-dd) */
-  muligRettFra: string;
   harAvslag11_27: boolean;
-}
-
-interface SøknadIUtkast {
-  referanse: string;
-  /** ISO-dato (yyyy-MM-dd) */
-  dato: string;
-  erRelevantKrav: boolean;
 }
 
 export interface KravUtkast {
   relevanteKrav: RelevantKravIUtkast[];
-  søknader: SøknadIUtkast[];
   harVurderinger: boolean;
 }
 
@@ -71,7 +65,6 @@ export function byggKravUtkast(
   ];
 
   const relevanteKrav: RelevantKravIUtkast[] = [];
-  const vurdertePerJournalpost = new Map<string, { erRelevantKrav: boolean; søknadsdato?: string }>();
 
   for (const kilde of kilder) {
     const utkastFelter = vurderinger[kilde.referanse];
@@ -80,33 +73,12 @@ export function byggKravUtkast(
 
     const erRelevantKrav = felter.skalVurderesForNyEllerGjenopptattAAPRettighet === JaEllerNei.Ja;
     const søknadsdato = erRelevantKrav ? tilIsoDato(felter.søknadsdatoDato) : undefined;
-    vurdertePerJournalpost.set(kilde.journalpostId, { erRelevantKrav, søknadsdato });
     if (!erRelevantKrav || !søknadsdato) continue;
-    const overstyrtMuligRettFra =
-      felter.muligRettFraTilbakedateres !== MuligRettFraTilbakedateresValg.Nei && felter.overstyrDato
-        ? tilIsoDato(felter.overstyrDato)
-        : undefined;
 
-    relevanteKrav.push({
-      referanse: kilde.referanse,
-      søknadsdato,
-      muligRettFra: overstyrtMuligRettFra ?? søknadsdato,
-      harAvslag11_27: kilde.harAvslag11_27,
-    });
+    relevanteKrav.push({ referanse: kilde.referanse, søknadsdato, harAvslag11_27: kilde.harAvslag11_27 });
   }
 
-  const søknader: SøknadIUtkast[] = grunnlag.søknader.flatMap((søknad) => {
-    const journalpostId = søknad.journalpostId.identifikator;
-    const vurdering = vurdertePerJournalpost.get(journalpostId);
-    if (!vurdering) return [];
-
-    // Relevante krav bruker kravets søknadsdato, alle andre bruker datoen søknaden ble mottatt.
-    const dato =
-      vurdering.erRelevantKrav && vurdering.søknadsdato ? vurdering.søknadsdato : søknad.mottattTidspunkt.slice(0, 10);
-    return [{ referanse: journalpostId, dato, erRelevantKrav: vurdering.erRelevantKrav }];
-  });
-
-  return { relevanteKrav, søknader, harVurderinger: kilder.length > 0 || grunnlag.søknader.length > 0 };
+  return { relevanteKrav, harVurderinger: kilder.length > 0 || grunnlag.søknader.length > 0 };
 }
 
 function sorterPåSøknadsdato(krav: RelevantKravIUtkast[]) {
@@ -124,42 +96,23 @@ export function validerKrav(
   harMigrertKrav: boolean
 ): KravValideringsfeil[] {
   const feil: KravValideringsfeil[] = [];
-  const { relevanteKrav, søknader } = utkast;
+  const { relevanteKrav } = utkast;
 
   // K1
   if (relevanteKrav.length === 0 && utkast.harVurderinger) {
     feil.push({ name: 'kravvurdering', message: 'Saken må ha minst ett relevant krav.' });
   }
 
-  // K2–K4 gjelder ikke saker med migrert krav.
+  // K3 gjelder ikke saker med migrert krav.
   if (harMigrertKrav || finnMigrertKrav(grunnlag.gjeldendeVurderinger)) return feil;
 
-  // K2
-  const tidligsteDato = søknader.map((s) => s.dato).sort()[0];
-  if (tidligsteDato && !søknader.some((s) => s.dato === tidligsteDato && s.erRelevantKrav)) {
-    const tidligste = søknader.find((s) => s.dato === tidligsteDato)!;
-    feil.push({
-      name: `vurderinger.${tidligste.referanse}.skalVurderesForNyEllerGjenopptattAAPRettighet`,
-      message: 'Søknaden med tidligst søknadsdato kan ikke være en tilleggsopplysning.',
-    });
-  }
-
-  // K3 og K4
+  // K3
   const sortert = sorterPåSøknadsdato(relevanteKrav);
   sortert.slice(1).forEach((neste, i) => {
-    const forrige = sortert[i];
-    if (forrige.søknadsdato === neste.søknadsdato) {
+    if (sortert[i].søknadsdato === neste.søknadsdato) {
       feil.push({
         name: `vurderinger.${neste.referanse}.søknadsdatoDato`,
         message: `To relevante krav kan ikke ha samme søknadsdato (${formaterDatoForFrontend(neste.søknadsdato)}).`,
-      });
-    } else if (neste.muligRettFra <= forrige.muligRettFra) {
-      feil.push({
-        name: `vurderinger.${neste.referanse}.overstyrDato`,
-        message:
-          `«Mulig rett fra» for kravet med søknadsdato ${formaterDatoForFrontend(neste.søknadsdato)} må være ` +
-          `senere enn «mulig rett fra» for kravet med søknadsdato ${formaterDatoForFrontend(forrige.søknadsdato)}. ` +
-          'Vurder sjuende ledd likt for begge kravene, eller ikke for noen av dem.',
       });
     }
   });

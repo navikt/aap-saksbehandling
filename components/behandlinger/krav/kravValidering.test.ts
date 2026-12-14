@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KravGrunnlag, RelevantKrav, SøknadUtenKrav } from 'lib/types/types';
 import { kravVurderingTilFormFields, KravVurderingFormFields } from 'components/behandlinger/krav/vurderKravUtils';
 import { byggKravUtkast, finnKravSomMåAvslås, validerKrav } from 'components/behandlinger/krav/kravValidering';
-import { JaEllerNei, MuligRettFraTilbakedateresValg } from 'lib/utils/form';
+import { JaEllerNei } from 'lib/utils/form';
 
 function krav(referanse: string, dato: string, overrides: Partial<RelevantKrav> = {}): RelevantKrav {
   return {
@@ -55,7 +55,7 @@ describe('validerKrav', () => {
   const b = krav('b', '2025-03-15');
   const søknader = [søknad('a', '2025-03-01'), søknad('b', '2025-03-15')];
 
-  it('godtar to relevante krav med ulik søknadsdato og stigende mulig rett fra', () => {
+  it('godtar to relevante krav med ulik søknadsdato', () => {
     const g = grunnlag([a, b], søknader);
     expect(valider(g, skjema([a, b]))).toEqual([]);
   });
@@ -80,20 +80,6 @@ describe('validerKrav', () => {
     expect(valider(g, vurderinger)).toEqual([]);
   });
 
-  it('K2: tidligste søknad kan ikke være tilleggsopplysning, selv om et annet krav er relevant', () => {
-    const g = grunnlag([a, b], søknader);
-    const vurderinger = { ...skjema([a, b]), a: tilleggsopplysning(kravVurderingTilFormFields(a)) };
-
-    expect(valider(g, vurderinger)).toEqual(['Søknaden med tidligst søknadsdato kan ikke være en tilleggsopplysning.']);
-  });
-
-  it('K2: bruker kravets søknadsdato for relevante krav, så et krav med tidligere søknadsdato kan ligge først', () => {
-    const tidligereSøknadsdato = krav('b', '2025-02-01', { muligRettFra: '2025-02-01' });
-    const g = grunnlag([a, tidligereSøknadsdato], søknader);
-
-    expect(valider(g, skjema([a, tidligereSøknadsdato]))).toEqual([]);
-  });
-
   it('K3: to relevante krav kan ikke ha samme søknadsdato', () => {
     const likDato = krav('b', '2025-03-01');
     const g = grunnlag([a, likDato], søknader);
@@ -101,39 +87,14 @@ describe('validerKrav', () => {
     expect(valider(g, skjema([a, likDato]))).toEqual(['To relevante krav kan ikke ha samme søknadsdato (01.03.2025).']);
   });
 
-  it('K4: nyere krav kan ikke ha mulig rett fra før eller lik det eldre kravet', () => {
+  it('validerer ikke K2 og K4, de avgjøres av backend', () => {
     const g = grunnlag([a, b], søknader);
-    const vurderinger = skjema([a, b]);
-    vurderinger.a = {
-      ...vurderinger.a,
-      muligRettFraTilbakedateres: MuligRettFraTilbakedateresValg.IkkeIStandTilÅSøkeTidligere,
-      overstyrDato: '20.02.2025',
-    };
-    vurderinger.b = {
-      ...vurderinger.b,
-      muligRettFraTilbakedateres: MuligRettFraTilbakedateresValg.IkkeIStandTilÅSøkeTidligere,
-      overstyrDato: '20.02.2025',
-    };
-
-    const feil = valider(g, vurderinger);
-    expect(feil).toHaveLength(1);
-    expect(feil[0]).toContain('søknadsdato 15.03.2025');
-    expect(feil[0]).toContain('søknadsdato 01.03.2025');
-  });
-
-  it('K4: nyere krav kan ha tidligere mulig rett fra enn søknadsdato så lenge det er senere enn det eldre kravet', () => {
-    const g = grunnlag([a, b], søknader);
-    const vurderinger = skjema([a, b]);
-    vurderinger.b = {
-      ...vurderinger.b,
-      muligRettFraTilbakedateres: MuligRettFraTilbakedateresValg.MisvisendeOpplysninger,
-      overstyrDato: '10.03.2025',
-    };
+    const vurderinger = { ...skjema([a, b]), a: tilleggsopplysning(kravVurderingTilFormFields(a)) };
 
     expect(valider(g, vurderinger)).toEqual([]);
   });
 
-  it('hopper over K2–K4 for saker med migrert krav', () => {
+  it('hopper over K3 for saker med migrert krav', () => {
     const likDato = krav('b', '2025-03-01');
     const g = grunnlag([a, likDato], søknader);
 
