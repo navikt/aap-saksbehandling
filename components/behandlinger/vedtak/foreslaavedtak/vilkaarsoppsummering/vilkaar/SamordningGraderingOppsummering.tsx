@@ -1,24 +1,24 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
+import type {
+  AvklaringsbehovVurdering,
+  SamordningGraderingInnhold,
+  SamordningGraderingOppsummeringGrunnlag,
+} from 'lib/types/vilkaarsoppsummering';
 import { BodyLong, BodyShort, Heading, Label, Table, VStack } from '@navikt/ds-react';
 import { Alert } from 'components/alert/Alert';
 import { RelevantInformasjonSamordningGradering } from 'components/behandlinger/samordning/samordninggradering/RelevantInformasjonSamordningGradering';
 import { beregnTidligsteVirkningstidspunkt } from 'components/behandlinger/samordning/samordninggradering/SamordningGradering';
 import { useSak } from 'hooks/SakHook';
-import type { SamordningGraderingGrunnlag } from 'lib/types/types';
 import { parse } from 'date-fns';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
-import type { SamordningGraderingInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { formaterTilNok, storForbokstavOgMellomromForUnderstrek } from 'lib/utils/string';
 
-const FolketrygdytelserTabell = ({ ytelser }: { ytelser: SamordningGraderingGrunnlag['ytelser'] }) => (
+const FolketrygdytelserTabell = ({ ytelser }: { ytelser: SamordningGraderingOppsummeringGrunnlag['ytelser'] }) => (
   <VStack gap="space-8">
     <Label size="small">Vedtak om folketrygdytelser</Label>
     <BodyLong size={'small'}>Vi har funnet følgende perioder som kan være relevante for AAP</BodyLong>
@@ -57,7 +57,7 @@ const SamordningGraderingDetaljer = ({
   grunnlag,
 }: {
   innhold: SamordningGraderingInnhold;
-  grunnlag?: SamordningGraderingGrunnlag;
+  grunnlag?: SamordningGraderingOppsummeringGrunnlag;
 }) => {
   const sak = useSak();
   const tidligsteVirkningstidspunkt = beregnTidligsteVirkningstidspunkt(
@@ -101,9 +101,7 @@ const SamordningGraderingDetaljer = ({
                 <Table.DataCell textSize="small">
                   {storForbokstavOgMellomromForUnderstrek(ytelse.ytelseType)}
                 </Table.DataCell>
-                <Table.DataCell textSize="small">
-                  {ytelse.gradering != null ? ytelse.gradering : formaterTilNok(ytelse.kronesum)}
-                </Table.DataCell>
+                <Table.DataCell textSize="small">{ytelse.gradering ?? formaterTilNok(ytelse.kronesum)}</Table.DataCell>
               </Table.Row>
             ))}
           </Table.Body>
@@ -126,27 +124,18 @@ const SamordningGraderingDetaljer = ({
 
 interface Props {
   kort: AvklaringsbehovVurdering;
-  samordningGrunnlag?: SamordningGraderingGrunnlag;
 }
 
-export const SamordningGraderingOppsummering = ({ kort, samordningGrunnlag }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'SamordningGraderingInnhold' ? (
-        <SamordningGraderingDetaljer innhold={periode.innhold} grunnlag={samordningGrunnlag} />
+export const SamordningGraderingOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold) =>
+      innhold.type === 'SamordningGraderingInnhold' ? (
+        <SamordningGraderingDetaljer innhold={innhold} grunnlag={kort.samordningGrunnlag} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'SamordningGraderingInnhold' ? (
-              <SamordningGraderingDetaljer innhold={tidligere.innhold} grunnlag={samordningGrunnlag} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);
