@@ -1,8 +1,19 @@
-import { BodyShort, Box, VStack } from '@navikt/ds-react';
-import { ForeldreansvarDto } from 'lib/types/postmottakTypes';
-import styles from './Under18.module.css';
+'use client';
 
-function formaterAdresse(adresse: ForeldreansvarDto['bostedsadresser'][number]) {
+import { BodyShort, Box, Label, VStack } from '@navikt/ds-react';
+import useSWR from 'swr';
+import { Alert } from 'components/alert/Alert';
+import { clientHentPostnummer } from 'lib/clientApi';
+import { KodeverkResponse } from 'lib/types/kodeverk';
+import { ForeldreansvarDto } from 'lib/types/postmottakTypes';
+import { isError, isSuccess } from 'lib/utils/api';
+
+function formaterPostnummer(postnummer: string | null | undefined, kodeverk?: KodeverkResponse) {
+  const beskrivelse = postnummer ? kodeverk?.betydninger[postnummer]?.[0]?.beskrivelser.nb : undefined;
+  return [postnummer, beskrivelse?.term ?? beskrivelse?.tekst].filter(Boolean).join(' ');
+}
+
+function formaterAdresse(adresse: ForeldreansvarDto['bostedsadresser'][number], kodeverk?: KodeverkResponse) {
   const { vegadresse, matrikkeladresse, utenlandskAdresse, ukjentBosted } = adresse;
   const adresselinjer = vegadresse
     ? [
@@ -10,12 +21,12 @@ function formaterAdresse(adresse: ForeldreansvarDto['bostedsadresser'][number]) 
         [vegadresse.adressenavn, [vegadresse.husnummer, vegadresse.husbokstav].filter(Boolean).join('')]
           .filter(Boolean)
           .join(' '),
-        vegadresse.postnummer,
+        formaterPostnummer(vegadresse.postnummer, kodeverk),
       ]
     : matrikkeladresse
       ? [
           matrikkeladresse.tilleggsnavn,
-          matrikkeladresse.postnummer,
+          formaterPostnummer(matrikkeladresse.postnummer, kodeverk),
           matrikkeladresse.kommunenummer && `Kommune: ${matrikkeladresse.kommunenummer}`,
         ]
       : utenlandskAdresse
@@ -34,14 +45,38 @@ function formaterAdresse(adresse: ForeldreansvarDto['bostedsadresser'][number]) 
 }
 
 export function Under18Foreldreansvar({ foreldreansvar }: { foreldreansvar: ForeldreansvarDto[] }) {
+  const harPostnummer = foreldreansvar.some(
+    ({ harLesetilgang, bostedsadresser }) =>
+      harLesetilgang &&
+      bostedsadresser.some(({ vegadresse, matrikkeladresse }) => vegadresse?.postnummer || matrikkeladresse?.postnummer)
+  );
+  const {
+    data: postnummerResponse,
+    error,
+    isLoading,
+  } = useSWR(harPostnummer ? '/api/kodeverk/postnummer' : null, clientHentPostnummer, { revalidateOnFocus: false });
+  const postnummerKodeverk = isSuccess(postnummerResponse) ? postnummerResponse.data : undefined;
   const felles = foreldreansvar.some(({ ansvar }) => ansvar === 'felles');
   const alene = foreldreansvar.length === 1 && ['mor', 'far', 'medmor'].includes(foreldreansvar[0].ansvar ?? '');
   return (
-    <Box className={styles.faktaboks} background="info-soft" borderRadius="12" padding="space-16">
-      <VStack gap="space-8">
-        <BodyShort size="small" weight="semibold">
-          {felles ? 'Felles foreldreansvar' : alene ? 'Foreldreansvar alene' : 'Foreldreansvar'}
-        </BodyShort>
+    <Box
+      maxWidth="30rem"
+      background="info-moderateA"
+      borderColor="info-subtleA"
+      borderWidth="1"
+      borderRadius="12"
+      padding="space-16"
+    >
+      <VStack gap="space-4">
+        <Label>{felles ? 'Felles foreldreansvar' : alene ? 'Foreldreansvar alene' : 'Foreldreansvar'}</Label>
+        {isLoading && (
+          <BodyShort size="small" role="status">
+            Henter poststeder …
+          </BodyShort>
+        )}
+        {harPostnummer && (error || isError(postnummerResponse)) && (
+          <Alert variant="warning">Kunne ikke hente poststeder. Prøv å laste siden på nytt.</Alert>
+        )}
         {felles && (
           <BodyShort size="small">Foreldrene har felles foreldreansvar og begge må signere samtykkeskjema.</BodyShort>
         )}
@@ -65,7 +100,7 @@ export function Under18Foreldreansvar({ foreldreansvar }: { foreldreansvar: Fore
                 {bostedsadresser.length > 0 ? (
                   bostedsadresser.map((adresse, adresseIndex) => (
                     <BodyShort size="small" key={adresseIndex}>
-                      Adresse: {formaterAdresse(adresse) || 'Adresse er ikke registrert'}
+                      Adresse: {formaterAdresse(adresse, postnummerKodeverk) || 'Adresse er ikke registrert'}
                     </BodyShort>
                   ))
                 ) : (

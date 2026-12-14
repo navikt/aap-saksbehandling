@@ -63,12 +63,12 @@ function KravBoksWrapper({ innhold, onLukk = vi.fn() }: { innhold: KravBoksInnho
       valgteKrav: [referanse],
       vurderinger: byggInitielleVurderinger({
         harTilgangTilÅSaksbehandle: true,
+        harFlereIkkeAvslåtteKrav: false,
         nyeVurderinger: vurdering ? [vurdering] : [],
         vedtatteVurderinger: [],
         gjeldendeVurderinger: vurdering ? [vurdering] : [],
         søknader: [],
         søknaderUtenKravvurdering: søknad ? [søknad] : [],
-        harFlereIkkeAvslåtteKrav: false,
       }),
     },
   });

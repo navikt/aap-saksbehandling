@@ -1,8 +1,8 @@
 'use server';
 
 import { logError, logWarning } from 'lib/serverutlis/logger';
-import { ApiException, FetchResponse } from 'lib/utils/api';
-import { getToken } from 'lib/services/token';
+import { ApiException, ErrorResponseBody, FetchResponse } from 'lib/utils/api';
+import { getToken, TokenResult } from 'lib/services/token';
 
 const NUMBER_OF_RETRIES = 3;
 const REQUEST_TIMEOUT_MS = 60_000; // 60 sekunder, samme som RestClient default i Kelvin komponenter
@@ -21,8 +21,7 @@ export const apiFetch = async <ResponseType>(
 ): Promise<FetchResponse<ResponseType>> => {
   const tokenResult = await getToken(scope, url);
   if (!tokenResult.ok) {
-    logWarning(`Uthenting av token feilet for ${url}`, tokenResult.error);
-    return { type: 'ERROR', apiException: { message: 'Kunne ikke autentisere. Prøv igjen.' }, status: 401 };
+    return tokenFeilrespons(tokenResult, url);
   }
   const options = mapFetchOptions(method, tokenResult.token, requestBody, cache);
 
@@ -38,8 +37,7 @@ export const apiFetchNoMemoization = async <ResponseType>(
 ): Promise<FetchResponse<ResponseType>> => {
   const tokenResult = await getToken(scope, url);
   if (!tokenResult.ok) {
-    logWarning(`Uthenting av token feilet for ${url}`, tokenResult.error);
-    return { type: 'ERROR', apiException: { message: 'Kunne ikke autentisere. Prøv igjen.' }, status: 401 };
+    return tokenFeilrespons(tokenResult, url);
   }
   const options = mapFetchOptions(method, tokenResult.token, requestBody, cache, new AbortController().signal);
 
@@ -115,8 +113,8 @@ const fetchWithRetry = async <ResponseType>(
 export const apiFetchPdf = async (url: string, scope: string): Promise<Response> => {
   const tokenResult = await getToken(scope, url);
   if (!tokenResult.ok) {
-    logWarning(`Uthenting av token feilet for ${url}`, tokenResult.error);
-    return new Response('Kunne ikke autentisere. Prøv igjen.', { status: 401 });
+    const feil = tokenFeilrespons(tokenResult, url);
+    return new Response(feil.apiException.message, { status: feil.status });
   }
 
   const response = await fetch(url, {
@@ -135,6 +133,23 @@ export const apiFetchPdf = async (url: string, scope: string): Promise<Response>
     const apiException: ApiException = await response.json();
     return new Response(apiException.message, { status: response.status });
   }
+};
+
+const tokenFeilrespons = (
+  tokenResult: Extract<TokenResult, { ok: false }>,
+  url: string
+): ErrorResponseBody<ApiException> => {
+  logWarning(`Uthenting av token feilet for ${url}`, tokenResult.error);
+  return {
+    type: 'ERROR',
+    status: tokenResult.status ?? 401,
+    apiException: {
+      message:
+        tokenResult.status === 403
+          ? 'Du har ikke tilgang til tjenesten. Kontakt brukerstøtte hvis du mener dette er feil.'
+          : 'Kunne ikke autentisere. Prøv igjen.',
+    },
+  };
 };
 
 const mapFetchOptions = (

@@ -1,7 +1,7 @@
 'use client';
 
-import { ChevronDownIcon } from '@navikt/aksel-icons';
-import { Button, Dropdown } from '@navikt/ds-react';
+import { CheckmarkIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
+import { ActionMenu, Button, Detail } from '@navikt/ds-react';
 import { useFeatureFlag } from 'context/UnleashContext';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
@@ -116,6 +116,8 @@ export const SaksmenyDropdown = ({
 
   const kravManuellVurderingEnablet = useFeatureFlag('KravManuellVurdering');
 
+  const visKlarTilBehandlingMarkering = useFeatureFlag('KlarTilBehandlingMarkering');
+
   const visValgForAvslag1127 =
     kravManuellVurderingEnablet &&
     behandlingErIkkeIverksatt &&
@@ -128,67 +130,64 @@ export const SaksmenyDropdown = ({
 
   return (
     <div className={styles.saksmeny}>
-      <Dropdown>
-        <Button
-          size={'small'}
-          as={Dropdown.Toggle}
-          variant={'secondary'}
-          icon={<ChevronDownIcon title="chevron-saksmeny" fontSize="1.5rem" aria-hidden />}
-          iconPosition={'right'}
-        >
-          Saksmeny
-        </Button>
+      <ActionMenu>
+        <ActionMenu.Trigger>
+          <Button size={'small'} variant={'secondary'}>
+            Saksmeny
+          </Button>
+        </ActionMenu.Trigger>
 
-        <Dropdown.Menu className={styles.saksmenyDropdown}>
-          <Dropdown.Menu.GroupedList>
-            {behandlingErIkkeAvsluttet && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => setSettBehandlingPåVentmodalIsOpen(true)}>
-                Sett behandling på vent
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅTrekkeSøknad && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisTrekkSøknadModal(true)}>
-                Trekk søknad
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅAvbryteRevurdering && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisAvbrytRevurderingModal(true)}>
-                Avbryt behandling
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅAvbryteAktivitetspliktbehandling && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisAvbrytAktivitetspliktbehandlingModal(true)}>
-                Avbryt behandling
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅTrekkeKlage && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisTrekkKlageModal(true)}>
-                Trekk klage
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅOverstyreStarttidspunkt && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisVurderRettighetsperiodeModal(true)}>
-                Vurder § 22-13 syvende ledd
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForÅSetteMarkering && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settAktivMarkeringType('HASTER')}>
-                Marker som haster
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {visValgForAvslag1127 && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => settVisAvslag1127Modal(true)}>
-                Vurder avslag § 11-27
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-            {kanKorrigereSøknadsdato && (
-              <Dropdown.Menu.GroupedList.Item onClick={() => setKorrigerSøknadsdato(true)}>
-                Korriger søknadsdato (§ 22-13 femte ledd)
-              </Dropdown.Menu.GroupedList.Item>
-            )}
-          </Dropdown.Menu.GroupedList>
-        </Dropdown.Menu>
-      </Dropdown>
+        <ActionMenu.Content className={styles.saksmenyDropdown}>
+          {behandlingErIkkeAvsluttet && (
+            <ActionMenu.Item onClick={() => setSettBehandlingPåVentmodalIsOpen(true)}>
+              Sett behandling på vent
+            </ActionMenu.Item>
+          )}
+          {visValgForÅTrekkeSøknad && (
+            <ActionMenu.Item onClick={() => settVisTrekkSøknadModal(true)}>Trekk søknad</ActionMenu.Item>
+          )}
+          {visValgForÅAvbryteRevurdering && (
+            <ActionMenu.Item onClick={() => settVisAvbrytRevurderingModal(true)}>Avbryt behandling</ActionMenu.Item>
+          )}
+          {visValgForÅAvbryteAktivitetspliktbehandling && (
+            <ActionMenu.Item onClick={() => settVisAvbrytAktivitetspliktbehandlingModal(true)}>
+              Avbryt behandling
+            </ActionMenu.Item>
+          )}
+          {visValgForÅTrekkeKlage && (
+            <ActionMenu.Item onClick={() => settVisTrekkKlageModal(true)}>Trekk klage</ActionMenu.Item>
+          )}
+          {visValgForÅOverstyreStarttidspunkt && (
+            <ActionMenu.Item onClick={() => settVisVurderRettighetsperiodeModal(true)}>
+              Vurder § 22-13 syvende ledd
+            </ActionMenu.Item>
+          )}
+          {visValgForÅSetteMarkering &&
+            (visKlarTilBehandlingMarkering ? (
+              <ActionMenu.Sub>
+                <ActionMenu.SubTrigger>Marker behandlingen</ActionMenu.SubTrigger>
+                <ActionMenu.SubContent>
+                  <Detail className={styles.markeringDetail}> Marker behandlingen med</Detail>
+                  {markeringer.map(({ type, tekst, ikon }) => (
+                    <ActionMenu.Item key={type} onClick={() => settAktivMarkeringType(type)} icon={ikon}>
+                      {tekst}
+                    </ActionMenu.Item>
+                  ))}
+                </ActionMenu.SubContent>
+              </ActionMenu.Sub>
+            ) : (
+              <ActionMenu.Item onClick={() => settAktivMarkeringType('HASTER')}>Marker som haster</ActionMenu.Item>
+            ))}
+          {visValgForAvslag1127 && (
+            <ActionMenu.Item onClick={() => settVisAvslag1127Modal(true)}>Vurder avslag § 11-27</ActionMenu.Item>
+          )}
+          {kanKorrigereSøknadsdato && (
+            <ActionMenu.Item onClick={() => setKorrigerSøknadsdato(true)}>
+              Korriger søknadsdato (§ 22-13 femte ledd)
+            </ActionMenu.Item>
+          )}
+        </ActionMenu.Content>
+      </ActionMenu>
 
       <SettBehandlingPåVentModal
         reservert={!!reservertAvIdent}
@@ -255,3 +254,20 @@ export const SaksmenyDropdown = ({
     </div>
   );
 };
+
+const markeringer = [
+  {
+    type: 'HASTER',
+    tekst: 'Haster',
+    ikon: <ExclamationmarkTriangleIcon />,
+  },
+  {
+    type: 'KLAR_TIL_BEHANDLING',
+    tekst: 'Klar til behandling',
+    ikon: <CheckmarkIcon />,
+  },
+] satisfies {
+  type: MarkeringType;
+  tekst: string;
+  ikon: React.ReactNode;
+}[];

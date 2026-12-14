@@ -27,6 +27,7 @@ import { SaksinfoBanner } from 'components/saksinfobanner/SaksinfoBanner';
 import { StegGruppeIndikatorAksel } from 'components/steggruppeindikator/StegGruppeIndikatorAksel';
 import { ToTrinnsvurderingMedDataFetching } from 'components/totrinnsvurdering/ToTrinnsvurderingMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 interface Props {
   saksnummer: string;
@@ -75,12 +76,22 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
     );
   }
 
+  const nyBeslutterKomponentEnabled = skalBrukeNyBeslutter(
+    unleashService.isEnabled('NyBeslutterKomponent'),
+    flytResponse.data.visning.typeBehandling
+  );
+
+  // Beslutter vises sammen med vedtak, selv om FATTE_VEDTAK fortsatt er aktivt steg i backend
   const stegGrupperSomSkalVises: StegGruppe[] = flytResponse.data.flyt
     .filter((steg) => steg.skalVises)
+    .filter((steg) => !(nyBeslutterKomponentEnabled && steg.stegGruppe === 'FATTE_VEDTAK'))
     .map((stegSomSkalVises) => stegSomSkalVises.stegGruppe);
 
-  const visTotrinnsvurdering =
-    flytResponse.data.visning.visBeslutterKort || flytResponse.data.visning.visKvalitetssikringKort;
+  // Med ny beslutterkomponent vises kun oppsummering av tidligere vurderinger i høyrekolonnen
+  const visBeslutterKort =
+    flytResponse.data.visning.visBeslutterKort &&
+    (!nyBeslutterKomponentEnabled || flytResponse.data.visning.beslutterReadOnly);
+  const visTotrinnsvurdering = visBeslutterKort || flytResponse.data.visning.visKvalitetssikringKort;
 
   const rettighetsinfo = rettighetsinfoRes && isSuccess(rettighetsinfoRes) ? rettighetsinfoRes.data : null;
 

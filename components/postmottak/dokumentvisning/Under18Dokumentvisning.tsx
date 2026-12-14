@@ -25,11 +25,12 @@ interface Props {
 
 export const Under18Dokumentvisning = ({ journalpostId, dokumenter, settErUtvidetAction, erUtvidet }: Props) => {
   const [valgtDokument, setValgtDokument] = useState(
-    dokumenter[0] && JSON.stringify([dokumenter[0].journalpostId ?? journalpostId, dokumenter[0].dokumentInfoId])
+    dokumenter[0] &&
+      encodeURIComponent(JSON.stringify([dokumenter[0].journalpostId ?? journalpostId, dokumenter[0].dokumentInfoId]))
   );
   const dokumentliste = dokumenter.map((dokument) => ({
     ...dokument,
-    nøkkel: JSON.stringify([dokument.journalpostId ?? journalpostId, dokument.dokumentInfoId]),
+    nøkkel: encodeURIComponent(JSON.stringify([dokument.journalpostId ?? journalpostId, dokument.dokumentInfoId])),
   }));
   const aktivtDokument = dokumentliste.find(({ nøkkel }) => nøkkel === valgtDokument) ?? dokumentliste[0];
 
@@ -56,6 +57,7 @@ export const Under18Dokumentvisning = ({ journalpostId, dokumenter, settErUtvide
             <Tabs.List aria-label="Dokumenter">
               {dokumentliste.map((dokument) => (
                 <Tooltip
+                  describesChild
                   key={dokument.nøkkel}
                   content={[dokument.tittel, dokument.beskrivelse].filter(Boolean).join(', ')}
                 >
@@ -63,10 +65,7 @@ export const Under18Dokumentvisning = ({ journalpostId, dokumenter, settErUtvide
                     value={dokument.nøkkel}
                     label={
                       <div style={{ maxWidth: '200px' }}>
-                        <BodyShort truncate>
-                          {dokument.tittel || `Dokument ${dokument.dokumentInfoId}`}
-                          {dokument.journalpostId ? ` (${dokument.journalpostId})` : ''}
-                        </BodyShort>
+                        <BodyShort truncate>{dokument.tittel || `Dokument ${dokument.dokumentInfoId}`}</BodyShort>
                       </div>
                     }
                   />

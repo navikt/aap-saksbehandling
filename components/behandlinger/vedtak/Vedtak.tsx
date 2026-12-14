@@ -2,8 +2,10 @@ import { StegSuspense } from 'components/stegsuspense/StegSuspense';
 import { ForeslåVedtakMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/ForeslåVedtakMedDataFetching';
 import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
-import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
+import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
+import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
+import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
 
 interface Props {
   behandlingsreferanse: string;
@@ -11,7 +13,10 @@ interface Props {
 }
 
 export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
-  const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak');
+  const skalViseBeslutter =
+    skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
+    flyt.aktivtSteg === 'FATTE_VEDTAK';
+  const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && !skalViseBeslutter;
 
   return (
     <GruppeSteg
@@ -31,6 +36,16 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
       {skalViseOppsummmering && (
         <StegSuspense>
           <VilkaarsOppsummeringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
+        </StegSuspense>
+      )}
+      {skalViseBeslutter && (
+        <StegSuspense>
+          <BeslutterMedDataFetching
+            behandlingsreferanse={behandlingsreferanse}
+            readOnly={flyt.visning.beslutterReadOnly}
+            behandlingsversjon={flyt.behandlingVersjon}
+            visVentekort={flyt.visning.visVentekort}
+          />
         </StegSuspense>
       )}
     </GruppeSteg>

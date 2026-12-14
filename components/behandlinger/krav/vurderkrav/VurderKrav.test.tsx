@@ -45,12 +45,12 @@ function grunnlag(overrides: Partial<KravGrunnlag> = {}): KravGrunnlag {
 
   return {
     harTilgangTilÅSaksbehandle: true,
+    harFlereIkkeAvslåtteKrav: false,
     nyeVurderinger,
     vedtatteVurderinger,
     gjeldendeVurderinger: [...nyeVurderinger, ...vedtatteVurderinger],
     søknader: [],
     søknaderUtenKravvurdering: [],
-    harFlereIkkeAvslåtteKrav: false,
     ...overrides,
   };
 }

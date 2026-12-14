@@ -6,7 +6,6 @@ import styles from './Melding.module.css';
 import { useState } from 'react';
 import { useSendPåminnelsePåDialogmelding } from 'hooks/FetchHook';
 import { Alert } from 'components/alert/Alert';
-import { useFeatureFlag } from 'context/UnleashContext';
 import { loggUmamiBehandlerdialogKlikk } from 'lib/utils/umami/behandlerdialog';
 import { BekreftManuellPåminnelseDialog } from 'components/dialogmedbehandler/BekreftManuellPåminnelseDialog';
 
@@ -34,7 +33,6 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, re
   const avsenderMottakerNavn =
     innkommendeUtgående === 'INNKOMMENDE' ? meldingFraNavn : (bestillerNavn ?? bestillerNavIdent ?? 'Nav');
 
-  const viseKnappManuellPåminnelse = useFeatureFlag('KnappForManuellPaaminnelse');
   const [påminnelseSendt, settPåminnelseSendt] = useState(false);
   const [erDialogÅpen, settErDialogÅpen] = useState(false);
   const { sendPåminnelsePåDialogmelding, error } = useSendPåminnelsePåDialogmelding();
@@ -90,7 +88,7 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, re
               ))}
             </Box>
           )}
-          {viseKnappManuellPåminnelse && innkommendeUtgående === 'UTGÅENDE' && dokumentasjonsType === 'L40' && (
+          {innkommendeUtgående === 'UTGÅENDE' && dokumentasjonsType === 'L40' && (
             <HStack gap={'space-8'} justify="start">
               {kanSendePåminnelse && meldingFraNavn && (
                 <Button size={'small'} variant={'tertiary'} onClick={() => settErDialogÅpen(true)}>
