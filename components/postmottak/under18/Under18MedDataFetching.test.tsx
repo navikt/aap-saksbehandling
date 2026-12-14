@@ -260,9 +260,34 @@ it.each(['SAMTYKKE', 'FYLT_18'] as const)(
   async (aldersgruppe) => {
     const user = userEvent.setup();
     const samtykke = aldersgruppe === 'SAMTYKKE';
+    const stegType = samtykke ? 'AVKLAR_UNDER18_SAMTYKKE' : 'AVKLAR_UNDER18';
     const flyt: BehandlingFlytOgTilstand = {
       ...PostmottakFlytResponse,
-      flyt: under18Flyt,
+      flyt: [
+        {
+          ...under18Flyt[0],
+          erFullført: true,
+          steg: [
+            {
+              stegType,
+              avklaringsbehov: [
+                {
+                  definisjon: {
+                    name: samtykke ? 'AVKLAR_UNDER18_SAMTYKKE' : 'AVKLAR_UNDER18_SØKNAD',
+                    kode: samtykke ? '1345' : '1344',
+                    type: samtykke ? 'MANUELT_PÅKREVD' : 'MANUELT_FRIVILLIG',
+                    løsesISteg: stegType,
+                    kreverToTrinn: false,
+                    løsesAv: ['SAKSBEHANDLER_NASJONAL'],
+                  },
+                  status: 'AVSLUTTET',
+                  endringer: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
       aktivGruppe: 'IVERKSETTES',
       aktivtSteg: 'IVERKSETTES',
       behandlingVersjon: 4,
