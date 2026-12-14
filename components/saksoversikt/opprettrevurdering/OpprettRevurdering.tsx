@@ -72,7 +72,6 @@ export const OpprettRevurdering = ({
 
   const variant = erFørstegangsbehandling ? 'vurdering' : 'revurdering';
   const erKravEnabled = useFeatureFlag('KravManuellVurdering');
-  const avslag11_27Enable = useFeatureFlag('Avslag11_27');
   const skalInkludereRefusjonkrav = useFeatureFlag('KanVurdereRefusjonIRevurdering') || erFørstegangsbehandling;
 
   const { form, formFields } = useConfigForm<ManuellRevurderingFormFields>({
@@ -89,7 +88,7 @@ export const OpprettRevurdering = ({
       type: 'combobox_multiple',
       label: `Hvilke opplysninger skal ${erFørstegangsbehandling ? 'vurderes' : 'revurderes'}?`,
       description: 'Skriv i feltet for å filtrere listen.',
-      options: vurderingsbehovOptions(erKravEnabled, avslag11_27Enable, skalInkludereRefusjonkrav),
+      options: vurderingsbehovOptions(erKravEnabled, erKravEnabled, skalInkludereRefusjonkrav),
       defaultValue: defaultÅrsaker,
       rules: {
         required: `Velg opplysning som er grunnlaget for ${variant}en`,

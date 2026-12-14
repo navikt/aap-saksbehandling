@@ -32,21 +32,18 @@ import { TekstOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak
 import { VedtakslengdeOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/VedtakslengdeOppsummering';
 import { YrkesskadeOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/YrkesskadeOppsummering';
 import { YrkesskadeinntektOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/YrkesskadeinntektOppsummering';
-import type { ForeløpigBehandlingsutfall, SamordningGraderingGrunnlag } from 'lib/types/types';
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 import { Behovstype } from 'lib/utils/form';
 import { exhaustiveCheck } from 'lib/utils/typescript';
 
 interface Props {
   avklaringsbehov: AvklaringsbehovVurdering;
-  foreløpigBehandlingsutfall?: ForeløpigBehandlingsutfall;
-  samordningGrunnlag?: SamordningGraderingGrunnlag;
 }
 
-export const Vilkårsinnhold = ({ avklaringsbehov, foreløpigBehandlingsutfall, samordningGrunnlag }: Props) => {
+export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
   switch (avklaringsbehov.avklaringsbehovKode) {
     case Behovstype.AVKLAR_SYKDOM_KODE:
-      return <SykdomOppsummering AvklaringsbehovVurderinger={avklaringsbehov} />;
+      return <SykdomOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_BISTANDSBEHOV_KODE:
       return <BistandOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_LOVVALG_MEDLEMSKAP:
@@ -95,12 +92,7 @@ export const Vilkårsinnhold = ({ avklaringsbehov, foreløpigBehandlingsutfall, 
     case Behovstype.VURDER_AVSLAG_11_27:
       return <Avslag11_27Oppsummering kort={avklaringsbehov} />;
     case Behovstype.SYKDOMSVURDERING_BREV_KODE:
-      return (
-        <IndividuellBegrunnelseOppsummering
-          kort={avklaringsbehov}
-          foreløpigBehandlingsutfall={foreløpigBehandlingsutfall}
-        />
-      );
+      return <IndividuellBegrunnelseOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_ANDRE_STATLIGE_YTELSER:
       return <AndreStatligeYtelserOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_ARBEIDSGIVER:
@@ -108,7 +100,7 @@ export const Vilkårsinnhold = ({ avklaringsbehov, foreløpigBehandlingsutfall, 
     case Behovstype.AVKLAR_SAMORDNING_BARNEPENSJON_KODE:
       return <BarnepensjonOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_GRADERING:
-      return <SamordningGraderingOppsummering kort={avklaringsbehov} samordningGrunnlag={samordningGrunnlag} />;
+      return <SamordningGraderingOppsummering kort={avklaringsbehov} />;
     case Behovstype.SAMORDNING_REFUSJONS_KRAV:
       return <RefusjonskravOppsummering kort={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_SYKESTIPEND_KODE:

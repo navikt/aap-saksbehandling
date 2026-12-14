@@ -1,35 +1,31 @@
 'use client';
 
 import { VilkårsKort } from 'components/vilkaarskort/Vilkårskort';
-import { BodyShort, Button, Detail, HStack, VStack } from '@navikt/ds-react';
-import { AutomatiskLovvalgOgMedlemskapVurdering } from 'lib/types/types';
-import { TilhørighetsVurderingTabell } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/TilhørighetsVurderingTabell';
+import { Accordion, Button, Detail, HStack, VStack } from '@navikt/ds-react';
+import { ForutgåendeDelvurderingForKrav } from 'lib/types/types';
+import { formaterDatoForFrontend } from 'lib/utils/date';
+import { TilhørighetsVurderingTabeller } from 'components/behandlinger/lovvalg-og-forutgaaende/TilhørighetsVurderingTabeller';
 import { Dispatch, SetStateAction } from 'react';
 import { Alert } from 'components/alert/Alert';
 
 interface Props {
-  vurdering: AutomatiskLovvalgOgMedlemskapVurdering;
+  delvurderinger: ForutgåendeDelvurderingForKrav[];
   setOverstyring: Dispatch<SetStateAction<boolean>>;
   visOverstyrKnapp?: boolean;
   visOverstyringsBehov?: boolean;
   harYrkesskade: boolean;
 }
 export const AutomatiskVurderingForutgåendeMedlemskap = ({
-  vurdering,
+  delvurderinger,
   setOverstyring,
   visOverstyrKnapp,
   visOverstyringsBehov,
   harYrkesskade,
 }: Props) => {
+  const delvurderingerNyesteFørst = [...delvurderinger].sort((a, b) => b.relevantDato.localeCompare(a.relevantDato));
   return (
     <VilkårsKort heading={'Automatisk vurdering av forutgående medlemskap'} steg={'VURDER_MEDLEMSKAP'}>
       <VStack gap={'space-20'}>
-        {!vurdering.kanBehandlesAutomatisk && !harYrkesskade && (
-          <Alert variant={'warning'} title={'Til manuell vurdering'} className={'fit-content'}>
-            Opplysningene tilsier at det kan være tilhørighet utenfor Norge. Forutgående medlemskap må vurderes manuelt.
-          </Alert>
-        )}
-
         {harYrkesskade && (
           <Alert variant={'success'} title={'Bruker har yrkesskade'} className={'fit-content'}>
             Brukeren har en yrkesskade med godkjent årsakssammenheng med den nedsatte arbeidsevnen. Vilkåret i § 11-2 om
@@ -37,30 +33,26 @@ export const AutomatiskVurderingForutgåendeMedlemskap = ({
           </Alert>
         )}
 
-        <div>
-          <BodyShort spacing weight={'semibold'} size={'small'}>
-            Indikasjoner på tilhørighet til Norge
-          </BodyShort>
-          <TilhørighetsVurderingTabell
-            vurdering={vurdering.tilhørighetVurdering.filter((e) => e.indikasjon === 'I_NORGE')}
-            oppfyllerOpplysningeneKraveneTekst={'Tilsier opplysningene at brukeren oppfyller kravene til medlemskap?'}
-            oppfyllerOpplysningeneKravene={vurdering.tilhørighetVurdering
-              .filter((vurdering) => vurdering.indikasjon === 'I_NORGE')
-              .some((vurdering) => vurdering.resultat)}
-          />
-        </div>
-        <div>
-          <BodyShort weight={'semibold'} spacing size={'small'}>
-            Indikasjoner på tilhørighet utenfor Norge
-          </BodyShort>
-          <TilhørighetsVurderingTabell
-            vurdering={vurdering.tilhørighetVurdering.filter((e) => e.indikasjon === 'UTENFOR_NORGE')}
-            oppfyllerOpplysningeneKraveneTekst={'Tilsier opplysningene at brukeren har tilhørighet til Norge?'}
-            oppfyllerOpplysningeneKravene={vurdering.tilhørighetVurdering
-              .filter((vurdering) => vurdering.indikasjon === 'UTENFOR_NORGE')
-              .every((vurdering) => !vurdering.resultat)}
-          />
-        </div>
+        {delvurderingerNyesteFørst.length > 0 && (
+          <Accordion size={'small'} indent={false}>
+            {delvurderingerNyesteFørst.map(({ relevantDato, delvurdering }, index) => (
+              <Accordion.Item key={`${relevantDato}-${index}`} defaultOpen={index === 0}>
+                <Accordion.Header>Gjelder fra {formaterDatoForFrontend(relevantDato)}</Accordion.Header>
+                <Accordion.Content>
+                  <VStack gap={'space-20'} paddingBlock={'space-12'}>
+                    {!delvurdering.kanBehandlesAutomatisk && !harYrkesskade && (
+                      <Alert variant={'warning'} title={'Til manuell vurdering'} className={'fit-content'}>
+                        Opplysningene tilsier at det kan være tilhørighet utenfor Norge. Forutgående medlemskap må
+                        vurderes manuelt.
+                      </Alert>
+                    )}
+                    <TilhørighetsVurderingTabeller vurdering={delvurdering} />
+                  </VStack>
+                </Accordion.Content>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+        )}
         {visOverstyrKnapp && (
           <HStack justify={'space-between'} align={'end'}>
             {visOverstyringsBehov ? (
