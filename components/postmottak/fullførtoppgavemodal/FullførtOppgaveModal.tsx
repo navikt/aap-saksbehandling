@@ -47,7 +47,7 @@ export const FullførtOppgaveModal = ({
     : 'Gå tilbake til oppgavelisten for å starte på neste oppgave.';
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-      <Dialog.Popup width="43.75rem" closeOnOutsideClick={false} aria-describedby={descriptionId}>
+      <Dialog.Popup width="large" closeOnOutsideClick={false} aria-describedby={descriptionId}>
         <Dialog.Header>
           <Dialog.Title>
             <HStack as="span" gap="space-4" align="center" wrap={false}>
