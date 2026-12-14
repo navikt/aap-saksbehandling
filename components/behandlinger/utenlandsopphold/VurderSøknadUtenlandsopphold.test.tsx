@@ -53,10 +53,12 @@ async function send() {
 }
 
 async function leggTilGodkjentOpphold(land: string, fom: string, tom: string) {
-  await user.click(screen.getAllByRole('button', { name: 'Legg til opphold' })[0]);
   const landvelgere = screen.getAllByRole('combobox', { name: 'I hvilket land søker brukeren opphold?' });
-  await user.type(landvelgere[0], land);
-  await user.click(await screen.findByRole('option', { name: land }));
+  const landvelger = landvelgere[0];
+  await user.type(landvelger, land);
+  const listeId = landvelger.getAttribute('aria-controls')!;
+  const liste = document.getElementById(listeId)!;
+  await user.click(await within(liste).findByRole('option', { name: land }));
   await user.type(screen.getAllByRole('textbox', { name: 'Fra og med dato' })[0], fom);
   await user.type(screen.getAllByRole('textbox', { name: 'Til og med dato' })[0], tom);
 }
@@ -138,12 +140,12 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
   it('viser bare listene som hører til utfallet, og sender ikke opphold fra skjulte lister', async () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={tomtGrunnlag} behandlingVersjon={0} readOnly={false} />);
 
-    expect(screen.queryByRole('button', { name: 'Legg til godkjent opphold' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Registrer godkjent opphold' })).not.toBeInTheDocument();
     await velgUtfall('Ja, for hele perioden');
     await leggTilGodkjentOpphold('Brasil', '01.11.2026', '05.11.2026');
     await velgUtfall('Nei');
 
-    expect(screen.queryByRole('button', { name: 'Legg til godkjent opphold' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Registrer godkjent opphold' })).not.toBeInTheDocument();
     await leggTilGodkjentOpphold('Brasil', '01.11.2026', '05.11.2026');
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Til hinder for aktivitet');
     await send();
@@ -162,6 +164,11 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
 
     await velgUtfall('Ja, for deler av perioden');
     await leggTilGodkjentOpphold('Brasil', '01.11.2026', '05.11.2026');
+    await user.click(
+      within(screen.getByRole('region', { name: 'Registrer avslått opphold' })).getByRole('button', {
+        name: 'Fjern opphold',
+      })
+    );
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Delvis');
     await user.click(skjemaKnapp());
 
@@ -275,6 +282,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={tomtGrunnlag} behandlingVersjon={0} readOnly={false} />);
 
     await velgUtfall('Ja, for hele perioden');
+    await user.click(screen.getByRole('button', { name: 'Fjern opphold' }));
     await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Begrunnelse');
     await user.click(skjemaKnapp());
 

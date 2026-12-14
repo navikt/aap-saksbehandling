@@ -28,13 +28,15 @@ type Props = {
   readOnly: boolean;
 };
 
-const tekster: Record<Oppholdsliste, { tittel: string; leggTil: string }> = {
+const tekster: Record<Oppholdsliste, { tittel: string; tomListe: string; leggTil: string }> = {
   godkjente: {
     tittel: 'Registrer godkjent opphold',
+    tomListe: 'Ingen godkjente opphold er registrert.',
     leggTil: 'Legg til opphold',
   },
   underkjente: {
     tittel: 'Registrer avslått opphold',
+    tomListe: 'Ingen avslåtte opphold er registrert.',
     leggTil: 'Legg til opphold',
   },
 };
@@ -42,7 +44,7 @@ const tekster: Record<Oppholdsliste, { tittel: string; leggTil: string }> = {
 export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly }: Props) => {
   const { control, getValues, watch } = form;
   const { fields, append, remove } = useFieldArray({ control, name: liste });
-  const { tittel, leggTil } = tekster[liste];
+  const { tittel, tomListe, leggTil } = tekster[liste];
 
   const finnOverlapp = (index: number): Periode | undefined => {
     const denne = tilPeriode(getValues(`${liste}.${index}`));
@@ -74,6 +76,7 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
             {tittel}
           </HStack>
         </Heading>
+        {fields.length === 0 && <BodyShort size="small">{tomListe}</BodyShort>}
         {fields.map((field, index) => {
           const periode = tilPeriode({ fom: watch(`${liste}.${index}.fom`), tom: watch(`${liste}.${index}.tom`) });
           return (
@@ -115,7 +118,7 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
                 />
               </HStack>
               {periode && <BodyShort size="small">Oppholdets lengde: {antallDager(periode)} dager</BodyShort>}
-              {!readOnly && index != 0 && (
+              {!readOnly && (
                 <Button
                   type="button"
                   variant="tertiary"
