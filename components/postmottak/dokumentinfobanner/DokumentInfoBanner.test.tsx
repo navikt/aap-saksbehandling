@@ -174,32 +174,32 @@ test('skal vise søker som tekst når saksnummer mangler', () => {
   expect(screen.queryByRole('link', { name: 'God Påske' })).not.toBeInTheDocument();
 });
 
-test.each(['Under18', 'DokumentHåndtering', 'Journalføring', 'Fordeling'] as const)(
-  'skal vise riktig tittel for %s',
-  (typeBehandling) => {
-    renderMedInnloggetBruker(
-      <DokumentInfoBanner
-        behandlingsreferanse="uuid"
-        behandlingsVersjon={1}
-        typeBehandling={typeBehandling}
-        journalpostInfo={journalpostInfo}
-        påVent={false}
-      />
-    );
+test.each([
+  { typeBehandling: 'Under18', tittel: 'Samtykke for barn under 18 år' },
+  { typeBehandling: 'DokumentHåndtering', tittel: 'Dokumenthåndtering' },
+  { typeBehandling: 'Journalføring', tittel: 'Dokumenthåndtering' },
+  { typeBehandling: 'Fordeling', tittel: 'Dokumenthåndtering' },
+] as const)('viser «$tittel» i banneret for $typeBehandling', ({ typeBehandling, tittel }) => {
+  renderMedInnloggetBruker(
+    <DokumentInfoBanner
+      behandlingsreferanse="uuid"
+      behandlingsVersjon={1}
+      typeBehandling={typeBehandling}
+      journalpostInfo={journalpostInfo}
+      påVent={false}
+    />
+  );
 
-    expect(
-      screen.getByText(typeBehandling === 'Under18' ? 'Samtykke for barn under 18 år' : 'Dokumenthåndtering')
-    ).toBeVisible();
-    expect(
-      screen.queryByText(typeBehandling === 'Under18' ? 'Dokumenthåndtering' : 'Samtykke for barn under 18 år')
-    ).not.toBeInTheDocument();
+  expect(screen.getByText(tittel)).toBeVisible();
+  expect(
+    screen.queryByText(typeBehandling === 'Under18' ? 'Dokumenthåndtering' : 'Samtykke for barn under 18 år')
+  ).not.toBeInTheDocument();
 
-    if (typeBehandling === 'Under18') {
-      expect(screen.queryByText('Journalføring 345')).not.toBeInTheDocument();
-      expect(screen.queryByText('Registrert: 03.04.2025')).not.toBeInTheDocument();
-    } else {
-      expect(screen.getByText('Journalføring 345')).toBeVisible();
-      expect(screen.getByText('Registrert: 03.04.2025')).toBeVisible();
-    }
+  if (typeBehandling === 'Under18') {
+    expect(screen.queryByText('Journalføring 345')).not.toBeInTheDocument();
+    expect(screen.queryByText('Registrert: 03.04.2025')).not.toBeInTheDocument();
+  } else {
+    expect(screen.getByText('Journalføring 345')).toBeVisible();
+    expect(screen.getByText('Registrert: 03.04.2025')).toBeVisible();
   }
-);
+});
