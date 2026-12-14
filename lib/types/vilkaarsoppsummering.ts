@@ -13,6 +13,9 @@ export type PeriodevurderingStatus = NonNullable<
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto']['status']
 >;
 
+export type SamordningGraderingOppsummeringGrunnlag =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingOppsummeringGrunnlagDto'];
+
 type Pakke = 'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering';
 
 export type VurderingInnhold = components['schemas'][`${Pakke}.VurderingInnhold`];

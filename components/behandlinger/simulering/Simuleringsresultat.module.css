@@ -1,0 +1,21 @@
+.groenn {
+  background-color: var(--ax-bg-success-soft);
+}
+
+.roed {
+  background-color: var(--ax-bg-danger-soft);
+}
+
+.tilUtbetaling,
+.feilutbetalt {
+  border-left: 10px solid;
+  padding-left: var(--ax-space-8);
+}
+
+.tilUtbetaling {
+  border-left-color: var(--ax-bg-success-soft);
+}
+
+.feilutbetalt {
+  border-left-color: var(--ax-bg-danger-soft);
+}

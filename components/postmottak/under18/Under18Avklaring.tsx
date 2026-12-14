@@ -1,6 +1,6 @@
 'use client';
 
-import { BodyShort, Box, Button, Dialog, InfoCard, VStack } from '@navikt/ds-react';
+import { BodyLong, BodyShort, Box, Button, Dialog, HStack, InfoCard, Label, List, VStack } from '@navikt/ds-react';
 import { InformationSquareIcon } from '@navikt/aksel-icons';
 import { FormField } from 'components/form/FormField';
 import { useConfigForm } from 'components/form/FormHook';
@@ -12,7 +12,7 @@ import { Behovstype, getJaNeiEllerUndefined, JaEllerNei, JaEllerNeiOptions } fro
 import { Under18Grunnlag, Under18Løsning } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { intervalToDuration, parseISO } from 'date-fns';
-import { ReactNode, useRef, useState } from 'react';
+import { ReactNode, useId, useRef, useState } from 'react';
 
 interface FormFields {
   svar: JaEllerNei;
@@ -23,6 +23,7 @@ interface Props {
   behandlingsVersjon: number;
   grunnlag: Under18Grunnlag;
   foreldreansvar: ReactNode;
+  journalposter?: ReactNode;
   aldersgruppe: NonNullable<Under18Grunnlag['aldersgrunnlag']>['aldersgruppe'];
   steg: 'AVKLAR_UNDER18' | 'AVKLAR_UNDER18_SAMTYKKE';
   readOnly: boolean;
@@ -33,6 +34,7 @@ export function Under18Avklaring({
   behandlingsVersjon,
   grunnlag,
   foreldreansvar,
+  journalposter,
   aldersgruppe,
   steg,
   readOnly,
@@ -41,6 +43,7 @@ export function Under18Avklaring({
   const forUng = aldersgruppe === 'FOR_UNG';
   const [henleggelse, setHenleggelse] = useState<Under18Løsning>();
   const avbrytRef = useRef<HTMLButtonElement>(null);
+  const henleggelseDescriptionId = useId();
   const { visningModus, formReadOnly, visningActions } = usePostmottakVilkårskortVisning(readOnly, steg);
   const { formFields, form } = useConfigForm<FormFields>(
     {
@@ -63,10 +66,10 @@ export function Under18Avklaring({
   const svar = form.watch('svar');
   const knappTekst = samtykke
     ? svar === JaEllerNei.Nei
-      ? 'Sett på vent'
-      : 'Opprett sak'
+      ? 'Sett behandlingen på vent'
+      : 'Opprett ny sak'
     : forUng || svar === JaEllerNei.Nei
-      ? 'Henlegg'
+      ? 'Henlegg søknaden'
       : 'Opprett sak';
   const { løsBehovOgGåTilNesteSteg, isLoading, status, løsBehovOgGåTilNesteStegError } =
     usePostmottakLøsBehovOgGåTilNesteSteg<Under18Løsning>(steg);
@@ -88,7 +91,7 @@ export function Under18Avklaring({
   return (
     <>
       <PostmottakVilkårskort
-        heading={samtykke ? 'Avklar samtykke' : 'Avklar søknaden'}
+        heading={samtykke ? 'Vurder samtykke' : 'Avklar søknaden'}
         steg={steg}
         isLoading={isLoading}
         status={status}
@@ -118,11 +121,18 @@ export function Under18Avklaring({
       >
         <VStack gap="space-16">
           {grunnlag.aldersgrunnlag && (
-            <Box className={styles.faktaboks} background="info-soft" borderRadius="12" padding="space-16">
-              <VStack gap="space-8">
+            <Box
+              maxWidth="30rem"
+              background="info-moderateA"
+              borderColor="info-subtleA"
+              borderWidth="1"
+              borderRadius="12"
+              padding="space-16"
+            >
+              <VStack gap="space-4">
                 {alder && (
                   <>
-                    <BodyShort weight="semibold">Barnets alder</BodyShort>
+                    <Label size={'medium'}>Barnets alder</Label>
                     <BodyShort size="small">
                       {alder.years ?? 0} år og {alder.months ?? 0} {alder.months === 1 ? 'måned' : 'måneder'} (
                       {formaterDatoForFrontend(grunnlag.aldersgrunnlag.fødselsdato)})
@@ -138,7 +148,9 @@ export function Under18Avklaring({
                 <InfoCard.Title>Henlegg søknaden</InfoCard.Title>
               </InfoCard.Header>
               <InfoCard.Content>
-                Gå i dialog med brukeren om å henlegge søknaden og eventuelt søke igjen senere.
+                Brukeren er under 17 år og 9 måneder og kan ikke søke om AAP. Gå i dialog med bruker om å henlegge
+                søknaden og eventuelt søke igjen senere. Når du henlegger vil det ikke opprettes en sak og søknaden bli
+                journalført på generell sak.
               </InfoCard.Content>
             </InfoCard>
           )}
@@ -158,17 +170,19 @@ export function Under18Avklaring({
                 <InfoCard.Title>Hent inn samtykke</InfoCard.Title>
               </InfoCard.Header>
               <InfoCard.Content>
-                <VStack gap="space-8">
-                  <BodyShort size="small">
-                    Send søknaden og samtykkeskjemaet i posten til foresatte. Når søknaden kommer tilbake med signert
-                    samtykkeskjema, kan en sak opprettes og behandles i Kelvin.
-                  </BodyShort>
-                  <BodyShort size="small">Behandlingen settes på vent.</BodyShort>
-                </VStack>
+                <List as="ol" size="small">
+                  <List.Item>
+                    Send søknaden og samtykkeskjema i posten til foresatte. Mens du gjør dette vil behandlingen ligge på
+                    vent.
+                  </List.Item>
+                  <List.Item>Når søknaden kommer tilbake vil behandlingen tas av vent.</List.Item>
+                  <List.Item>Er signert samtykke på plass kan saken opprettes.</List.Item>
+                </List>
               </InfoCard.Content>
             </InfoCard>
           )}
           {!samtykke && !forUng && svar === JaEllerNei.Nei && <BodyShort size="small">Søknaden henlegges.</BodyShort>}
+          {journalposter}
         </VStack>
       </PostmottakVilkårskort>
       <Dialog
@@ -177,33 +191,39 @@ export function Under18Avklaring({
           if (!open) setHenleggelse(undefined);
         }}
       >
-        <Dialog.Popup closeOnOutsideClick={false} initialFocusTo={avbrytRef}>
+        <Dialog.Popup
+          width="43.75rem"
+          closeOnOutsideClick={false}
+          initialFocusTo={avbrytRef}
+          aria-describedby={henleggelseDescriptionId}
+        >
           <Dialog.Header>
-            <Dialog.Title>Er du sikker på at du vil henlegge søknaden?</Dialog.Title>
+            <Dialog.Title>Vil du henlegge søknaden?</Dialog.Title>
           </Dialog.Header>
           <Dialog.Body>
-            <Dialog.Description>
-              {forUng
-                ? 'Søknaden henlegges fordi søkeren er under 17 år og 9 måneder.'
-                : 'Søknaden henlegges fordi søkeren ikke vil fortsette med søknaden.'}
-            </Dialog.Description>
+            <BodyLong id={henleggelseDescriptionId}>
+              Når du henlegger vil det ikke opprettes en sak og søknaden bli journalført på generell sak. Du kan ikke
+              angre henleggelsen, brukeren må da søke på nytt.
+            </BodyLong>
           </Dialog.Body>
           <Dialog.Footer>
-            <Button
-              type="button"
-              data-color="danger"
-              loading={isLoading}
-              onClick={() => {
-                if (!henleggelse || isLoading || formReadOnly) return;
-                sendLøsning(henleggelse);
-                setHenleggelse(undefined);
-              }}
-            >
-              Henlegg
-            </Button>
-            <Button ref={avbrytRef} type="button" variant="secondary" onClick={() => setHenleggelse(undefined)}>
-              Avbryt
-            </Button>
+            <HStack width="100%" gap="space-16" justify="end" paddingBlock="space-0 space-4">
+              <Button ref={avbrytRef} type="button" variant="secondary" onClick={() => setHenleggelse(undefined)}>
+                Avbryt
+              </Button>
+              <Button
+                type="button"
+                data-color="danger"
+                loading={isLoading}
+                onClick={() => {
+                  if (!henleggelse || isLoading || formReadOnly) return;
+                  sendLøsning(henleggelse);
+                  setHenleggelse(undefined);
+                }}
+              >
+                Henlegg
+              </Button>
+            </HStack>
           </Dialog.Footer>
         </Dialog.Popup>
       </Dialog>

@@ -94,14 +94,19 @@ it('krever bekreftelse før søknaden henlegges for en som er for ung', async ()
   const user = userEvent.setup();
   visUnder18('FOR_UNG');
   expect(screen.getByRole('heading', { name: 'Henlegg søknaden' })).toBeVisible();
-  expect(
-    screen.getByText('Gå i dialog med brukeren om å henlegge søknaden og eventuelt søke igjen senere.')
-  ).toBeVisible();
-  const knapp = screen.getByRole('button', { name: 'Henlegg' });
+  expect(screen.getByText(/Brukeren er under 17 år og 9 måneder og kan ikke søke om AAP/)).toBeVisible();
+  const knapp = screen.getByRole('button', { name: 'Henlegg søknaden' });
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   await user.click(knapp);
-  const dialog = await screen.findByRole('dialog', { name: 'Er du sikker på at du vil henlegge søknaden?' });
-  expect(within(dialog).getByText('Søknaden henlegges fordi søkeren er under 17 år og 9 måneder.')).toBeVisible();
+  const dialog = await screen.findByRole('dialog', { name: 'Vil du henlegge søknaden?' });
+  expect(dialog).toHaveAccessibleDescription(
+    'Når du henlegger vil det ikke opprettes en sak og søknaden bli journalført på generell sak. Du kan ikke angre henleggelsen, brukeren må da søke på nytt.'
+  );
+  const avbryt = within(dialog).getByRole('button', { name: 'Avbryt' });
+  const henlegg = within(dialog).getByRole('button', { name: 'Henlegg' });
+  expect(within(dialog).getAllByRole('button').slice(-2)).toEqual([avbryt, henlegg]);
+  expect(avbryt).toHaveFocus();
+  expect(henlegg).toHaveAttribute('data-color', 'danger');
   expect(send).not.toHaveBeenCalled();
   await user.click(within(dialog).getByRole('button', { name: 'Henlegg' }));
   expect(send).toHaveBeenCalledExactlyOnceWith({
@@ -118,9 +123,9 @@ it('krever bekreftelse før søknaden henlegges for en som er for ung', async ()
 it('kan avbryte henleggelsen uten å sende en løsning', async () => {
   const user = userEvent.setup();
   visUnder18('FOR_UNG');
-  const knapp = screen.getByRole('button', { name: 'Henlegg' });
+  const knapp = screen.getByRole('button', { name: 'Henlegg søknaden' });
   await user.click(knapp);
-  const dialog = await screen.findByRole('dialog', { name: 'Er du sikker på at du vil henlegge søknaden?' });
+  const dialog = await screen.findByRole('dialog', { name: 'Vil du henlegge søknaden?' });
   await user.click(within(dialog).getByRole('button', { name: 'Avbryt' }));
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -156,11 +161,11 @@ it('krever bekreftelse før henleggelse når søkeren har fylt 18 og ikke vil fo
     name: 'Søkeren har fylt 18 år. Vil søkeren fortsette med søknaden?',
   });
   await user.click(within(spørsmål).getByRole('radio', { name: 'Nei' }));
-  await user.click(screen.getByRole('button', { name: 'Henlegg' }));
+  await user.click(screen.getByRole('button', { name: 'Henlegg søknaden' }));
 
   expect(send).not.toHaveBeenCalled();
-  const dialog = await screen.findByRole('dialog', { name: 'Er du sikker på at du vil henlegge søknaden?' });
-  expect(within(dialog).getByText('Søknaden henlegges fordi søkeren ikke vil fortsette med søknaden.')).toBeVisible();
+  const dialog = await screen.findByRole('dialog', { name: 'Vil du henlegge søknaden?' });
+  expect(within(dialog).getByText(/Du kan ikke angre henleggelsen, brukeren må da søke på nytt./)).toBeVisible();
   await user.click(within(dialog).getByRole('button', { name: 'Henlegg' }));
 
   expect(send).toHaveBeenCalledWith(
@@ -180,14 +185,17 @@ it.each(['FYLT_18', 'SAMTYKKE'] as const)('viser valideringsfeilen ved spørsmå
   const spørsmål = screen.getByRole('radiogroup', {
     name: situasjon === 'SAMTYKKE' ? samtykkespørsmål : 'Søkeren har fylt 18 år. Vil søkeren fortsette med søknaden?',
   });
+  const knapp = screen.getByRole('button', {
+    name: situasjon === 'SAMTYKKE' ? 'Opprett ny sak' : 'Opprett sak',
+  });
 
-  await user.click(screen.getByRole('button', { name: 'Opprett sak' }));
+  await user.click(knapp);
 
   expect(await within(spørsmål).findByText('Velg ja eller nei.')).toBeVisible();
   expect(send).not.toHaveBeenCalled();
 
   await user.click(within(spørsmål).getByRole('radio', { name: 'Ja' }));
-  await user.click(screen.getByRole('button', { name: 'Opprett sak' }));
+  await user.click(knapp);
 
   expect(within(spørsmål).queryByText('Velg ja eller nei.')).not.toBeInTheDocument();
   expect(send).toHaveBeenCalledTimes(1);
@@ -208,19 +216,19 @@ it('viser felles feil ved innsending', () => {
   visUnder18('SAMTYKKE');
 
   expect(screen.getByText('Kunne ikke lagre løsningen')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Opprett sak' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Opprett ny sak' })).toBeVisible();
 });
 
 it('kan registrere samtykke', async () => {
   const user = userEvent.setup();
   visUnder18('SAMTYKKE');
-  expect(screen.queryByText('Opprett ny sak')).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Opprett ny sak' })).not.toBeInTheDocument();
   await user.click(
     within(screen.getByRole('radiogroup', { name: samtykkespørsmål })).getByRole('radio', { name: 'Ja' })
   );
-  expect(screen.getByText('Opprett ny sak')).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Opprett ny sak' })).toBeVisible();
   expect(screen.getByText('Når søknaden med signert samtykke er på plass, vil ny sak opprettes.')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Opprett sak' }));
+  await user.click(screen.getByRole('button', { name: 'Opprett ny sak' }));
   expect(send).toHaveBeenCalledWith(
     expect.objectContaining({
       behov: {
@@ -245,10 +253,19 @@ it.each([{ søknader: [{ journalpostId: 12 }] }, { søknader: [{ journalpostId: 
       within(screen.getByRole('radiogroup', { name: samtykkespørsmål })).getByRole('radio', { name: 'Nei' })
     );
     expect(screen.getByText('Hent inn samtykke')).toBeVisible();
-    expect(screen.getByText(/Send søknaden og samtykkeskjemaet i posten til foresatte/)).toBeVisible();
-    expect(screen.getByText('Behandlingen settes på vent.')).toBeVisible();
-    expect(screen.queryByText('Opprett ny sak')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sett på vent' }));
+    const liste = screen.getByRole('list');
+    expect(liste.tagName).toBe('OL');
+    expect(
+      within(liste)
+        .getAllByRole('listitem')
+        .map((punkt) => punkt.textContent)
+    ).toEqual([
+      'Send søknaden og samtykkeskjema i posten til foresatte. Mens du gjør dette vil behandlingen ligge på vent.',
+      'Når søknaden kommer tilbake vil behandlingen tas av vent.',
+      'Er signert samtykke på plass kan saken opprettes.',
+    ]);
+    expect(screen.queryByRole('heading', { name: 'Opprett ny sak' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Sett behandlingen på vent' }));
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         behov: {
@@ -270,7 +287,7 @@ it('viser ikke søknadsavklaring når aldersgruppen krever samtykke', () => {
   visUnder18('SAMTYKKE', grunnlag, false, 'AVKLAR_UNDER18', 'AVKLAR_UNDER18');
 
   expect(screen.queryByRole('heading', { name: 'Avklar søknaden' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Opprett sak' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Opprett ny sak' })).not.toBeInTheDocument();
 });
 
 it('viser fødselsdato og henleggelse når backendens aldersgruppe er FOR_UNG', () => {
@@ -279,7 +296,7 @@ it('viser fødselsdato og henleggelse når backendens aldersgruppe er FOR_UNG', 
     aldersgrunnlag: { aldersgruppe: 'FOR_UNG', fødselsdato: '2009-01-01' },
   });
   expect(screen.getByText(/år og \d+ måned(?:er)? \(01\.01\.2009\)/)).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Henlegg' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Henlegg søknaden' })).toBeVisible();
   expect(
     screen.queryByRole('radiogroup', { name: 'Søkeren har fylt 18 år. Vil søkeren fortsette med søknaden?' })
   ).not.toBeInTheDocument();
@@ -297,7 +314,7 @@ it('viser tidligere samtykke uten redigeringsknapper når behandlingen er skrive
 
   expect(within(spørsmål).getByRole('radio', { name: 'Ja' })).toBeChecked();
   expect(screen.queryByRole('radiogroup', { name: /Er brukeren over 17 år og 9 måneder/ })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Opprett sak' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Opprett ny sak' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Endre' })).not.toBeInTheDocument();
   expect(send).not.toHaveBeenCalled();
 });
@@ -315,10 +332,10 @@ it('kan endre og avbryte en tidligere vurdering med de vanlige knappene', async 
   });
 
   expect(within(spørsmål).getByRole('radio', { name: 'Nei' })).toBeChecked();
-  expect(screen.queryByRole('button', { name: 'Sett på vent' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Sett behandlingen på vent' })).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Endre' }));
   await user.click(within(spørsmål).getByRole('radio', { name: 'Ja' }));
-  expect(screen.getByRole('button', { name: 'Opprett sak' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Opprett ny sak' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Avbryt' }));
 
   expect(within(spørsmål).getByRole('radio', { name: 'Nei' })).toBeChecked();

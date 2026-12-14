@@ -74,6 +74,7 @@ const Layout = async (props: LayoutProps) => {
           <DokumentInfoBanner
             behandlingsreferanse={params.behandlingsreferanse}
             behandlingsVersjon={flytResponse.data.behandlingVersjon}
+            typeBehandling={flytResponse.data.visning.typeBehandling}
             journalpostInfo={journalpostInfo.data}
             påVent={flytResponse.data.visning.visVentekort}
             oppgaveVisningsinfo={oppgaveVisningsinfo.data}
@@ -85,6 +86,7 @@ const Layout = async (props: LayoutProps) => {
           />
 
           <PostmottakSplitVindu
+            behandlingOpprettet={behandling.data.opprettet}
             visAlleJournalposter={flytResponse.data.visning.typeBehandling === 'Under18'}
             behandlingsreferanse={params.behandlingsreferanse}
             journalpostId={journalpostInfo.data.journalpostId}
