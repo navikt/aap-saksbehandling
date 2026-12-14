@@ -33,6 +33,7 @@ import { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
 
 import { Vilkårsinnhold } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/Vilkaarsinnhold';
 import { VilkårsoppsummeringKort } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/VilkaarsoppsummeringKort';
+import { isLocal } from 'lib/utils/environment';
 
 interface Props {
   grunnlag: FatteVedtakGrunnlag;
@@ -222,7 +223,7 @@ export const Beslutter = ({
             )}
           </HStack>
 
-          <BeslutterDevtools form={form} />
+          {isLocal() && <BeslutterDevtools form={form} />}
         </VStack>
       </form>
     </VStack>
