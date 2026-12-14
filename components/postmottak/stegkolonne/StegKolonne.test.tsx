@@ -4,16 +4,12 @@ import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/po
 import { Under18Grunnlag } from 'lib/types/postmottakTypes';
 import { PostmottakFlytResponse } from 'vitestSetup';
 import { StegKolonne } from './StegKolonne';
-import { Under18MedDataFetching } from 'components/postmottak/under18/Under18MedDataFetching';
 
 vi.mock('lib/services/postmottakservice/postmottakservice', () => ({
   hentFlyt: vi.fn(),
   hentUnder18Grunnlag: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('components/postmottak/under18/Under18MedDataFetching', () => ({
-  Under18MedDataFetching: vi.fn(() => null),
-}));
 
 const grunnlag: Under18Grunnlag = {
   behandling: {
@@ -32,7 +28,6 @@ beforeEach(() => {
   vi.mocked(hentFlyt).mockReset();
   vi.mocked(hentUnder18Grunnlag).mockReset();
   vi.mocked(hentUnder18Grunnlag).mockResolvedValue({ type: 'SUCCESS', status: 200, data: grunnlag });
-  vi.mocked(Under18MedDataFetching).mockClear();
 });
 
 it('viser både vurderingene og fullføringsmodalen på IVERKSETTES for Under18', async () => {
@@ -56,11 +51,9 @@ it('viser både vurderingene og fullføringsmodalen på IVERKSETTES for Under18'
 
   expect(screen.getByRole('dialog', { name: 'Du har fullført oppgaven' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Gå til oppgavelisten' })).toBeVisible();
-  expect(Under18MedDataFetching).toHaveBeenCalledWith(
-    { behandlingsreferanse: '7b9411c0-c8da-401f-b5d3-dd85effa4e40' },
-    undefined
-  );
-  expect(hentFlyt).toHaveBeenCalledTimes(1);
+  expect(screen.getByText('Avsluttet i postmottak')).toBeInTheDocument();
+  expect(hentFlyt).toHaveBeenCalledExactlyOnceWith('7b9411c0-c8da-401f-b5d3-dd85effa4e40');
+  expect(hentUnder18Grunnlag).toHaveBeenCalledExactlyOnceWith('7b9411c0-c8da-401f-b5d3-dd85effa4e40');
 });
 
 it('henter opprettede dokumentbehandlinger selv om nesteBehandlingId er tom', async () => {
@@ -115,7 +108,10 @@ it('viser feilen dersom opprettede dokumentbehandlinger ikke kan hentes', async 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('henter typen til neste behandling og viser samtykke etter journalføring', async () => {
+it.each([
+  { aktivtSteg: 'AVKLAR_UNDER18_SAMTYKKE', knapp: 'Vurder samtykke' },
+  { aktivtSteg: 'AVKLAR_UNDER18', knapp: 'Avklar søknaden' },
+] as const)('viser «$knapp» for neste Under18-steg $aktivtSteg etter journalføring', async ({ aktivtSteg, knapp }) => {
   vi.mocked(hentFlyt)
     .mockResolvedValueOnce({
       type: 'SUCCESS',
@@ -131,6 +127,7 @@ it('henter typen til neste behandling og viser samtykke etter journalføring', a
       status: 200,
       data: {
         ...PostmottakFlytResponse,
+        aktivtSteg,
         visning: { ...PostmottakFlytResponse.visning, typeBehandling: 'Under18' },
       },
     });
@@ -138,7 +135,7 @@ it('henter typen til neste behandling og viser samtykke etter journalføring', a
   render(await StegKolonne({ aktivGruppe: 'VIDERESEND', behandlingsreferanse: 'journalføring' }));
 
   expect(hentFlyt).toHaveBeenNthCalledWith(2, 'under18');
-  expect(screen.getByRole('button', { name: 'Vurder samtykke' })).toBeVisible();
+  expect(screen.getByRole('button', { name: knapp })).toBeVisible();
 });
 
 it('viser feilen dersom typen til neste behandling ikke kan hentes', async () => {

@@ -9,6 +9,7 @@ import { DigitaliserDokumentMedDatafetching } from 'components/postmottak/digita
 import { FullførtOppgaveModal } from 'components/postmottak/fullførtoppgavemodal/FullførtOppgaveModal';
 import { OverleveringMedDataFetching } from 'components/postmottak/overlevering/OverleveringMedDataFetching';
 import { Under18MedDataFetching } from 'components/postmottak/under18/Under18MedDataFetching';
+import { Under18Vurderinger } from 'components/postmottak/under18/Under18Vurderinger';
 import { StegSuspense } from 'components/stegsuspense/StegSuspense';
 
 interface Props {
@@ -38,14 +39,17 @@ export const StegKolonne = async ({ aktivGruppe, behandlingsreferanse }: Props) 
 
       return (
         <>
-          {typeBehandling === 'Under18' && (
-            <StegSuspense>
-              <Under18MedDataFetching behandlingsreferanse={behandlingsreferanse} />
-            </StegSuspense>
+          {under18Grunnlag && (
+            <Under18Vurderinger
+              behandlingsreferanse={behandlingsreferanse}
+              flyt={flyt.data}
+              grunnlag={under18Grunnlag.data}
+            />
           )}
           <FullførtOppgaveModal
             nesteBehandlingId={nesteBehandlingId}
             nesteTypeBehandling={nesteFlyt?.data.visning.typeBehandling}
+            nesteAktivtSteg={nesteFlyt?.data.aktivtSteg}
             typeBehandling={typeBehandling}
             opprettedeDokumentbehandlinger={opprettedeDokumentbehandlinger}
           />

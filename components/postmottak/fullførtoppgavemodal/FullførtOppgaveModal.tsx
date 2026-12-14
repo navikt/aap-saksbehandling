@@ -9,6 +9,7 @@ import { BehandlingFlytOgTilstand } from 'lib/types/postmottakTypes';
 interface Props {
   nesteBehandlingId: string | undefined | null;
   nesteTypeBehandling?: BehandlingFlytOgTilstand['visning']['typeBehandling'];
+  nesteAktivtSteg?: BehandlingFlytOgTilstand['aktivtSteg'];
   typeBehandling: BehandlingFlytOgTilstand['visning']['typeBehandling'];
   opprettedeDokumentbehandlinger?: { referanse: string; journalpostId: number }[];
 }
@@ -16,6 +17,7 @@ interface Props {
 export const FullførtOppgaveModal = ({
   nesteBehandlingId,
   nesteTypeBehandling,
+  nesteAktivtSteg,
   typeBehandling,
   opprettedeDokumentbehandlinger = [],
 }: Props) => {
@@ -23,11 +25,25 @@ export const FullførtOppgaveModal = ({
   const descriptionId = useId();
   const router = useRouter();
   const nesteErUnder18 = nesteTypeBehandling === 'Under18';
+  const nesteOppgave = nesteErUnder18
+    ? nesteAktivtSteg === 'AVKLAR_UNDER18_SAMTYKKE'
+      ? {
+          melding:
+            'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å vurdere samtykke for barn under 18 år.',
+          knapp: 'Vurder samtykke',
+        }
+      : {
+          melding: 'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å avklare søknaden.',
+          knapp: 'Avklar søknaden',
+        }
+    : {
+        melding:
+          'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å digitalisere dokumentet. Start digitalisering for å fullføre hele dokumenthåndteringen.',
+        knapp: 'Start digitalisering av dokumentet',
+      };
   const heading = typeBehandling === 'Journalføring' ? 'Dokumentet er journalført' : 'Du har fullført oppgaven';
   const message = nesteBehandlingId
-    ? nesteErUnder18
-      ? 'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å vurdere samtykke for barn under 18 år.'
-      : 'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å digitalisere dokumentet. Start digitalisering for å fullføre hele dokumenthåndteringen.'
+    ? nesteOppgave.melding
     : 'Gå tilbake til oppgavelisten for å starte på neste oppgave.';
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -54,7 +70,7 @@ export const FullførtOppgaveModal = ({
             </Button>
             {nesteBehandlingId && (
               <Button type="button" onClick={() => router.push(`/postmottak/${nesteBehandlingId}`)}>
-                {nesteErUnder18 ? 'Vurder samtykke' : 'Start digitalisering av dokumentet'}
+                {nesteOppgave.knapp}
               </Button>
             )}
             {opprettedeDokumentbehandlinger.map(({ referanse, journalpostId }) => (
