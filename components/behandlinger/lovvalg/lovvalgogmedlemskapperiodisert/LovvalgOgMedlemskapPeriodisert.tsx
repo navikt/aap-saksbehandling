@@ -36,7 +36,7 @@ import {
 import { TidligereVurderingExpandableCard } from 'components/periodisering/tidligerevurderingexpandablecard/TidligereVurderingExpandableCard';
 import { VilkårskortPeriodisert } from 'components/vilkaarskort/vilkårskortperiodisert/VilkårskortPeriodisert';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
-import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg/automatiskvurderingavlovvalgogmedlemskap/AutomatiskDelvurdering';
+import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg-og-forutgaaende/AutomatiskDelvurdering';
 
 interface Props {
   behandlingVersjon: number;

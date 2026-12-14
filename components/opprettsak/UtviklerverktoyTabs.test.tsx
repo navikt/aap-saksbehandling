@@ -146,6 +146,6 @@ describe('UtviklerverktoyTabs', () => {
 
     expect(screen.getByRole('tab', { name: 'Simuler journalpost-hendelse' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('Postmottak må kjøre')).toBeInTheDocument();
-    expect(screen.getByText(/start frontend med yarn dev:postmottak eller yarn dev:all/)).toBeInTheDocument();
+    expect(screen.getByText(/start frontend med pnpm dev:postmottak eller pnpm dev:all/)).toBeInTheDocument();
   });
 });

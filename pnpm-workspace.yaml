@@ -1,0 +1,9 @@
+nodeLinker: hoisted
+minimumReleaseAge: 2880
+minimumReleaseAgeExclude:
+  - '@navikt/aap-felles-prettier'
+  - '@navikt/aap-breveditor'
+  - '@navikt/aap-breveditor-css'
+ignoreScripts: true
+frozenLockfile: true
+saveExact: true
