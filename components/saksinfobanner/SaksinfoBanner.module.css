@@ -42,3 +42,9 @@
   border-radius: var(--ax-radius-4);
   background-color: var(--ax-bg-brand-blue-soft);
 }
+
+.markeringDetail {
+  padding: var(--ax-space-8);
+  color: var(--ax-text-neutral-subtle);
+  font-weight: bold;
+}

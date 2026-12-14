@@ -41,6 +41,9 @@ export const BistandsbehovMedDataFetching = async ({ behandlingsreferanse, stegD
   );
 
   const erRevurderingAvOvergangUføre = vurderingsbehov.some((behov) => behov.type === 'OVERGANG_UFORE');
+  const erRevurderingAvEtableringEgenVirksomhet = vurderingsbehov.some(
+    (behov) => behov.type === 'ETABLERING_EGEN_VIRKSOMHET'
+  );
 
   return (
     <Bistandsbehov
@@ -49,6 +52,7 @@ export const BistandsbehovMedDataFetching = async ({ behandlingsreferanse, stegD
       behandlingVersjon={stegData.behandlingVersjon}
       initialMellomlagretVurdering={initialMellomlagretVurdering}
       erRevurderingAvOvergangUføre={erRevurderingAvOvergangUføre}
+      erRevurderingAvEtableringEgenVirksomhet={erRevurderingAvEtableringEgenVirksomhet}
     />
   );
 };

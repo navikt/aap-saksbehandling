@@ -17,5 +17,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/saksbehandling/:path*', '/oppgave/:path*', '/postmottak/:path*'],
+  matcher: ['/saksbehandling/:path*', '/oppgave/:path*', '/postmottak/:path*', '/unntaksvurdering/:path*'],
 };

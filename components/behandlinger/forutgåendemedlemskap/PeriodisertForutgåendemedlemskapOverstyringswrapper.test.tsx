@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
-import { AutomatiskLovvalgOgMedlemskapVurdering, PeriodisertForutgåendeMedlemskapGrunnlag } from 'lib/types/types';
+import { PeriodisertForutgåendeMedlemskapGrunnlag } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
 import { customRender } from 'lib/test/CustomRender';
 import { PeriodisertForutgåendemedlemskapOverstyringswrapper } from 'components/behandlinger/forutgåendemedlemskap/PeriodisertForutgåendemedlemskapOverstyringswrapper';
-
-const automatiskLovvalgOgMedlemskapVurdering: AutomatiskLovvalgOgMedlemskapVurdering = {
-  tilhørighetVurdering: [],
-  kanBehandlesAutomatisk: true,
-};
 
 const tomtGrunnlag: PeriodisertForutgåendeMedlemskapGrunnlag = {
   delvurderinger: [],
@@ -29,7 +24,7 @@ describe('Forutgående medlemskap wrapper', () => {
         behandlingsreferanse={'123'}
         behandlingVersjon={1}
         readOnly={false}
-        automatiskVurdering={automatiskLovvalgOgMedlemskapVurdering}
+        delvurderinger={[]}
         harAvklaringsbehov={false}
         initialMellomlagretVurdering={{
           data: '{"lovvalgBegrunnelse":"Dette er min vurdering som er mellomlagret"}',
@@ -60,7 +55,7 @@ describe('Forutgående medlemskap wrapper', () => {
         behandlingsreferanse={'123'}
         behandlingVersjon={1}
         readOnly={false}
-        automatiskVurdering={automatiskLovvalgOgMedlemskapVurdering}
+        delvurderinger={[]}
         harAvklaringsbehov={false}
         visOverstyrKnapp={true}
         harYrkesskade={true}

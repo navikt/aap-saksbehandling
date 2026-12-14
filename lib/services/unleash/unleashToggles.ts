@@ -5,7 +5,6 @@ export const FLAGS = [
   'KravManuellVurdering',
   'VentStatusForTilbakekreving',
   'VisMigrereSakFraArenaKnapp',
-  'Avslag11_27',
   'KanVurdereRefusjonIRevurdering',
   'NyFlytEtablerEgenVirksomhet',
   'PostmottakVelgTema',
@@ -15,6 +14,7 @@ export const FLAGS = [
   'VedtaksperiodeBeslutter',
   'UtenlandsoppholdBehandling',
   'VilkaarsoppsummeringForeslaaVedtak',
+  'KlarTilBehandlingMarkering',
   'SimuleringStegFrontend',
 ] as const;
 
@@ -28,7 +28,6 @@ export const mockedFlags: Flags = {
   KravManuellVurdering: true,
   VentStatusForTilbakekreving: true,
   VisMigrereSakFraArenaKnapp: true,
-  Avslag11_27: true,
   KanVurdereRefusjonIRevurdering: true,
   NyFlytEtablerEgenVirksomhet: true,
   PostmottakVelgTema: false,
@@ -39,4 +38,5 @@ export const mockedFlags: Flags = {
   UtenlandsoppholdBehandling: true,
   VilkaarsoppsummeringForeslaaVedtak: true,
   SimuleringStegFrontend: true,
+  KlarTilBehandlingMarkering: true,
 };

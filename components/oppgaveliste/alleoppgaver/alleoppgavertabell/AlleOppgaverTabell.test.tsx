@@ -172,7 +172,7 @@ describe('AlleOppgaverTabell', () => {
             gjenståendeSykedager: { grunnlag: 'VEDTAK_I_NY_LØSNING', maksdato: '2026-03-04' },
             nySakEtterOpphørArena: { erKantIKant: true, maksdato: '2026-01-02', kravFradato: '2026-01-05' },
           },
-          { ...baseOppgave, nySakEtterOpphørArena: null },
+          { ...baseOppgave, nySakEtterOpphørArena: undefined },
         ]}
         revalidateFunction={vi.fn()}
         setValgteRader={vi.fn()}
