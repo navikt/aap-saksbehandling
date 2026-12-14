@@ -13,9 +13,9 @@ description: Bruk ved skriving og endring av tester, feilretting og verifisering
 - Bruk Vitest og eksisterende testhjelpere. Kjør målrettede tester og typesjekk, lint og formateringssjekk for endret kode. Oppgi eventuelle blokkeringer.
 
 ```bash
-yarn test <testfil-eller-mappe> --reporter=dot
-yarn typecheck
-yarn eslint <endrede-ts/tsx-filer>
-yarn prettier --check <endrede-filer>
+pnpm test <testfil-eller-mappe> --reporter=dot
+pnpm typecheck
+pnpm exec eslint <endrede-ts/tsx-filer>
+pnpm exec prettier --check <endrede-filer>
 git diff --check
 ```
