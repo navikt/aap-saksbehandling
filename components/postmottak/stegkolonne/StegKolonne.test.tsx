@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { hentFlyt, hentUnder18Grunnlag } from 'lib/services/postmottakservice/postmottakservice';
 import { Under18Grunnlag } from 'lib/types/postmottakTypes';
@@ -10,6 +11,12 @@ vi.mock('lib/services/postmottakservice/postmottakservice', () => ({
   hentUnder18Grunnlag: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
+vi.mock('context/postmottak/JournalposterContext', () => ({
+  useJournalposter: () => ({
+    behandlingOpprettet: '2026-11-27T10:00:00',
+    journalposter: [{ journalpostId: '11', tittel: 'Samtykke', dato: '2026-11-28T10:00:00', dokumenter: [] }],
+  }),
+}));
 
 const grunnlag: Under18Grunnlag = {
   behandling: {
@@ -31,6 +38,7 @@ beforeEach(() => {
 });
 
 it('viser både vurderingene og fullføringsmodalen på IVERKSETTES for Under18', async () => {
+  const user = userEvent.setup();
   vi.mocked(hentFlyt).mockResolvedValueOnce({
     type: 'SUCCESS',
     status: 200,
@@ -51,7 +59,12 @@ it('viser både vurderingene og fullføringsmodalen på IVERKSETTES for Under18'
 
   expect(screen.getByRole('dialog', { name: 'Du har fullført oppgaven' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Gå til oppgavelisten' })).toBeVisible();
-  expect(screen.getByText('Avsluttet i postmottak')).toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: 'Lukk' }));
+
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Journalførte dokumenter' })).toBeVisible();
+  expect(screen.getByText(/Samtykke \(Journalpost 11\)/)).toBeInTheDocument();
   expect(hentFlyt).toHaveBeenCalledExactlyOnceWith('7b9411c0-c8da-401f-b5d3-dd85effa4e40');
   expect(hentUnder18Grunnlag).toHaveBeenCalledExactlyOnceWith('7b9411c0-c8da-401f-b5d3-dd85effa4e40');
 });
