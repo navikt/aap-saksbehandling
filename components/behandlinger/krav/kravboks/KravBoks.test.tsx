@@ -15,6 +15,7 @@ const user = userEvent.setup();
 function relevantKrav(overrides: Partial<RelevantKrav> = {}): RelevantKrav {
   return {
     type: 'RELEVANT_KRAV',
+    harAvslag11_27: false,
     referanse: 'krav-1',
     journalpostId: { identifikator: 'jp-1' },
     begrunnelse: 'Opprinnelig begrunnelse',
@@ -62,6 +63,7 @@ function KravBoksWrapper({ innhold, onLukk = vi.fn() }: { innhold: KravBoksInnho
       valgteKrav: [referanse],
       vurderinger: byggInitielleVurderinger({
         harTilgangTilÅSaksbehandle: true,
+        harFlereIkkeAvslåtteKrav: false,
         nyeVurderinger: vurdering ? [vurdering] : [],
         vedtatteVurderinger: [],
         gjeldendeVurderinger: vurdering ? [vurdering] : [],
