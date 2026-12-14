@@ -56,6 +56,8 @@ export const vurderingsbehovOptions = (
   ).filter(
     (option) =>
       (erKravEnabled || option !== 'VURDER_KRAV') &&
+      // Med manuell kravvurdering setter kravsteget rettighetsperioden, og backend løfter ikke lenger behovet.
+      (!erKravEnabled || option !== 'VURDER_RETTIGHETSPERIODE') &&
       (erAvslag11_27Enabled || option !== 'VURDER_AVSLAG_11_27') &&
       (skalInkludereRefusjonkrav || option !== 'REFUSJONSKRAV')
   );

@@ -10,7 +10,7 @@ Dette oppsettet forutsetter at du har følgende programvare installert:
 - `pnpm`
 - Docker med colima og docker-compose
 
-Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`. 
+Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`.
 Alternativt kan du installere pnpm manuelt: https://pnpm.io/installation
 
 ### Sett opp GitHub token
