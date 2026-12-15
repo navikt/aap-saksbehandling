@@ -231,6 +231,35 @@ describe('VurderKrav - handleSubmit', () => {
     });
   });
 
+  it('viser feilmeldingen fra backend når løsningen avvises', async () => {
+    const a = relevantKrav({ referanse: 'krav-a', journalpostId: { identifikator: 'jp-a' } });
+    const b = relevantKrav({ referanse: 'krav-b', journalpostId: { identifikator: 'jp-b' } });
+    const melding = 'To relevante krav kan ikke ha samme søknadsdato (01.04.2025).';
+    fetchMock.mockResponse(async (req) => {
+      const body = req.method === 'POST' ? await req.text() : '';
+      return body.includes(Behovstype.VURDER_KRAV_KODE)
+        ? JSON.stringify({
+            type: 'ERROR',
+            status: 400,
+            apiException: { message: melding, code: 'UGYLDIG_FORESPØRSEL' },
+          })
+        : JSON.stringify({ type: 'SUCCESS', status: 200, data: {} });
+    });
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({ nyeVurderinger: [a, b] })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(await screen.findByText(melding)).toBeVisible();
+  });
+
   it('sender en tom liste og lar saksbehandler bekrefte når systemforslagene ikke er endret', async () => {
     const systemforslag = relevantKrav({
       referanse: 'krav-system',
@@ -259,11 +288,15 @@ describe('VurderKrav - handleSubmit', () => {
       referanse: 'krav-endret',
       journalpostId: { identifikator: 'jp-endret' },
       begrunnelse: 'Skal endres',
+      søknadsdato: { dato: '2025-04-02', årsak: 'SøknadMottatt', begrunnelse: '' },
+      muligRettFra: '2025-04-02',
     });
     const vedtattKravEndret = relevantKrav({
       referanse: 'krav-vedtatt-endret',
       journalpostId: { identifikator: 'jp-vedtatt' },
       begrunnelse: 'Vedtatt, men skal endres',
+      søknadsdato: { dato: '2025-04-03', årsak: 'SøknadMottatt', begrunnelse: '' },
+      muligRettFra: '2025-04-03',
     });
     const søknad = søknadUtenKrav({ journalpostId: { identifikator: 'jp-ny' } });
 
@@ -406,5 +439,35 @@ describe('VurderKrav - merking i tabellen', () => {
 
     expect(within(screen.getByRole('row', { name: /jp-avslag/ })).getByText('Avslag § 11-27')).toBeVisible();
     expect(within(screen.getByRole('row', { name: /jp-ok/ })).queryByText('Avslag § 11-27')).toBeNull();
+  });
+});
+
+describe('VurderKrav - informasjon om ett krav uten avslag etter § 11-27', () => {
+  const eldst = relevantKrav({
+    referanse: 'krav-eldst',
+    journalpostId: { identifikator: 'jp-eldst' },
+    søknadsdato: { dato: '2025-03-01', årsak: 'SøknadMottatt', begrunnelse: '' },
+    muligRettFra: '2025-03-01',
+  });
+  const nyest = relevantKrav({
+    referanse: 'krav-nyest',
+    journalpostId: { identifikator: 'jp-nyest' },
+    søknadsdato: { dato: '2025-04-01', årsak: 'SøknadMottatt', begrunnelse: '' },
+    muligRettFra: '2025-04-01',
+  });
+
+  const renderMed = (kravGrunnlag: KravGrunnlag) =>
+    render(<VurderKrav grunnlag={kravGrunnlag} behandlingVersjon={0} readOnly={false} harMigreringsbehov={false} />);
+
+  it('viser ikke infoen når backend ikke melder om flere krav uten avslag', () => {
+    renderMed(grunnlag({ nyeVurderinger: [eldst, nyest] }));
+
+    expect(screen.queryByText(/Saken kan bare ha ett krav uten avslag/)).not.toBeInTheDocument();
+  });
+
+  it('viser infoen når backend sier at det er flere krav uten avslag', () => {
+    renderMed(grunnlag({ nyeVurderinger: [nyest], harFlereIkkeAvslåtteKrav: true }));
+
+    expect(screen.getByText(/De andre kravene må få avslag i steget for § 11-27/)).toBeVisible();
   });
 });
