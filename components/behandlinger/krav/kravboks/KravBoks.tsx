@@ -7,7 +7,7 @@ import {
 } from 'components/behandlinger/krav/vurderKravUtils';
 import { BodyShort, Box, Button, Detail, HStack, Label, Radio, Tag, VStack } from '@navikt/ds-react';
 import { formaterDatoForFrontend } from 'lib/utils/date';
-import { erDatoIFremtiden } from 'lib/validation/dateValidation';
+import { erDatoFoerDato, erDatoIFremtiden } from 'lib/validation/dateValidation';
 import { TasklistIcon } from '@navikt/aksel-icons';
 import { useFormContext } from 'react-hook-form';
 import { KravFormFields } from 'components/behandlinger/krav/vurderkrav/VurderKrav';
@@ -64,6 +64,9 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
     innhold.kilde === 'EKSISTERENDE'
       ? (finnSøknadsdato(innhold.krav) ?? (innhold.mottattTidspunkt ? { dato: innhold.mottattTidspunkt } : null))
       : { dato: innhold.søknad.mottattTidspunkt };
+  const mottattTidspunkt =
+    innhold.kilde === 'EKSISTERENDE' ? innhold.mottattTidspunkt : innhold.søknad.mottattTidspunkt;
+  const mottattDato = mottattTidspunkt ? formaterDatoForFrontend(mottattTidspunkt) : undefined;
   const muligRettFra =
     innhold.kilde === 'EKSISTERENDE' && 'muligRettFra' in innhold.krav ? innhold.krav.muligRettFra : null;
 
@@ -218,6 +221,17 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
                         validate: {
                           ikkeFremtidig: (value) =>
                             erDatoIFremtiden(value as string) ? 'Søknadsdato kan ikke være i fremtiden.' : undefined,
+                          endretDatoErForskjelligFraMottatt: (value) => {
+                            if (!mottattDato || !value) return undefined;
+                            if (søknadsdatoEndres === SøknadsdatoEndresValg.BrukerHarSøktTidligere) {
+                              return erDatoFoerDato(value as string, mottattDato)
+                                ? undefined
+                                : `Når bruker har søkt tidligere, må ny søknadsdato være før mottatt dato (${mottattDato}).`;
+                            }
+                            return value === mottattDato
+                              ? `Ny søknadsdato kan ikke være lik mottatt dato (${mottattDato}).`
+                              : undefined;
+                          },
                         },
                       }}
                     />

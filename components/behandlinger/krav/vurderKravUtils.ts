@@ -280,12 +280,19 @@ export function finnMottattTidspunkt(grunnlag: KravGrunnlag | undefined, krav: K
 /**
  * Utkast fra før kravet fikk forhåndsutfylt søknadsdato (for eksempel mellomlagret) kan mangle søknadsdato når
  * krav er satt til relevant. Da brukes datoen søknaden ble mottatt.
+ * Gjelder ikke når saksbehandler har bedt om å endre søknadsdatoen: da skal en manglende dato avvises, ikke erstattes.
  */
 export function fyllInnManglendeSøknadsdato(
   grunnlag: KravGrunnlag | undefined,
   felter: KravVurderingFormFields
 ): KravVurderingFormFields {
   if (felter.skalVurderesForNyEllerGjenopptattAAPRettighet !== JaEllerNei.Ja || felter.søknadsdatoDato) return felter;
+  if (
+    felter.søknadsdatoEndres === SøknadsdatoEndresValg.BrukerHarSøktTidligere ||
+    felter.søknadsdatoEndres === SøknadsdatoEndresValg.FeilregistrertSøknadsdato
+  ) {
+    return felter;
+  }
 
   const mottatt = grunnlag?.søknader.find(
     (s) => s.journalpostId.identifikator === felter.journalpostId
