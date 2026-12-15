@@ -105,7 +105,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const [skjemaTilBekreftelse, setSkjemaTilBekreftelse] = useState<SøknadUtenlandsoppholdForm>();
 
-  const knappTekst = utledKnappTekst(endre, utfall);
+  const knappTekst = utledKnappTekst(endringer, utfall);
 
   const handleSubmit = (event: SubmitEvent) => {
     form.handleSubmit((data) => setSkjemaTilBekreftelse(data))(event);
@@ -113,6 +113,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const bekreftInnsending = () => {
     const data = skjemaTilBekreftelse;
+    console.log(data)
     if (!data) return;
     løsAvklaringsbehov(
       {
@@ -137,8 +138,8 @@ export const VurderSøknadUtenlandsopphold = ({
     <TextAreaWrapper
       name="begrunnelse"
       control={form.control}
-      label={endre ? 'Begrunnelse' : 'Individuell begrunnelse'}
-      description={endre || utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
+      label={'Individuell begrunnelse'}
+      description={'Skriv en begrunnelse til brevet'}
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
     />
@@ -203,11 +204,11 @@ export const VurderSøknadUtenlandsopphold = ({
 
             {endre && (
               <>
-                {begrunnelse}
                 <EndreVedtatteUtenlandsopphold form={form} vedtatte={vedtatte} readOnly={formReadOnly} />
                 {endringer.length > 0 && (
                   <DagerGodkjentPerKalenderår godkjentePerioder={godkjenteEtterEndring} nyePerioder={endredePerioder} />
                 )}
+                {begrunnelse}
               </>
             )}
 
@@ -283,7 +284,7 @@ export const VurderSøknadUtenlandsopphold = ({
               <Dialog.Title>{knappTekst}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
-              <BodyShort>{utledDialogtekst(knappTekst, endre, utfall)}</BodyShort>
+              <BodyShort>{utledDialogtekst(knappTekst, endringer, utfall)}</BodyShort>
             </Dialog.Body>
             <Dialog.Footer>
               <Button type="button" variant="secondary" onClick={() => setSkjemaTilBekreftelse(undefined)}>
@@ -300,35 +301,42 @@ export const VurderSøknadUtenlandsopphold = ({
   );
 };
 
-const utledKnappTekst = (endre: boolean, utfall: SøknadUtenlandsoppholdForm['utfall']): string => {
-  if (endre) return 'Lagre endring og avslutt';
-  switch (utfall) {
-    case 'GODKJENT':
-      return 'Send vedtak om innvilgelse';
-    case 'UNDERKJENT':
-      return 'Send vedtak om avslag';
-    case 'DELVIS_GODKJENT':
-      return 'Send vedtak om delvis innvilgelse';
-    case 'SKAL_IKKE_VURDERES':
-      return 'Lagre og avslutt';
-    default:
-      return 'Bekreft';
+const utledKnappTekst = (
+  endringer: SøknadUtenlandsoppholdForm['endringer'],
+  utfall: SøknadUtenlandsoppholdForm['utfall']
+): string => {
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+  const harDelvisGodkjent = harGodkjent && harUnderkjent;
+
+  if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
+    return 'Send vedtak om delvis innvilgelse';
+  } else if (utfall === 'GODKJENT' || harGodkjent) {
+    return 'Send vedtak om innvilgelse';
+  } else if (utfall === 'UNDERKJENT' || harUnderkjent) {
+    return 'Send vedtak om avslag';
   }
+
+  return 'Bekreft';
 };
 
-const utledDialogtekst = (knappTekst: string, endre: boolean, utfall: SøknadUtenlandsoppholdForm['utfall']): string => {
+const utledDialogtekst = (
+  knappTekst: string,
+  endringer: SøknadUtenlandsoppholdForm['endringer'],
+  utfall: SøknadUtenlandsoppholdForm['utfall']
+): string => {
   const trykker = `Når du trykker «${knappTekst}»`;
-  if (endre) {
-    return `${trykker} lagres endringene i de tidligere oppholdene, og behandlingen avsluttes. Det sendes ikke brev til bruker.`;
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+  const harDelvisGodkjent = harGodkjent && harUnderkjent;
+
+  if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
+    return `${trykker} sendes brevet om delvis innvilgelse direkte til bruker med teksten fra den individuelle begrunnelsen.`;
+  } else if (utfall === 'UNDERKJENT' || harUnderkjent) {
+    return `${trykker} sendes avslagsbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
+  } else if (utfall === 'GODKJENT' || harGodkjent) {
+    return `${trykker} sendes innvilgelsesbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
   }
-  switch (utfall) {
-    case 'GODKJENT':
-      return `${trykker} sendes innvilgelsesbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
-    case 'UNDERKJENT':
-      return `${trykker} sendes avslagsbrevet direkte til bruker med teksten fra den individuelle begrunnelsen.`;
-    case 'DELVIS_GODKJENT':
-      return `${trykker} sendes brevet om delvis innvilgelse direkte til bruker med teksten fra den individuelle begrunnelsen.`;
-    default:
-      return `${trykker} avsluttes behandlingen uten at det sendes brev til bruker.`;
-  }
+
+  return `${trykker} avsluttes behandlingen uten at det sendes brev til bruker.`;
 };
