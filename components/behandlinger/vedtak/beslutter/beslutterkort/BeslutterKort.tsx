@@ -32,8 +32,10 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
           <Heading level={'3'} size={'small'} data-testid="vilkår-heading">
             {tittel}
           </Heading>
-          {index !== undefined && <StatusTagForRetur index={index} />}
-          {index !== undefined && <StatusTagForBeslutter index={index} />}
+          <HStack gap={'space-12'}>
+            {index !== undefined && <StatusTagForRetur index={index} />}
+            {index !== undefined && <StatusTagForBeslutter index={index} />}
+          </HStack>
         </HStack>
         <VStack style={{ borderTop: '1px solid lightgray' }} paddingBlock={'space-16 space-0'}>
           {children}
@@ -49,7 +51,7 @@ function StatusTagForRetur({ index }: { index: number }) {
 
   if (endretSidenSist === true) {
     return (
-      <Tag variant={'strong'} data-color={'warning'} size={'small'}>
+      <Tag variant={'moderate'} data-color={'warning'} size={'small'}>
         Endret etter return
       </Tag>
     );
