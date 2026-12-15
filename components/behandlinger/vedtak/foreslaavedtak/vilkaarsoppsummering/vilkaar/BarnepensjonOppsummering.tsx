@@ -47,13 +47,13 @@ const BarnepensjonDetaljer = ({ innhold }: { innhold: BarnepensjonInnhold }) => 
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const BarnepensjonOppsummering = ({ kort }: Props) => (
+export const BarnepensjonOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'BarnepensjonInnhold' ? (
         <BarnepensjonDetaljer innhold={innhold} />

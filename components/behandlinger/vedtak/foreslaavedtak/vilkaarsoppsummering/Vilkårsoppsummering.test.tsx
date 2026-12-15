@@ -1080,14 +1080,14 @@ describe('Vilkårsoppsummering', () => {
 
   it('viser tidligere vurderinger når de åpnes', async () => {
     const user = userEvent.setup();
-    const kort = eksempel.avklaringsbehov[0];
-    const periode = kort.vurderinger[0];
+    const avklaringsbehovVurdering = eksempel.avklaringsbehov[0];
+    const periode = avklaringsbehovVurdering.vurderinger[0];
     customRender(
       <Vilkårsoppsummering
         vilkårsoppsummering={{
           avklaringsbehov: [
             {
-              ...kort,
+              ...avklaringsbehovVurdering,
               vurderinger: [
                 {
                   ...periode,

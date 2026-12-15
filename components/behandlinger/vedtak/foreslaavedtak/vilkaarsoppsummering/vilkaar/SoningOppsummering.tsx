@@ -25,13 +25,13 @@ const SoningDetaljer = ({ innhold, fom }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const SoningOppsummering = ({ kort }: Props) => (
+export const SoningOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'SoningInnhold' ? (
         <SoningDetaljer innhold={innhold} fom={meta.fom} />

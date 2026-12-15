@@ -68,13 +68,13 @@ const BeregningstidspunktDetaljer = ({ innhold }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const BeregningstidspunktOppsummering = ({ kort }: Props) => (
+export const BeregningstidspunktOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'BeregningstidspunktInnhold' ? (
         <BeregningstidspunktDetaljer innhold={innhold} />

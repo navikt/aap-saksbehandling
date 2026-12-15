@@ -40,7 +40,7 @@ const BarnetilleggDetaljer = ({ innhold, fom }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
 type Periode = AvklaringsbehovVurdering['vurderinger'][number];
@@ -77,9 +77,9 @@ const BarnOverskrift = ({ innhold }: { innhold: BarnetilleggInnhold }) => (
 );
 
 /** Samler periodene per barn under én overskrift med barnets identitet. */
-export const BarnetilleggOppsummering = ({ kort }: Props) => {
+export const BarnetilleggOppsummering = ({ avklaringsbehovVurdering }: Props) => {
   const perBarn = new Map<string, Periode[]>();
-  for (const periode of kort.vurderinger) {
+  for (const periode of avklaringsbehovVurdering.vurderinger) {
     const nøkkel = barnNøkkel(periode);
     perBarn.set(nøkkel, [...(perBarn.get(nøkkel) ?? []), periode]);
   }
@@ -92,7 +92,7 @@ export const BarnetilleggOppsummering = ({ kort }: Props) => {
           <VStack key={nøkkel} gap="space-8">
             {førsteInnhold.type === 'BarnetilleggInnhold' && <BarnOverskrift innhold={førsteInnhold} />}
             <PerioderMedTidligereVurderinger
-              kort={kort}
+              avklaringsbehovVurdering={avklaringsbehovVurdering}
               perioder={perioder}
               visInnhold={(innhold, { fom }) =>
                 innhold.type === 'BarnetilleggInnhold' ? (
