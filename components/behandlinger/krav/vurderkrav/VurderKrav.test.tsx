@@ -153,7 +153,13 @@ describe('VurderKrav - åpne og lukke krav fra tabellen', () => {
 describe('VurderKrav - handleSubmit', () => {
   let capturedRequest: {
     behov: {
-      kravVurderinger: Array<{ referanse?: string; journalpostId: { identifikator: string }; begrunnelse: string }>;
+      kravVurderinger: Array<{
+        referanse?: string;
+        journalpostId: { identifikator: string };
+        begrunnelse: string;
+        kravType?: string;
+        søknadsdato?: { dato: string };
+      }>;
     };
   } | null = null;
 
@@ -186,6 +192,65 @@ describe('VurderKrav - handleSubmit', () => {
       }
       return JSON.stringify({ type: 'SUCCESS', status: 200, data: {} });
     });
+  });
+
+  it('lar saksbehandler oppgradere en tilleggsopplysning til relevant krav', async () => {
+    const tilleggsopplysning = {
+      type: 'TILLEGGSOPPLYSNING' as const,
+      referanse: 'krav-tillegg',
+      journalpostId: { identifikator: 'jp-tillegg' },
+      begrunnelse: 'Bare tilleggsopplysninger',
+      opprettet: '2025-04-01T10:30:00Z',
+      vurdertAv: 'Z000000',
+      vurdertIBehandling: { id: 1 },
+    };
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({
+          nyeVurderinger: [tilleggsopplysning],
+          søknader: [{ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }],
+        })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Endre' }));
+    await user.click(screen.getByRole('button', { name: /vurder om krav er relevant/i }));
+    await user.click(screen.getByRole('radio', { name: 'Ja' }));
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(capturedRequest).not.toBeNull();
+    expect(capturedRequest!.behov.kravVurderinger).toHaveLength(1);
+    expect(capturedRequest!.behov.kravVurderinger[0]).toMatchObject({
+      kravType: 'RELEVANT_KRAV',
+      referanse: 'krav-tillegg',
+      søknadsdato: { dato: '2025-03-10' },
+    });
+  });
+
+  it('sender en tom liste og lar saksbehandler bekrefte når systemforslagene ikke er endret', async () => {
+    const systemforslag = relevantKrav({
+      referanse: 'krav-system',
+      vurdertAv: 'Kelvin',
+      begrunnelse: 'Automatisk vurdert',
+    });
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({ nyeVurderinger: [systemforslag] })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
+
+    expect(capturedRequest).not.toBeNull();
+    expect(capturedRequest!.behov.kravVurderinger).toEqual([]);
   });
 
   it('sender kun endrede eksisterende krav og utfylte nye søknad-utkast, med riktig referanse-håndtering', async () => {
@@ -297,5 +362,49 @@ describe('VurderKrav - mellomlagring', () => {
       })
     );
     expect(screen.getByRole('textbox', { name: 'Vurdering' })).toHaveValue('Mellomlagret tekst');
+  });
+});
+
+describe('VurderKrav - merking i tabellen', () => {
+  it('merker systemforslag med «Automatisk vurdert», men ikke vurderinger fra saksbehandler', () => {
+    const systemforslag = relevantKrav({
+      referanse: 'krav-system',
+      journalpostId: { identifikator: 'jp-system' },
+      vurdertAv: 'Kelvin',
+    });
+    const manuell = relevantKrav({ referanse: 'krav-manuell', journalpostId: { identifikator: 'jp-manuell' } });
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({ nyeVurderinger: [systemforslag, manuell] })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    expect(within(screen.getByRole('row', { name: /jp-system/ })).getByText('Automatisk vurdert')).toBeVisible();
+    expect(within(screen.getByRole('row', { name: /jp-manuell/ })).queryByText('Automatisk vurdert')).toBeNull();
+  });
+
+  it('viser «Avslag § 11-27» bare for krav med avslag', () => {
+    const medAvslag = relevantKrav({
+      referanse: 'krav-avslag',
+      journalpostId: { identifikator: 'jp-avslag' },
+      harAvslag11_27: true,
+    });
+    const utenAvslag = relevantKrav({ referanse: 'krav-ok', journalpostId: { identifikator: 'jp-ok' } });
+
+    render(
+      <VurderKrav
+        grunnlag={grunnlag({ nyeVurderinger: [medAvslag, utenAvslag] })}
+        behandlingVersjon={0}
+        readOnly={false}
+        harMigreringsbehov={false}
+      />
+    );
+
+    expect(within(screen.getByRole('row', { name: /jp-avslag/ })).getByText('Avslag § 11-27')).toBeVisible();
+    expect(within(screen.getByRole('row', { name: /jp-ok/ })).queryByText('Avslag § 11-27')).toBeNull();
   });
 });

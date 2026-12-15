@@ -1,11 +1,13 @@
-import { Button, Heading, Table, Tag } from '@navikt/ds-react';
+import { Button, Heading, HStack, Table, Tag } from '@navikt/ds-react';
 import { KravGrunnlag, KravVurdering, KravVurderingForSøknad } from 'lib/types/types';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
 import {
+  erAutomatiskVurdert,
   finnMuligRettFra,
   formaterKravtype,
   getKravVurderingerForSøknad,
+  harAvslag11_27,
   hentOriginaleFormFelter,
 } from 'components/behandlinger/krav/vurderKravUtils';
 import { TableStyled } from 'components/tablestyled/TableStyled';
@@ -39,7 +41,9 @@ export const KravTabell = ({ grunnlag, readOnly }: Props) => {
   };
 
   const gjeldendeVurderinger = getKravVurderingerForSøknad(grunnlag.gjeldendeVurderinger);
-  const nyeVurderingerReferanser = new Set(getKravVurderingerForSøknad(grunnlag.nyeVurderinger).map((v) => v.referanse));
+  const nyeVurderingerReferanser = new Set(
+    getKravVurderingerForSøknad(grunnlag.nyeVurderinger).map((v) => v.referanse)
+  );
 
   return (
     <>
@@ -107,9 +111,21 @@ const KravRad = ({ vurdering, status, readOnly, erValgt, onToggle }: KravRadProp
     <Table.DataCell textSize={'small'}>{formaterOverstyrMuligRettFraRad(vurdering)}</Table.DataCell>
     <Table.DataCell textSize={'small'}>{vurdering.vurdertAv}</Table.DataCell>
     <Table.DataCell textSize={'small'}>
-      <Tag variant={status === 'Ny' ? 'alt1' : 'success'} size="small">
-        {status}
-      </Tag>
+      <HStack gap={'space-4'}>
+        <Tag variant={status === 'Ny' ? 'alt1' : 'success'} size="small">
+          {status}
+        </Tag>
+        {erAutomatiskVurdert(vurdering) && (
+          <Tag variant="neutral" size="small">
+            Automatisk vurdert
+          </Tag>
+        )}
+        {harAvslag11_27(vurdering) && (
+          <Tag variant="warning" size="small">
+            Avslag § 11-27
+          </Tag>
+        )}
+      </HStack>
     </Table.DataCell>
     {!readOnly && (
       <Table.DataCell textSize={'small'}>
