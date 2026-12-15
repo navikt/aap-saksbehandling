@@ -32,6 +32,7 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
           <Heading level={'3'} size={'small'} data-testid="vilkår-heading">
             {tittel}
           </Heading>
+          {index !== undefined && <StatusTagForRetur index={index} />}
           {index !== undefined && <StatusTagForBeslutter index={index} />}
         </HStack>
         <VStack style={{ borderTop: '1px solid lightgray' }} paddingBlock={'space-16 space-0'}>
@@ -41,6 +42,19 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
     </Box>
   );
 };
+
+function StatusTagForRetur({ index }: { index: number }) {
+  const form = useFormContext<BeslutterFormFields>();
+  const endretSidenSist = form.watch(`totrinnsvurderinger.${index}.endretSidenSist`);
+
+  if (endretSidenSist === true) {
+    return (
+      <Tag variant={'strong'} data-color={'warning'} size={'small'}>
+        Endret etter return
+      </Tag>
+    );
+  }
+}
 
 function StatusTagForBeslutter({ index }: { index: number }) {
   const form = useFormContext<BeslutterFormFields>();

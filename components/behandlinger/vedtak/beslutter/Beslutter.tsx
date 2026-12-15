@@ -48,6 +48,7 @@ export interface FormFields {
   begrunnelse?: string;
   grunner?: ToTrinnsVurderingGrunn[];
   definisjon: AvklaringsbehovKode;
+  endretSidenSist: boolean | undefined | null;
 }
 
 export interface BeslutterFormFields {

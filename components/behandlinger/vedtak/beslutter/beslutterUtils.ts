@@ -9,6 +9,7 @@ export function mapGrunnlagTilFormFields(grunnlag: FatteVedtakGrunnlag): Beslutt
       godkjent: getJaNeiEllerUndefined(vurdering.godkjent),
       begrunnelse: vurdering.begrunnelse ?? '',
       grunner: vurdering.grunner?.map((grunn) => grunn.årsak),
+      endretSidenSist: vurdering.endretSidenSist,
     })),
   };
 }
