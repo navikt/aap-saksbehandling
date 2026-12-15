@@ -11523,6 +11523,16 @@ export interface components {
        */
       type: 'FritakMeldepliktInnhold';
     };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      status: 'RIMELIG_GRUNN' | 'IKKE_MELDT_SEG' | 'HAR_MELDT_SEG';
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'MeldepliktOverstyringInnhold';
+    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
       /**
        * Format: date
@@ -11561,8 +11571,18 @@ export interface components {
        */
       oppholdFra: string;
     };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallGrunnlagInnhold': {
+      /** Format: int32 */
+      alder: number;
+      inntektSisteÅrGverdi: number;
+      inntektSisteÅrOver1G: boolean;
+      inntektSiste3ÅrGverdi: number;
+      inntektSiste3ÅrOver3G: boolean;
+      under62ÅrVedSøknadstidspunkt: boolean;
+    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
       begrunnelse: string;
+      grunnlag?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallGrunnlagInnhold'];
       rettTilUttak: boolean;
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -11962,6 +11982,7 @@ export interface components {
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.LovvalgMedlemskapInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ManuellInntektInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangArbeidInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangUføreInnhold']
