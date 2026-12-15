@@ -15,7 +15,7 @@ type TidligereVurderingData = Periode['tidligereVurderinger'][number];
 type VisningMeta = Pick<Periode, 'fom' | 'tom' | 'status'>;
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
   /** Periodene som hører sammen, for eksempel for ett barn eller ett opphold. */
   perioder: Periode[];
   /** Innholdet i en periode eller tidligere vurdering. */
@@ -49,13 +49,17 @@ const unikeTidligereVurderinger = (perioder: Periode[]): TidligereVurderingData[
  * Viser tidligere vurderinger øverst som lukkede kort med overskrevne datoer strøket, og deretter gjeldende
  * perioder med den nyeste nederst.
  */
-export const PerioderMedTidligereVurderinger = ({ kort, perioder, visInnhold }: Props) => {
+export const PerioderMedTidligereVurderinger = ({ avklaringsbehovVurdering, perioder, visInnhold }: Props) => {
   // Uten datoer finnes det ingen perioder å sammenligne, så tidligere vurderinger vises som før per vurdering.
   if (perioder.every((periode) => !periode.fom)) {
     return (
       <VStack gap="space-8">
         {perioder.map((periode) => (
-          <Vurderingsperiode key={vurderingNøkkel(periode)} kort={kort} periode={periode}>
+          <Vurderingsperiode
+            key={vurderingNøkkel(periode)}
+            avklaringsbehovVurdering={avklaringsbehovVurdering}
+            periode={periode}
+          >
             {visInnhold(periode.innhold, periode)}
             <TidligereVurderinger>
               {periode.tidligereVurderinger.map((tidligere) => (
@@ -96,7 +100,11 @@ export const PerioderMedTidligereVurderinger = ({ kort, perioder, visInnhold }: 
         </TidligereVurderingKort>
       ))}
       {gjeldende.map((periode) => (
-        <Vurderingsperiode key={vurderingNøkkel(periode)} kort={kort} periode={periode}>
+        <Vurderingsperiode
+          key={vurderingNøkkel(periode)}
+          avklaringsbehovVurdering={avklaringsbehovVurdering}
+          periode={periode}
+        >
           {visInnhold(periode.innhold, periode)}
         </Vurderingsperiode>
       ))}

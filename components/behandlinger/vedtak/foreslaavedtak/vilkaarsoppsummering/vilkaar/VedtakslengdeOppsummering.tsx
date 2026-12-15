@@ -26,13 +26,13 @@ const VedtakslengdeDetaljer = ({ innhold }: DetaljerProps) => {
 };
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const VedtakslengdeOppsummering = ({ kort }: Props) => (
+export const VedtakslengdeOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'VedtakslengdeInnhold' ? (
         <VedtakslengdeDetaljer innhold={innhold} />

@@ -6,13 +6,13 @@ import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const OvergangArbeidOppsummering = ({ kort }: Props) => (
+export const OvergangArbeidOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'OvergangArbeidInnhold' ? (
         <OvergangArbeidTidligereVurdering

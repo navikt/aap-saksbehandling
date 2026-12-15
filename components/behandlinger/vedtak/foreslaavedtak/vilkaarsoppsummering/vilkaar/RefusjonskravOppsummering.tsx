@@ -51,13 +51,13 @@ const RefusjonskravDetaljer = ({ innhold }: { innhold: RefusjonskravInnhold }) =
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const RefusjonskravOppsummering = ({ kort }: Props) => (
+export const RefusjonskravOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'RefusjonskravInnhold' ? (
         <RefusjonskravDetaljer innhold={innhold} />

@@ -123,16 +123,16 @@ const SamordningGraderingDetaljer = ({
 };
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const SamordningGraderingOppsummering = ({ kort }: Props) => (
+export const SamordningGraderingOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'SamordningGraderingInnhold' ? (
-        <SamordningGraderingDetaljer innhold={innhold} grunnlag={kort.samordningGrunnlag} />
+        <SamordningGraderingDetaljer innhold={innhold} grunnlag={avklaringsbehovVurdering.samordningGrunnlag} />
       ) : (
         <Begrunnelse innhold={innhold} />
       )

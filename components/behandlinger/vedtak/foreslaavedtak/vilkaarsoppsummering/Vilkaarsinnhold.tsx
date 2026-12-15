@@ -43,70 +43,70 @@ interface Props {
 export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
   switch (avklaringsbehov.avklaringsbehovKode) {
     case Behovstype.AVKLAR_SYKDOM_KODE:
-      return <SykdomOppsummering kort={avklaringsbehov} />;
+      return <SykdomOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_BISTANDSBEHOV_KODE:
-      return <BistandOppsummering kort={avklaringsbehov} />;
+      return <BistandOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_LOVVALG_MEDLEMSKAP:
     case Behovstype.MANUELL_OVERSTYRING_LOVVALG:
-      return <LovvalgOppsummering kort={avklaringsbehov} />;
+      return <LovvalgOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_FORUTGÅENDE_MEDLEMSKAP:
     case Behovstype.MANUELL_OVERSTYRING_MEDLEMSKAP:
-      return <ForutgåendeMedlemskapOppsummering kort={avklaringsbehov} />;
+      return <ForutgåendeMedlemskapOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.OPPHOLDSKRAV_KODE:
-      return <OppholdskravOppsummering kort={avklaringsbehov} />;
+      return <OppholdskravOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.VURDER_SYKEPENGEERSTATNING_KODE:
-      return <SykepengeerstatningOppsummering kort={avklaringsbehov} />;
+      return <SykepengeerstatningOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_STUDENT_KODE:
     case Behovstype.AVKLAR_STUDENT_KODE_V2:
-      return <StudentOppsummering kort={avklaringsbehov} />;
+      return <StudentOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.OVERGANG_ARBEID:
-      return <OvergangArbeidOppsummering kort={avklaringsbehov} />;
+      return <OvergangArbeidOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.OVERGANG_UFORE:
-      return <OvergangUforeOppsummering kort={avklaringsbehov} />;
+      return <OvergangUforeOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.YRKESSKADE_KODE:
-      return <YrkesskadeOppsummering kort={avklaringsbehov} />;
+      return <YrkesskadeOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FRITAK_MELDEPLIKT_KODE:
-      return <FritakMeldepliktOppsummering kort={avklaringsbehov} />;
+      return <FritakMeldepliktOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.ARBEIDSOPPTRAPPING_KODE:
-      return <ArbeidsopptrappingOppsummering kort={avklaringsbehov} />;
+      return <ArbeidsopptrappingOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.ETABLERING_EGEN_VIRKSOMHET_KODE:
-      return <EtableringEgenVirksomhetOppsummering kort={avklaringsbehov} />;
+      return <EtableringEgenVirksomhetOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FASTSETT_VEDTAKSLENGDE:
-      return <VedtakslengdeOppsummering kort={avklaringsbehov} />;
+      return <VedtakslengdeOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FASTSETT_ARBEIDSEVNE_KODE:
-      return <ArbeidsevneOppsummering kort={avklaringsbehov} />;
+      return <ArbeidsevneOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FASTSETT_BEREGNINGSTIDSPUNKT_KODE:
-      return <BeregningstidspunktOppsummering kort={avklaringsbehov} />;
+      return <BeregningstidspunktOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FASTSETT_YRKESSKADEINNTEKT:
-      return <YrkesskadeinntektOppsummering kort={avklaringsbehov} />;
+      return <YrkesskadeinntektOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FASTSETT_MANUELL_INNTEKT:
-      return <ManuellInntektOppsummering kort={avklaringsbehov} />;
+      return <ManuellInntektOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.VURDER_INNTEKTSBORTFALL:
-      return <InntektsbortfallOppsummering kort={avklaringsbehov} />;
+      return <InntektsbortfallOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_BARNETILLEGG_KODE:
-      return <BarnetilleggOppsummering kort={avklaringsbehov} />;
+      return <BarnetilleggOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SONINGSFORRHOLD:
-      return <SoningOppsummering kort={avklaringsbehov} />;
+      return <SoningOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_HELSEINSTITUSJON:
-      return <HelseinstitusjonOppsummering kort={avklaringsbehov} />;
+      return <HelseinstitusjonOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.VURDER_AVSLAG_11_27:
-      return <Avslag11_27Oppsummering kort={avklaringsbehov} />;
+      return <Avslag11_27Oppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.SYKDOMSVURDERING_BREV_KODE:
-      return <IndividuellBegrunnelseOppsummering kort={avklaringsbehov} />;
+      return <IndividuellBegrunnelseOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_ANDRE_STATLIGE_YTELSER:
-      return <AndreStatligeYtelserOppsummering kort={avklaringsbehov} />;
+      return <AndreStatligeYtelserOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_ARBEIDSGIVER:
-      return <SamordningArbeidsgiverOppsummering kort={avklaringsbehov} />;
+      return <SamordningArbeidsgiverOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_BARNEPENSJON_KODE:
-      return <BarnepensjonOppsummering kort={avklaringsbehov} />;
+      return <BarnepensjonOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_GRADERING:
-      return <SamordningGraderingOppsummering kort={avklaringsbehov} />;
+      return <SamordningGraderingOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.SAMORDNING_REFUSJONS_KRAV:
-      return <RefusjonskravOppsummering kort={avklaringsbehov} />;
+      return <RefusjonskravOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_SYKESTIPEND_KODE:
-      return <SykestipendOppsummering kort={avklaringsbehov} />;
+      return <SykestipendOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_UFORE:
-      return <SamordningUføreOppsummering kort={avklaringsbehov} />;
+      return <SamordningUføreOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
 
     case Behovstype.VURDER_BRUDD_11_7_KODE:
     case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
@@ -158,7 +158,7 @@ export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
     case Behovstype.OPPRETT_HENDELSE_PÅ_SAK_KODE:
     case Behovstype.VURDER_TILBAKEKREVING_KODE:
     case Behovstype.VURDER_TILBAKEKREVING_BESLUTTER_KODE:
-      return <TekstOppsummering kort={avklaringsbehov} />;
+      return <TekstOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     default:
       return exhaustiveCheck(avklaringsbehov.avklaringsbehovKode);
   }

@@ -22,13 +22,13 @@ const InntektsbortfallDetaljer = ({ innhold }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const InntektsbortfallOppsummering = ({ kort }: Props) => (
+export const InntektsbortfallOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'InntektsbortfallInnhold' ? (
         <InntektsbortfallDetaljer innhold={innhold} />
