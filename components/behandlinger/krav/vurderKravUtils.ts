@@ -270,7 +270,6 @@ export function søknadUtenKravTilFormFields(søknad: SøknadUtenKrav): KravVurd
   };
 }
 
-/** Når søknaden til kravet ble mottatt, hvis den finnes blant søknadene i saken. */
 export function finnMottattTidspunkt(grunnlag: KravGrunnlag | undefined, krav: KravVurdering): string | undefined {
   if (!krav.journalpostId) return undefined;
   const journalpostId = krav.journalpostId.identifikator;
