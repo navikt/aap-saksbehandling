@@ -35,6 +35,7 @@ import {
   SakPersoninfo,
   SaksinfoDTO,
   SettPåVent,
+  ForenkletBrevbestillingResponse,
 } from './types/types';
 import { getErrorMessage } from 'lib/utils/errorUtil';
 import { formaterDatoForBackend } from 'lib/utils/date';
@@ -133,6 +134,10 @@ export function clientKanDistribuereBrev(brevbestillingReferanse: string, reques
     'POST',
     request
   );
+}
+
+export function clientHentBrevForSak(saksnummer: string) {
+  return clientFetch<ForenkletBrevbestillingResponse[]>(`${BASE_URL}/api/brev/sak/${saksnummer}`, 'GET');
 }
 
 export function clientKanDistribuereBrevV2(brevbestillingReferanse: string, request: KanDistribuereBrevV2Request) {
