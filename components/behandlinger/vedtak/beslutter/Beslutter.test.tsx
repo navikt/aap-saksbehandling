@@ -294,6 +294,32 @@ describe('Beslutter', () => {
       expect(kort(tittel1).getByRole('textbox', { name: 'Begrunnelse for retur' })).toHaveValue('Fra utkast');
       expect(kort(tittel2).getByRole('radio', { name: 'Ja' })).toBeChecked();
     });
+
+    it('merker vurderinger som endret etter retur ut fra grunnlaget, ikke utkastet', () => {
+      mockHooks();
+      renderBeslutter({
+        grunnlag: lagGrunnlag({
+          vurderinger: [
+            { definisjon: '5003', endretSidenSist: true },
+            { definisjon: '5006', endretSidenSist: false },
+            { definisjon: '5001' },
+          ],
+        }),
+        initialMellomlagretVurdering: {
+          ...mellomlagring,
+          data: JSON.stringify({
+            totrinnsvurderinger: [
+              { definisjon: '5003', endretSidenSist: false },
+              { definisjon: '5006', endretSidenSist: true },
+            ],
+          }),
+        },
+      });
+
+      expect(kort(tittel1).getByText('Endret etter retur')).toBeVisible();
+      expect(kort(tittel2).queryByText('Endret etter retur')).not.toBeInTheDocument();
+      expect(kort(tittel3).queryByText('Endret etter retur')).not.toBeInTheDocument();
+    });
   });
 
   describe('mellomlagring', () => {

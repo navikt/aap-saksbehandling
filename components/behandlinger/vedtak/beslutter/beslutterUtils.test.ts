@@ -15,7 +15,7 @@ const grunnlag: FatteVedtakGrunnlag = {
   historikk: [],
   vurderteAvklaringsbehov: ['5003', '5006', '5001'],
   vurderinger: [
-    { definisjon: '5003', godkjent: true, begrunnelse: null, grunner: null },
+    { definisjon: '5003', godkjent: true, begrunnelse: null, grunner: null, endretSidenSist: true },
     { definisjon: '5006', godkjent: false, begrunnelse: 'Mangler', grunner: [{ årsak: 'ANNET' }] },
     { definisjon: '5001' },
   ],
@@ -34,7 +34,8 @@ describe('mapGrunnlagTilFormFields', () => {
 describe('mapMellomlagringTilFormFields', () => {
   const fraGrunnlag = mapGrunnlagTilFormFields(grunnlag);
 
-  it('lar mellomlagrede verdier overstyre grunnlaget per definisjon', () => {
+  it('lar bare redigerbare verdier fra utkastet overstyre grunnlaget', () => {
+    const statusFraEldreUtkast = { endretSidenSist: false };
     const resultat = mapMellomlagringTilFormFields(
       {
         totrinnsvurderinger: [
@@ -43,7 +44,7 @@ describe('mapMellomlagringTilFormFields', () => {
             godkjent: JaEllerNei.Nei,
             begrunnelse: 'Utkast',
             grunner: ['MANGLENDE_UTREDNING'],
-            endretSidenSist: false,
+            ...statusFraEldreUtkast,
           },
         ],
       },
@@ -62,7 +63,7 @@ describe('mapMellomlagringTilFormFields', () => {
 
   it('ignorerer mellomlagrede vurderinger som ikke finnes i grunnlaget', () => {
     const resultat = mapMellomlagringTilFormFields(
-      { totrinnsvurderinger: [{ definisjon: '5002', godkjent: JaEllerNei.Ja, endretSidenSist: false }] },
+      { totrinnsvurderinger: [{ definisjon: '5002', godkjent: JaEllerNei.Ja }] },
       fraGrunnlag
     );
 
@@ -77,11 +78,7 @@ describe('mapMellomlagringTilFormFields', () => {
 describe('finnVurderingerSomMåVurderes', () => {
   const definisjoner = ['5003', '5006', '5001'] as const;
   const lagSkjema = (...godkjent: (JaEllerNei | undefined)[]): BeslutterFormFields => ({
-    totrinnsvurderinger: godkjent.map((verdi, i) => ({
-      definisjon: definisjoner[i],
-      godkjent: verdi,
-      endretSidenSist: false,
-    })),
+    totrinnsvurderinger: godkjent.map((verdi, i) => ({ definisjon: definisjoner[i], godkjent: verdi })),
   });
 
   it.each([
@@ -104,13 +101,7 @@ describe('mapFormFieldsTilLøsBehov', () => {
     const resultat = mapFormFieldsTilLøsBehov(
       {
         totrinnsvurderinger: [
-          {
-            definisjon: '5003',
-            godkjent: JaEllerNei.Ja,
-            begrunnelse: 'Skal ikke med',
-            grunner: ['ANNET'],
-            endretSidenSist: false,
-          },
+          { definisjon: '5003', godkjent: JaEllerNei.Ja, begrunnelse: 'Skal ikke med', grunner: ['ANNET'] },
         ],
       },
       3,
@@ -133,7 +124,6 @@ describe('mapFormFieldsTilLøsBehov', () => {
             godkjent: JaEllerNei.Nei,
             begrunnelse: 'Mangler',
             grunner: ['ANNET', 'FEIL_LOVANVENDELSE'],
-            endretSidenSist: false,
           },
         ],
       },
@@ -158,8 +148,8 @@ describe('mapFormFieldsTilLøsBehov', () => {
     const resultat = mapFormFieldsTilLøsBehov(
       {
         totrinnsvurderinger: [
-          { definisjon: '5003', godkjent: JaEllerNei.Ja, endretSidenSist: false },
-          { definisjon: '5006', godkjent: undefined, endretSidenSist: false },
+          { definisjon: '5003', godkjent: JaEllerNei.Ja },
+          { definisjon: '5006', godkjent: undefined },
         ],
       },
       1,

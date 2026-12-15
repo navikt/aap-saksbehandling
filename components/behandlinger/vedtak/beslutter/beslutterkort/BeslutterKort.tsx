@@ -10,9 +10,10 @@ interface Props {
   tittel: string;
   children: ReactNode;
   index?: number;
+  endretSidenSist?: boolean | null;
 }
 
-export const BeslutterKort = ({ tittel, children, index }: Props) => {
+export const BeslutterKort = ({ tittel, children, index, endretSidenSist }: Props) => {
   const { flyt } = useFlyt();
   const erAktivtSteg = flyt?.aktivtSteg === 'FATTE_VEDTAK';
 
@@ -33,7 +34,11 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
             {tittel}
           </Heading>
           <HStack gap={'space-12'}>
-            {index !== undefined && <StatusTagForRetur index={index} />}
+            {endretSidenSist === true && (
+              <Tag variant={'moderate'} data-color={'warning'} size={'small'}>
+                Endret etter retur
+              </Tag>
+            )}
             {index !== undefined && <StatusTagForBeslutter index={index} />}
           </HStack>
         </HStack>
@@ -44,19 +49,6 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
     </Box>
   );
 };
-
-function StatusTagForRetur({ index }: { index: number }) {
-  const form = useFormContext<BeslutterFormFields>();
-  const endretSidenSist = form.watch(`totrinnsvurderinger.${index}.endretSidenSist`);
-
-  if (endretSidenSist === true) {
-    return (
-      <Tag variant={'moderate'} data-color={'warning'} size={'small'}>
-        Endret etter return
-      </Tag>
-    );
-  }
-}
 
 function StatusTagForBeslutter({ index }: { index: number }) {
   const form = useFormContext<BeslutterFormFields>();
