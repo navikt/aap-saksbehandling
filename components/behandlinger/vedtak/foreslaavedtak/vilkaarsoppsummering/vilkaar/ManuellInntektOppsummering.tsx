@@ -1,14 +1,11 @@
 'use client';
 
-import { TidligereVurdering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurdering';
-import { TidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/TidligereVurderinger';
-import { Vurderingsperiode } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/Vurderingsperiode';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
-import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
+import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
+import type { AvklaringsbehovVurdering, ManuellInntektInnhold } from 'lib/types/vilkaarsoppsummering';
 import { Label, Table, VStack } from '@navikt/ds-react';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 import { TableStyled } from 'components/tablestyled/TableStyled';
-import type { ManuellInntektInnhold } from 'lib/types/vilkaarsoppsummering';
 import { formaterTilNok } from 'lib/utils/string';
 
 interface DetaljerProps {
@@ -59,24 +56,16 @@ interface Props {
   kort: AvklaringsbehovVurdering;
 }
 
-export const ManuellInntektOppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => (
-    <Vurderingsperiode key={index} kort={kort} periode={periode}>
-      {periode.innhold.type === 'ManuellInntektInnhold' ? (
-        <ManuellInntektDetaljer innhold={periode.innhold} />
+export const ManuellInntektOppsummering = ({ kort }: Props) => (
+  <PerioderMedTidligereVurderinger
+    kort={kort}
+    perioder={kort.vurderinger}
+    visInnhold={(innhold) =>
+      innhold.type === 'ManuellInntektInnhold' ? (
+        <ManuellInntektDetaljer innhold={innhold} />
       ) : (
-        <Begrunnelse innhold={periode.innhold} />
-      )}
-      <TidligereVurderinger>
-        {periode.tidligereVurderinger.map((tidligere, tidligereIndex) => (
-          <TidligereVurdering key={tidligereIndex} vurdering={tidligere}>
-            {tidligere.innhold.type === 'ManuellInntektInnhold' ? (
-              <ManuellInntektDetaljer innhold={tidligere.innhold} />
-            ) : (
-              <Begrunnelse innhold={tidligere.innhold} />
-            )}
-          </TidligereVurdering>
-        ))}
-      </TidligereVurderinger>
-    </Vurderingsperiode>
-  ));
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);

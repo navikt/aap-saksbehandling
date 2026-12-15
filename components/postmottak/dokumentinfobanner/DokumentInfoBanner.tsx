@@ -5,7 +5,7 @@ import { BodyShort, Button, CopyButton, Dropdown, HStack, Label, Link, Tag, Tool
 import { useInnloggetBruker } from 'hooks/BrukerHook';
 import { Dato } from 'lib/types/Dato';
 import { OppgaveVisningsinformasjon } from 'lib/types/oppgaveTypes';
-import { JournalpostInfo } from 'lib/types/postmottakTypes';
+import { JournalpostInfo, PostmottakTypeBehandling } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { storForbokstavIHvertOrd } from 'lib/utils/string';
 import { useState } from 'react';
@@ -18,6 +18,7 @@ import styles from './DokumentInfoBanner.module.css';
 interface Props {
   behandlingsreferanse: string;
   behandlingsVersjon: number;
+  typeBehandling: PostmottakTypeBehandling;
   journalpostInfo: JournalpostInfo;
   påVent: boolean;
   oppgaveVisningsinfo?: OppgaveVisningsinformasjon;
@@ -26,6 +27,7 @@ interface Props {
 export const DokumentInfoBanner = ({
   behandlingsreferanse,
   behandlingsVersjon,
+  typeBehandling,
   journalpostInfo,
   påVent,
   oppgaveVisningsinfo,
@@ -98,14 +100,22 @@ export const DokumentInfoBanner = ({
             </Tooltip>
           </div>
 
-          <ChevronRightIcon className={styles.chevron} />
-          <BodyShort size={'small'}>Journalføring {journalpostInfo.journalpostId}</BodyShort>
+          {typeBehandling !== 'Under18' && (
+            <>
+              <ChevronRightIcon className={styles.chevron} />
+              <BodyShort size={'small'}>Journalføring {journalpostInfo.journalpostId}</BodyShort>
+            </>
+          )}
 
           <ChevronRightIcon className={styles.chevron} />
-          <BodyShort size={'small'}>Dokumenthåndtering</BodyShort>
-          <Tag data-color="meta-purple" size={'xsmall'} variant={'outline'}>
-            Registrert: {formaterDatoForFrontend(journalpostInfo.registrertDato!)}
-          </Tag>
+          <BodyShort size={'small'}>
+            {typeBehandling === 'Under18' ? 'Samtykke for barn under 18 år' : 'Dokumenthåndtering'}
+          </BodyShort>
+          {typeBehandling !== 'Under18' && (
+            <Tag data-color="meta-purple" size={'xsmall'} variant={'outline'}>
+              Registrert: {formaterDatoForFrontend(journalpostInfo.registrertDato!)}
+            </Tag>
+          )}
         </HStack>
       </div>
       <HStack>

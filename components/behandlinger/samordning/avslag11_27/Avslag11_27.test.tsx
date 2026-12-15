@@ -27,9 +27,9 @@ const brukersYtelse: Avslag11_27Grunnlag['brukersYtelseAlternativer'] = [
 ];
 
 const grunnlagUtenVurdering: Avslag11_27Grunnlag = {
+  kravSomMåAvslås: [],
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
-  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -44,9 +44,9 @@ const grunnlagUtenVurdering: Avslag11_27Grunnlag = {
 };
 
 const grunnlagMedToKravUtenVurdering: Avslag11_27Grunnlag = {
+  kravSomMåAvslås: [],
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
-  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -68,9 +68,9 @@ const grunnlagMedToKravUtenVurdering: Avslag11_27Grunnlag = {
 };
 
 const grunnlagMedVurdering: Avslag11_27Grunnlag = {
+  kravSomMåAvslås: [],
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
-  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -96,9 +96,9 @@ const grunnlagMedVurdering: Avslag11_27Grunnlag = {
 };
 
 const grunnlagMedVedtattOgNyVurdering: Avslag11_27Grunnlag = {
+  kravSomMåAvslås: [],
   brukersYtelseAlternativer: brukersYtelse,
   harTilgangTilÅSaksbehandle: true,
-  kravSomMåAvslås: [],
   krav: [
     {
       referanse: ref1,
@@ -467,18 +467,6 @@ describe('Avslag11_27 - slett og legg til vurdering igjen', () => {
 });
 
 describe('Avslag11_27 - ett krav uten avslag', () => {
-  const kravUtenAvslag = (referanse: string): Avslag11_27Grunnlag['vurderinger'] => [
-    {
-      referanse,
-      begrunnelse: 'Ikke annen full ytelse',
-      harAnnenFullYtelse: false,
-      brukersYtelse: null,
-      brukersYtelseTom: null,
-      harArbeidsgiverSykepengerUtbetaling: null,
-      skalAvslås1127: false,
-    },
-  ];
-
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -504,28 +492,7 @@ describe('Avslag11_27 - ett krav uten avslag', () => {
     expect(screen.queryByText(/må få avslag etter § 11-27/)).not.toBeInTheDocument();
   });
 
-  it('sender ikke inn når et eldre krav står uten avslag, og navngir kravet', async () => {
-    const løsBehov = vi.spyOn(clientApi, 'clientLøsBehov');
-
-    render(
-      <Avslag11_27
-        grunnlag={{ ...grunnlagMedToKravUtenVurdering, vurderinger: kravUtenAvslag(ref1) }}
-        behandlingVersjon={1}
-        readOnly={false}
-      />
-    );
-    await user.click(screen.getByRole('button', { name: 'Bekreft' }));
-
-    expect(
-      screen.getByText(
-        'Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato. ' +
-          'Krav med søknadsdato 15.01.2026 må avslås etter § 11-27.'
-      )
-    ).toBeVisible();
-    expect(løsBehov).not.toHaveBeenCalled();
-  });
-
-  it('sender inn når det eldre kravet har avslag, og viser meldingen når backend likevel avviser', async () => {
+  it('sender inn og viser meldingen når backend avviser', async () => {
     const løsBehov = vi.spyOn(clientApi, 'clientLøsBehov').mockResolvedValue({
       type: 'ERROR',
       status: 400,
@@ -537,6 +504,5 @@ describe('Avslag11_27 - ett krav uten avslag', () => {
 
     expect(løsBehov).toHaveBeenCalled();
     expect(await screen.findByText('Avvist av backend')).toBeVisible();
-    expect(screen.queryByText(/Saken kan bare ha ett krav uten avslag/)).not.toBeInTheDocument();
   });
 });

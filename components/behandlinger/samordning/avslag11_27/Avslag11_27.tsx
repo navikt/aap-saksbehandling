@@ -23,11 +23,7 @@ import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilk
 import { formaterDatoForBackend, formaterDatoForFrontend } from 'lib/utils/date';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { Alert } from 'components/alert/Alert';
-import {
-  finnKravSomMåAvslås,
-  formaterKravSomMåAvslås,
-  lagFeilmeldingKravSomMåAvslås,
-} from 'components/behandlinger/samordning/avslag11_27/avslag11_27Validering';
+import { formaterKravSomMåAvslås } from 'components/behandlinger/samordning/avslag11_27/avslag11_27Validering';
 
 interface Props {
   grunnlag: Avslag11_27Grunnlag;
@@ -97,7 +93,6 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
   );
 
   const [ingenVurderingerValgtFeil, setIngenVurderingerValgtFeil] = useState<boolean>(false);
-  const [kravSomMåAvslåsFeil, setKravSomMåAvslåsFeil] = useState<string | undefined>();
 
   const [deletedReferanser, setDeletedReferanser] = useState<Set<string>>(new Set());
 
@@ -177,23 +172,9 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
     return erGyldig;
   };
 
-  const validerEttKravUtenAvslag = (data: Avslag11_27FormFields): boolean => {
-    const sendteVurderinger = new Map(
-      data.avslag11_27vurderinger
-        .filter(skalSendeVurdering)
-        .map(({ vurdering }) => [
-          vurdering.referanse,
-          vurdering.harAnnenFullYtelse === JaEllerNei.Ja && vurdering.skalAvslås1127 === JaEllerNei.Ja,
-        ])
-    );
-    const kravSomMåAvslås = finnKravSomMåAvslås(grunnlag, sendteVurderinger);
-    setKravSomMåAvslåsFeil(kravSomMåAvslås.length > 0 ? lagFeilmeldingKravSomMåAvslås(kravSomMåAvslås) : undefined);
-    return kravSomMåAvslås.length === 0;
-  };
-
   const handleSubmit: SubmitEventHandler = (event: SubmitEvent) => {
     form.handleSubmit((data) => {
-      if (!validerVurderinger(data) || !validerEttKravUtenAvslag(data)) {
+      if (!validerVurderinger(data)) {
         return;
       }
 
@@ -242,7 +223,6 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
         );
         setDeletedReferanser(new Set());
         setIngenVurderingerValgtFeil(false);
-        setKravSomMåAvslåsFeil(undefined);
       }}
     >
       <VStack gap={'space-24'}>
@@ -293,11 +273,6 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
         {ingenVurderingerValgtFeil && (
           <Alert variant="error" size="small">
             Du må legge til minst én vurdering.
-          </Alert>
-        )}
-        {kravSomMåAvslåsFeil && (
-          <Alert variant="error" size="small">
-            {kravSomMåAvslåsFeil}
           </Alert>
         )}
       </VStack>

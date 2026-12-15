@@ -75,12 +75,12 @@ function grunnlag(overrides: Partial<KravGrunnlag> = {}): KravGrunnlag {
 
   return {
     harTilgangTilÅSaksbehandle: true,
+    harFlereIkkeAvslåtteKrav: false,
     nyeVurderinger,
     vedtatteVurderinger,
     gjeldendeVurderinger: [...nyeVurderinger, ...vedtatteVurderinger],
     søknader: [],
     søknaderUtenKravvurdering: [],
-    harFlereIkkeAvslåtteKrav: false,
     ...overrides,
   };
 }
@@ -397,6 +397,100 @@ describe('byggKravVurderingerFraSkjema', () => {
 
     expect(løsninger[0]).toMatchObject({ søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' } });
   });
+
+  it('kan oppgradere en tilleggsopplysning til relevant krav, med mottatt dato som søknadsdato', () => {
+    const tilleggsopplysning: Tilleggsopplysning = {
+      type: 'TILLEGGSOPPLYSNING',
+      referanse: 'krav-tillegg',
+      journalpostId: { identifikator: 'jp-tillegg' },
+      begrunnelse: 'Bare tilleggsopplysninger',
+      opprettet: '2025-04-01T10:30:00Z',
+      vurdertAv: bruker,
+      vurdertIBehandling: behandlingId,
+    };
+    const g = grunnlag({
+      nyeVurderinger: [tilleggsopplysning],
+      søknader: [
+        søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+      ],
+    });
+    const vurderinger = byggInitielleVurderinger(g);
+    vurderinger['krav-tillegg'] = {
+      ...vurderinger['krav-tillegg'],
+      skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+    };
+
+    const løsninger = byggKravVurderingerFraSkjema(g, vurderinger);
+
+    expect(løsninger).toHaveLength(1);
+    expect(løsninger[0]).toMatchObject({
+      kravType: 'RELEVANT_KRAV',
+      referanse: 'krav-tillegg',
+      søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' },
+    });
+  });
+
+  it('bruker mottatt dato når utkastet mangler søknadsdato for et krav som er satt til relevant', () => {
+    const tilleggsopplysning: Tilleggsopplysning = {
+      type: 'TILLEGGSOPPLYSNING',
+      referanse: 'krav-tillegg',
+      journalpostId: { identifikator: 'jp-tillegg' },
+      begrunnelse: 'Gammelt utkast',
+      opprettet: '2025-04-01T10:30:00Z',
+      vurdertAv: bruker,
+      vurdertIBehandling: behandlingId,
+    };
+    const g = grunnlag({
+      nyeVurderinger: [tilleggsopplysning],
+      søknader: [
+        søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+      ],
+    });
+    const utkastUtenDato = {
+      'krav-tillegg': {
+        ...kravVurderingTilFormFields(tilleggsopplysning),
+        skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+        søknadsdatoDato: '',
+        søknadsdatoÅrsak: '',
+      },
+    };
+
+    const løsninger = byggKravVurderingerFraSkjema(g, utkastUtenDato);
+
+    expect(løsninger[0]).toMatchObject({ søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' } });
+  });
+
+  it.each(['BrukerHarSøktTidligere', 'FeilregistrertSøknadsdato'])(
+    'bytter ikke ut manglende dato med mottatt dato når søknadsdato skal endres (%s)',
+    (søknadsdatoEndres) => {
+      const tilleggsopplysning: Tilleggsopplysning = {
+        type: 'TILLEGGSOPPLYSNING',
+        referanse: 'krav-tillegg',
+        journalpostId: { identifikator: 'jp-tillegg' },
+        begrunnelse: 'Utkast med tom dato',
+        opprettet: '2025-04-01T10:30:00Z',
+        vurdertAv: bruker,
+        vurdertIBehandling: behandlingId,
+      };
+      const g = grunnlag({
+        nyeVurderinger: [tilleggsopplysning],
+        søknader: [
+          søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+        ],
+      });
+      const utkast = {
+        'krav-tillegg': {
+          ...kravVurderingTilFormFields(tilleggsopplysning),
+          skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+          søknadsdatoDato: '',
+          søknadsdatoÅrsak: '',
+          søknadsdatoEndres,
+        },
+      };
+
+      expect(() => byggKravVurderingerFraSkjema(g, utkast)).toThrow();
+    }
+  );
 
   it('inkluderer et nyeVurderinger-krav som er endret, og setter referanse (regresjonstest for tapt referanse-bug)', () => {
     const krav = relevantKrav({ referanse: 'krav-ny-endret' });

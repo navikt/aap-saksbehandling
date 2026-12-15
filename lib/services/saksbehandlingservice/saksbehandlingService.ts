@@ -32,7 +32,6 @@ import {
   BrevGrunnlag,
   DetaljertBehandling,
   EtableringEgenVirksomhetGrunnlagResponse,
-  FastlegeResponse,
   FatteVedtakGrunnlag,
   FlytProsessering,
   ForenkletBehandling,
@@ -62,7 +61,6 @@ import {
   ManuellInntektGrunnlag,
   MeldekortProsesseringResponse,
   MeldeperiodeMedMeldekortDto,
-  MeldingerResponse,
   MellomlagretVurderingRequest,
   MellomlagretVurderingResponse,
   Mottaker,
@@ -107,13 +105,13 @@ import {
   TilkjentYtelseGrunnlagMedDiff,
   TrekkKlageGrunnlag,
   TrukketSøknadGrunnlag,
-  UbesvarteForespørslerLegeerklæringResponse,
   UnderveisGrunnlagMedDiff,
   UtbetalingOgSimuleringGrunnlag,
   VedtakslengdeGrunnlag,
   VenteInformasjon,
   YrkeskadeBeregningGrunnlag,
   YrkesskadeVurderingGrunnlag,
+  SimuleringGrunnlag,
 } from 'lib/types/types';
 import type { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
 import { FetchResponse, isError, isSuccess } from 'lib/utils/api';
@@ -123,6 +121,11 @@ import { Behovstype } from 'lib/utils/form';
 import { ingenTilgang } from 'lib/utils/ingenTilgang';
 import { notFound } from 'next/navigation';
 import 'server-only';
+import {
+  FastlegeResponse,
+  MeldingerResponse,
+  UbesvarteForespørslerLegeerklæringResponse,
+} from 'lib/types/behandlerdialog';
 
 const saksbehandlingApiBaseUrl = process.env.BEHANDLING_API_BASE_URL;
 const saksbehandlingApiScope = process.env.BEHANDLING_API_SCOPE ?? '';
@@ -251,6 +254,11 @@ export const hentStønadsperiodeGrunnlag = async (behandlingsreferanse: string) 
 export const hentSykdomsGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/sykdom/sykdom`;
   return await apiFetch<SykdomsGrunnlag>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentSimuleringGrunnlag = async (behandlingsreferanse: string) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/utbetaling/simulering/v2`;
+  return await apiFetch<SimuleringGrunnlag>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentBarnetilleggGrunnlag = async (behandlingsreferanse: string) => {
@@ -704,11 +712,6 @@ export const hentVilkårsoppsummering = async (behandlingsreferanse: string) => 
 export const hentForeslåVedtakVedtakslengdeGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/foreslaa-vedtak-vedtakslengde`;
   return await apiFetch<ForeslåVedtakVedtakslengdeGrunnlag>(url, saksbehandlingApiScope, 'GET');
-};
-
-export const hentForutgåendeMedlemskapsVurdering = async (behandlingsreferanse: string) => {
-  const url = `${saksbehandlingApiBaseUrl}/api/lovvalgmedlemskap/forutgaaendevurdering/${behandlingsreferanse}`;
-  return await apiFetch<AutomatiskLovvalgOgMedlemskapVurdering>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentAutomatiskLovvalgOgMedlemskapVurdering = async (behandlingsreferanse: string) => {

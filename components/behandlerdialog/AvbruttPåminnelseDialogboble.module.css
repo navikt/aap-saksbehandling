@@ -1,0 +1,8 @@
+.avbruttPåminnelseDialogboble {
+  border: 1px solid var(--ax-border-neutral-subtle);
+  border-radius: var(--ax-space-16) var(--ax-space-16) 0 var(--ax-space-16);
+  color: var(--ax-text-neutral-subtle);
+  font-size: var(--ax-font-size-small);
+  padding: var(--ax-space-12) var(--ax-space-16);
+  width: 90%;
+}

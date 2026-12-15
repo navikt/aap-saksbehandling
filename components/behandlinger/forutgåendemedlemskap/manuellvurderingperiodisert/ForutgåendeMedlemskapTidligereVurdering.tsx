@@ -1,6 +1,7 @@
 import { VStack } from '@navikt/ds-react';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { PeriodisertManuellVurderingForForutgåendeMedlemskapResponse } from 'lib/types/types';
+import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg-og-forutgaaende/AutomatiskDelvurdering';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 
 type Props = {
@@ -26,6 +27,7 @@ export const ForutgåendeMedlemskapTidligereVurdering = ({ vurdering }: Props) =
           }
         />
       )}
+      <AutomatiskDelvurdering delvurdering={vurdering.delvurderinger} />
     </VStack>
   );
 };

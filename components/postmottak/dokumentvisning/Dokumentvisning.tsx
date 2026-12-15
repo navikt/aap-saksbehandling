@@ -78,7 +78,11 @@ export const Dokumentvisning = ({
         <Tabs defaultValue="0" size="medium">
           <Tabs.List>
             {dokumenter.map((dokument, index) => (
-              <Tooltip key={dokument.dokumentInfoId} content={dokument.tittel || ''}>
+              <Tooltip
+                key={dokument.dokumentInfoId}
+                content={[dokument.tittel, `Journalpost ${journalpostId}`].filter(Boolean).join(', ')}
+                describesChild
+              >
                 <Tabs.Tab
                   value={`${index}`}
                   label={
