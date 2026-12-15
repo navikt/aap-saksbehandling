@@ -1,7 +1,7 @@
 import { Kø, OppgaveMedKontekst } from 'lib/types/oppgaveTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 
-type NySakEtterOpphørArena = OppgaveMedKontekst['nySakEtterOpphørArena'];
+type NySakEtterOpphørArena = OppgaveMedKontekst['nySakEtterOpphørArena'] | null;
 
 const NY_SAK_ETTER_OPPHØR_KØ_NAVN = 'ny sak etter opphør';
 
