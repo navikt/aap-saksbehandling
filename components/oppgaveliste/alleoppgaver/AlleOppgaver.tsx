@@ -13,7 +13,8 @@ import { isError, isSuccess } from 'lib/utils/api';
 import { oppgaveAvklaringsbehov } from 'lib/utils/avklaringsbehov';
 import { OppgaveStatuser, oppgaveBehandlingstyper } from 'lib/utils/behandlingstyper';
 import { formaterDatoForBackend } from 'lib/utils/date';
-import { queryParamsArray } from 'lib/utils/request';
+import { queryParamsArray, tilpassMaksdatoSortering } from 'lib/utils/request';
+import { erNySakEtterOpphørKø } from 'lib/utils/nysaketteropphør';
 import { alleVurderingsbehovOptions } from 'lib/utils/vurderingsbehovOptions';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
@@ -142,6 +143,16 @@ export const AlleOppgaver = ({ enheter }: Props) => {
     beløpMindreEnn: form.watch('tilbakekrevingBeløpTom') ? Number(form.watch('tilbakekrevingBeløpTom')) : undefined,
   };
 
+  const { data: køer } = useSWR(`api/filter?${queryParamsArray('enheter', aktiveEnhetsnumre)}`, () =>
+    hentKøerForEnheterClient(aktiveEnhetsnumre)
+  );
+  const oppgaveKøer = isSuccess(køer) ? køer.data : undefined;
+  const valgtKø = oppgaveKøer?.find((e) => e.id === aktivKø?.id);
+  const erValgtKøNySakEtterOpphør = erNySakEtterOpphørKø(valgtKø);
+  const maksdatoTilpassetSort = tilpassMaksdatoSortering(sort, erValgtKøNySakEtterOpphør);
+  const settMaksdatoTilpassetSort = (sortBy: SortBy) =>
+    setSort(sort && sortBy === maksdatoTilpassetSort?.orderBy ? sort.orderBy : sortBy);
+
   const {
     antallOppgaver,
     oppgaver,
@@ -152,10 +163,12 @@ export const AlleOppgaver = ({ enheter }: Props) => {
     kanLasteInnFlereOppgaver,
     mutate,
     behandlingstyperFilterFraBackend,
-  } = useAlleOppgaverForEnhet(aktiveEnhetsnumre, aktivKø?.id ?? 0, hasteoppgaverØverst, utvidetFilter, sort);
-
-  const { data: køer } = useSWR(`api/filter?${queryParamsArray('enheter', aktiveEnhetsnumre)}`, () =>
-    hentKøerForEnheterClient(aktiveEnhetsnumre)
+  } = useAlleOppgaverForEnhet(
+    aktiveEnhetsnumre,
+    aktivKø?.id ?? 0,
+    hasteoppgaverØverst,
+    utvidetFilter,
+    maksdatoTilpassetSort
   );
 
   useEffect(() => {
@@ -197,8 +210,6 @@ export const AlleOppgaver = ({ enheter }: Props) => {
     return <TabellSkeleton />;
   }
 
-  const oppgaveKøer = isSuccess(køer) ? køer.data : undefined;
-
   return (
     <VStack gap={'space-16'}>
       <Box borderColor="neutral-subtle" background={'default'} borderWidth="1" borderRadius={'12'}>
@@ -236,7 +247,7 @@ export const AlleOppgaver = ({ enheter }: Props) => {
             <Label as="p" size={'small'}>
               Beskrivelse av køen:
             </Label>
-            <BodyShort size={'small'}>{oppgaveKøer?.find((e) => e.id === aktivKø.id)?.beskrivelse}</BodyShort>
+            <BodyShort size={'small'}>{valgtKø?.beskrivelse}</BodyShort>
           </HStack>
         </VStack>
       </Box>
@@ -260,10 +271,11 @@ export const AlleOppgaver = ({ enheter }: Props) => {
             revalidateFunction={mutate}
             valgteRader={valgteRader}
             setValgteRader={setValgteRader}
-            setSortBy={setSort}
-            sort={sort}
+            setSortBy={settMaksdatoTilpassetSort}
+            sort={maksdatoTilpassetSort}
             aktivKø={aktivKø}
-            visBeløpKolonne={oppgaveKøer?.find((e) => e.id === aktivKø.id)?.inneholderTilbakekreving ?? false}
+            visBeløpKolonne={valgtKø?.inneholderTilbakekreving ?? false}
+            erNySakEtterOpphørKø={erValgtKøNySakEtterOpphør}
           />
         ) : (
           <BodyShort size={'small'} className={styles.ingenoppgaver}>

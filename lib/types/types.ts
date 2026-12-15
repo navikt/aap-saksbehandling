@@ -218,9 +218,6 @@ export type TrukketSøknadGrunnlag =
 export type TrukketSøknadVurdering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.søknad.TrukketSøknadVurderingDto'];
 
-export type UbesvarteForespørslerLegeerklæringResponse =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.UbesvarteForespørslerLegeerklæringResponse'];
-
 export type AvbrytRevurderingGrunnlag =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.revurdering.AvbrytRevurderingGrunnlagDto'];
 
@@ -264,8 +261,13 @@ export type UtbetalingOgSimuleringGrunnlag =
   components['schemas']['no.nav.aap.utbetal.simulering.UtbetalingOgSimuleringDto'];
 export type SimulertUtbetaling = components['schemas']['no.nav.aap.utbetal.simulering.SimulertUtbetalingDto'];
 
+export type SimuleringGrunnlag = ResponseOfGet<'/api/behandling/{referanse}/utbetaling/simulering/v2'>;
+export type Simuleringsperiode = SimuleringGrunnlag['perioder'][number];
+export type Postering = Simuleringsperiode['utbetalinger'][number]['posteringer'][number];
+
 // Behandling
 export type DetaljertBehandling = components['schemas']['no.nav.aap.behandlingsflyt.flyt.DetaljertBehandlingDTO'];
+export type ForenkletBehandling = components['schemas']['no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO'];
 export type BehandlingEgenskaper = components['schemas']['no.nav.aap.behandlingsflyt.flyt.BehandlingEgenskaperDTO'];
 export type BehandlingFlytOgTilstand =
   components['schemas']['no.nav.aap.behandlingsflyt.flyt.BehandlingFlytOgTilstandDto'];
@@ -381,24 +383,12 @@ export type Periode = components['schemas']['no.nav.aap.komponenter.type.Periode
 
 export type BehandlingPersoninfo = components['schemas']['no.nav.aap.behandlingsflyt.flyt.BehandlingPersoninfo'];
 
-export type MeldingMedDokumenterDto =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingMedDokumenterDto'];
-export type MeldingerResponse =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingerResponse'];
-export type KommendeMeldingDto =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.KommendeMeldingDto'];
-export type MeldingDto = components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingDto'];
-export type DokumentInfoDto =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.DokumentInfoDto'];
-
 export type AvklaringsbehovKode =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løser.vedtak.TotrinnsVurdering']['definisjon'];
 
 export type BehandlingsFlytAvklaringsbehovKode =
   components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.avklaringsbehov.Definisjon']['kode'];
 
-export type FastlegeResponse =
-  components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.FastlegeResponse'];
 export type YrkesskadeVurderingGrunnlag =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.beregning.grunnlag.sykdom.sykdom.YrkesskadeVurderingGrunnlagResponse'];
 
@@ -464,6 +454,9 @@ export type AutomatiskLovvalgOgMedlemskapVurdering =
 
 export type DelvurderingForKrav =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.lovvalgmedlemskap.grunnlag.DelvurderingForKravResponse'];
+
+export type ForutgåendeDelvurderingForKrav =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.ForutgåendeDelvurderingForKravResponse'];
 
 export type tilhørighetVurdering =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilk\u00E5r.medlemskap.Tilh\u00F8righetVurdering'];
@@ -599,6 +592,17 @@ export type Aktivitetsplikt11_9Grunnlag =
 
 export type Aktivitetsplikt11_9Løsning =
   components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.aktivitetsplikt.Aktivitetsplikt11_9L\u00F8sningDto'];
+
+export type SøknadOmUtenlandsoppholdGrunnlag =
+  components['schemas']['no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse'];
+
+export type SøknadOmUtenlandsoppholdUtfall =
+  components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse']['utfall'];
+
+export type UtenlandsoppholdResponse = components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'];
+
+export type UtenlandsoppholdDto =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'];
 
 export type AktivitetspliktMedTrekkRespons =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.aktivitetsplikt.brudd_11_9.AktivitetspliktMedTrekkDto'];

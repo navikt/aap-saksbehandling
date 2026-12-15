@@ -3,6 +3,7 @@ import type { RequestBody, ResponseBody } from './openapi';
 
 export type OpprettPostmottakBehandlingRequest = RequestOfPost<'/api/behandling'>;
 export type OpprettPostmottakBehandlingResponse = ResponseOfPost<'/api/behandling'>;
+export type PostmottakBehandlingsliste = ResponseOfGet<'/test/hentAlleBehandlinger'>;
 export type FinnBehandlingerRequest = RequestOfPost<'/api/alle-behandlinger'>;
 
 export type DetaljertBehandlingDto = components['schemas']['no.nav.aap.postmottak.api.flyt.DetaljertBehandlingDto'];
@@ -11,6 +12,7 @@ export type BehandlingFlytOgTilstand =
 
 export type FlytGruppe = components['schemas']['no.nav.aap.postmottak.api.flyt.FlytGruppe'];
 export type Under18Grunnlag = components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.under18.Under18Grunnlag'];
+export type ForeldreansvarDto = ResponseOfGet<'/api/behandling/{referanse}/grunnlag/under18/foreldreansvar'>[number];
 export type Under18Løsning =
   | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning']
   | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SamtykkeLøsning'];

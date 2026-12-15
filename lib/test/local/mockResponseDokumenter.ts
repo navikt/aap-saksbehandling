@@ -385,5 +385,45 @@ export const mockResponseDokumenter = {
         },
       ],
     },
+    {
+      journalpostId: '718628633',
+      dokumenter: [
+        {
+          dokumentInfoId: '591869652',
+          tittel: 'Oppfølgingsplan',
+          brevkode: null,
+          dokumentvarianter: [
+            {
+              variantformat: 'ARKIV',
+              saksbehandlerHarTilgang: true,
+            },
+          ],
+        },
+      ],
+      tittel: 'Oppfølgingsplan',
+      journalposttype: 'I',
+      journalstatus: 'JOURNALFOERT',
+      tema: 'OPP',
+      temanavn: null,
+      behandlingstema: null,
+      behandlingstemanavn: null,
+      sak: null,
+      avsenderMottaker: null,
+      datoOpprettet: '2025-02-16T11:55:45',
+      relevanteDatoer: [
+        {
+          dato: '2025-02-16T11:55:45',
+          datotype: 'DATO_DOKUMENT',
+        },
+        {
+          dato: '2025-02-16T11:55:53',
+          datotype: 'DATO_JOURNALFOERT',
+        },
+        {
+          dato: '2025-02-16T12:55:44',
+          datotype: 'DATO_REGISTRERT',
+        },
+      ],
+    },
   ],
 };

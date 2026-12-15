@@ -16,7 +16,7 @@ import { FlytProsesseringAlert } from 'components/flytprosesseringalert/FlytPros
 import { OverstyrTildelingModal } from 'components/overstyrtildelingmodal/OverstyrTildelingModal';
 import { DokumentInfoBanner } from 'components/postmottak/dokumentinfobanner/DokumentInfoBanner';
 import { BehandlingPVentMedDataFetching } from 'components/postmottak/postmottakbehandlingpåvent/PostmottakBehandlingPåVentMedDataFetching';
-import { SplitVindu } from 'components/postmottak/splitvindu/SplitVindu';
+import { PostmottakSplitVindu } from 'components/postmottak/splitvindu/PostmottakSplitVindu';
 import { StegGruppeIndikatorAksel } from 'components/postmottak/steggruppeindikator/StegGruppeIndikatorAksel';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 
@@ -74,6 +74,7 @@ const Layout = async (props: LayoutProps) => {
           <DokumentInfoBanner
             behandlingsreferanse={params.behandlingsreferanse}
             behandlingsVersjon={flytResponse.data.behandlingVersjon}
+            typeBehandling={flytResponse.data.visning.typeBehandling}
             journalpostInfo={journalpostInfo.data}
             påVent={flytResponse.data.visning.visVentekort}
             oppgaveVisningsinfo={oppgaveVisningsinfo.data}
@@ -84,7 +85,8 @@ const Layout = async (props: LayoutProps) => {
             flytRespons={flytResponse.data}
           />
 
-          <SplitVindu
+          <PostmottakSplitVindu
+            behandlingOpprettet={behandling.data.opprettet}
             visAlleJournalposter={flytResponse.data.visning.typeBehandling === 'Under18'}
             behandlingsreferanse={params.behandlingsreferanse}
             journalpostId={journalpostInfo.data.journalpostId}
@@ -99,7 +101,7 @@ const Layout = async (props: LayoutProps) => {
               )}
               {children}
             </VStack>
-          </SplitVindu>
+          </PostmottakSplitVindu>
         </div>
       </OverstyrTildelingContextProvider>
     </SWRConfig>

@@ -1,5 +1,6 @@
 'use client';
 
+import { AutomatiskDelvurdering } from 'components/behandlinger/lovvalg-og-forutgaaende/AutomatiskDelvurdering';
 import { parseISO } from 'date-fns';
 import { useAccordionsSignal } from 'hooks/AccordionSignalHook';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
@@ -201,6 +202,7 @@ export const ForutgåendeMedlemskapPeriodisert = ({
             index={index}
             harTidligereVurderinger={tidligereVurderinger.length !== 0}
           />
+          {formReadOnly && <AutomatiskDelvurdering delvurdering={vurdering.delvurderinger} />}
         </NyVurderingExpandableCard>
       ))}
     </VilkårskortPeriodisert>

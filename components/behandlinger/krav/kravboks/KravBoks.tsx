@@ -7,7 +7,7 @@ import {
 } from 'components/behandlinger/krav/vurderKravUtils';
 import { BodyShort, Box, Button, Detail, HStack, Label, Radio, Tag, VStack } from '@navikt/ds-react';
 import { formaterDatoForFrontend } from 'lib/utils/date';
-import { erDatoIFremtiden } from 'lib/validation/dateValidation';
+import { erDatoFoerDato, erDatoIFremtiden } from 'lib/validation/dateValidation';
 import { TasklistIcon } from '@navikt/aksel-icons';
 import { useFormContext } from 'react-hook-form';
 import { KravFormFields } from 'components/behandlinger/krav/vurderkrav/VurderKrav';
@@ -26,7 +26,8 @@ import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupW
 import { Alert } from 'components/alert/Alert';
 
 export type KravBoksInnhold =
-  { kilde: 'EKSISTERENDE'; krav: KravVurderingForSøknad } | { kilde: 'NY_SØKNAD'; søknad: SøknadUtenKrav };
+  | { kilde: 'EKSISTERENDE'; krav: KravVurderingForSøknad; mottattTidspunkt?: string }
+  | { kilde: 'NY_SØKNAD'; søknad: SøknadUtenKrav };
 
 interface Props {
   innhold: KravBoksInnhold;
@@ -60,7 +61,12 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
 
   const kravtypeVisning = innhold.kilde === 'EKSISTERENDE' ? innhold.krav.type : 'RELEVANT_KRAV';
   const søknadsdato =
-    innhold.kilde === 'EKSISTERENDE' ? finnSøknadsdato(innhold.krav) : { dato: innhold.søknad.mottattTidspunkt };
+    innhold.kilde === 'EKSISTERENDE'
+      ? (finnSøknadsdato(innhold.krav) ?? (innhold.mottattTidspunkt ? { dato: innhold.mottattTidspunkt } : null))
+      : { dato: innhold.søknad.mottattTidspunkt };
+  const mottattTidspunkt =
+    innhold.kilde === 'EKSISTERENDE' ? innhold.mottattTidspunkt : innhold.søknad.mottattTidspunkt;
+  const mottattDato = mottattTidspunkt ? formaterDatoForFrontend(mottattTidspunkt) : undefined;
   const muligRettFra =
     innhold.kilde === 'EKSISTERENDE' && 'muligRettFra' in innhold.krav ? innhold.krav.muligRettFra : null;
 
@@ -68,7 +74,7 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
   const originaleVerdier = useMemo(
     () =>
       innhold.kilde === 'EKSISTERENDE'
-        ? kravVurderingTilFormFields(innhold.krav)
+        ? kravVurderingTilFormFields(innhold.krav, innhold.mottattTidspunkt)
         : søknadUtenKravTilFormFields(innhold.søknad),
     [innhold]
   );
@@ -215,6 +221,17 @@ export const KravBoks = ({ innhold, onLukk }: Props) => {
                         validate: {
                           ikkeFremtidig: (value) =>
                             erDatoIFremtiden(value as string) ? 'Søknadsdato kan ikke være i fremtiden.' : undefined,
+                          endretDatoErForskjelligFraMottatt: (value) => {
+                            if (!mottattDato || !value) return undefined;
+                            if (søknadsdatoEndres === SøknadsdatoEndresValg.BrukerHarSøktTidligere) {
+                              return erDatoFoerDato(value as string, mottattDato)
+                                ? undefined
+                                : `Når bruker har søkt tidligere, må ny søknadsdato være før mottatt dato (${mottattDato}).`;
+                            }
+                            return value === mottattDato
+                              ? `Ny søknadsdato kan ikke være lik mottatt dato (${mottattDato}).`
+                              : undefined;
+                          },
                         },
                       }}
                     />

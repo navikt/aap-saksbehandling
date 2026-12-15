@@ -3,6 +3,7 @@ import { DigitaliserSøknad } from './DigitaliserSøknad';
 import { userEvent } from '@testing-library/user-event';
 import { DigitaliseringsGrunnlag } from 'lib/types/postmottakTypes';
 import { render, screen, within } from 'lib/test/CustomRender';
+import { StrictMode } from 'react';
 
 const grunnlag: DigitaliseringsGrunnlag = {
   erPapir: false,
@@ -143,6 +144,52 @@ describe('DigitaliserSøknad', () => {
 
     const slettKnapp = screen.getByRole('img', { name: /Fjern barn/i });
     await user.click(slettKnapp);
+  });
+
+  it('beholder opplysningene til neste barn når det første barnet fjernes', async () => {
+    render(
+      <StrictMode>
+        <DigitaliserSøknad submit={vitest.fn()} grunnlag={grunnlag} readOnly={false} isLoading={false} />
+      </StrictMode>
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Legg til barn' }));
+    await user.click(screen.getByRole('button', { name: 'Legg til barn' }));
+    await user.type(screen.getAllByRole('textbox', { name: 'Fornavn og mellomnavn' })[1], 'Barn nummer to');
+    await user.click(screen.getAllByRole('checkbox', { name: 'Barn mangler fødselsnummer og D-nummer' })[1]);
+    await user.click(screen.getAllByRole('button', { name: 'Slett' })[0]);
+
+    expect(screen.getByRole('textbox', { name: 'Fornavn og mellomnavn' })).toHaveValue('Barn nummer to');
+    expect(screen.getByRole('checkbox', { name: 'Barn mangler fødselsnummer og D-nummer' })).toBeChecked();
+    expect(screen.queryByRole('textbox', { name: 'Fødselsnummer eller D-nummer' })).not.toBeInTheDocument();
+  });
+
+  it.each(['FORELDER', 'FOSTERFORELDER'])('sender barn med relasjonen %s i Strict Mode', async (relasjon) => {
+    const submit = vi.fn();
+    render(
+      <StrictMode>
+        <DigitaliserSøknad submit={submit} grunnlag={grunnlag} readOnly={false} isLoading={false} />
+      </StrictMode>
+    );
+
+    await user.type(screen.getByRole('textbox', { name: 'Søknadsdato' }), '01.01.2024');
+    await velgSvar('Har brukeren oppgitt at de har en relevant yrkesskade?', 'Nei');
+    await velgSvar('Har brukeren oppgitt at de har bodd sammenhengende i Norge siste 5 år?', 'Ja');
+    await velgSvar('Har brukeren oppgitt at de har arbeidet utenfor Norge siste 5 år?', 'Nei');
+    await velgSvar('Har brukeren oppgitt at de er student?', 'Nei');
+    await user.click(screen.getByRole('button', { name: 'Legg til barn' }));
+    await user.type(screen.getByRole('textbox', { name: 'Fornavn og mellomnavn' }), 'Test');
+    await user.type(screen.getByRole('textbox', { name: 'Etternavn' }), 'Barn');
+    await user.type(screen.getByRole('textbox', { name: 'Fødselsdato' }), '01.01.2020');
+    await user.click(screen.getByRole('checkbox', { name: 'Barn mangler fødselsnummer og D-nummer' }));
+    if (relasjon === 'FOSTERFORELDER') {
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Hva er relasjonen til barnet' }), relasjon);
+    }
+    await user.click(screen.getByRole('button', { name: 'Neste' }));
+
+    expect(screen.queryByText('Du må velge en relasjon.')).not.toBeInTheDocument();
+    expect(submit).toHaveBeenCalledOnce();
+    expect(JSON.parse(submit.mock.calls[0][1]).oppgitteBarn.barn[0].relasjon).toBe(relasjon);
   });
 
   it('fraDatoLocalDate og tilDatoLocalDate er satt i utenlandsopphold ved innsending', async () => {

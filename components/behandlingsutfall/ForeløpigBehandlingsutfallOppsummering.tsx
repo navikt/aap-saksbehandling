@@ -35,7 +35,7 @@ export const ForeløpigBehandlingsutfallOppsummering = ({
         ) : (
           foreløpigBehandlingsutfall.tidligereVurderinger.map((segment) => (
             <Table.Row key={`${segment.periode.fom}`}>
-              <Table.DataCell>
+              <Table.DataCell textSize={'small'}>
                 <HStack gap={'space-8'} align={'center'}>
                   {segment.utfall == 'POTENSIELT_OPPFYLT' ? (
                     segment.rettighetstype ? (
@@ -49,7 +49,7 @@ export const ForeløpigBehandlingsutfallOppsummering = ({
                   {mapTidligereVurderingTilTekst(segment)}
                 </HStack>
               </Table.DataCell>
-              <Table.DataCell>
+              <Table.DataCell textSize={'small'}>
                 {formaterDatoForFrontend(segment.periode.fom)} - {formaterDatoForFrontend(segment.periode.tom)}
               </Table.DataCell>
             </Table.Row>

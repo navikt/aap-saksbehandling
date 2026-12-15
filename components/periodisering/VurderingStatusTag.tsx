@@ -9,6 +9,8 @@ export enum VurderingStatus {
   Overskrevet = 'Overskrevet',
   Reduksjon = 'Reduksjon',
   IkkeReduksjon = 'Ikke reduksjon',
+  Stans = 'Stans',
+  IkkeStans = 'Ikke stans',
   HistoriskUtenReduksjonsberegning = 'Ikke reduksjon (historikk)',
   VedtaksperiodeAutomatisk = 'Automatisk satt vedtaksperiode',
   VedtaksperiodeManuell = 'Manuell forlengelse',
@@ -44,6 +46,10 @@ function getTagVariant(status: VurderingStatus): TagProps['variant'] {
       return 'strong';
     case VurderingStatus.IkkeReduksjon:
       return 'strong';
+    case VurderingStatus.Stans:
+      return 'strong';
+    case VurderingStatus.IkkeStans:
+      return 'strong';
     case VurderingStatus.HistoriskUtenReduksjonsberegning:
       return 'strong';
     case VurderingStatus.VedtaksperiodeAutomatisk:
@@ -67,6 +73,10 @@ function getDataColor(status: VurderingStatus): TagProps['data-color'] {
       return 'warning';
     case VurderingStatus.IkkeReduksjon:
       return 'success';
+    case VurderingStatus.Stans:
+      return 'danger';
+    case VurderingStatus.IkkeStans:
+      return 'success';
     case VurderingStatus.HistoriskUtenReduksjonsberegning:
       return 'success';
     case VurderingStatus.VedtaksperiodeAutomatisk:
@@ -82,6 +92,10 @@ function mapVurderingStatusToVurderingTekst(status: VurderingStatus): string {
       return 'Reduksjon';
     case VurderingStatus.IkkeReduksjon:
       return 'Ikke reduksjon';
+    case VurderingStatus.Stans:
+      return 'Stans';
+    case VurderingStatus.IkkeStans:
+      return 'Ikke stans';
     case VurderingStatus.HistoriskUtenReduksjonsberegning:
       return 'Ikke reduksjon (historikk)';
     case VurderingStatus.Oppfylt:

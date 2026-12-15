@@ -8,7 +8,7 @@ import {
   BestillLegeerklæring,
   Brev,
   BrevdataDto,
-  FastlegeResponse,
+  ForenkletBehandling,
   ForhåndsvisDialogmelding,
   ForhåndsvisDialogmeldingResponse,
   GjenåpneAvklaringsbehovPåBehandling,
@@ -20,7 +20,6 @@ import {
   LøsAvklaringsbehovPåBehandling,
   LøsPeriodisertBehovPåBehandling,
   MeldePerioderMedMEldekortResponse,
-  MeldingerResponse,
   MellomlagretVurderingRequest,
   MellomlagretVurderingResponse,
   Mottaker,
@@ -48,6 +47,7 @@ import { isLocal } from 'lib/utils/environment';
 import { buildOAuthLoginUrl } from 'lib/services/azure/redirectUtils';
 import { KodeverkResponse } from 'lib/types/kodeverk';
 import { FinnGosysOppgaverQueryParams, FinnGosysOppgaverResponse } from 'lib/types/gosysTypes';
+import { FastlegeResponse, MeldingerResponse } from 'lib/types/behandlerdialog';
 
 const BASE_URL = '/saksbehandling';
 
@@ -113,6 +113,10 @@ export function clientOpprettDummySak(sak: OpprettDummySakDto) {
 
 export function clientHentAlleSaker() {
   return clientFetch<SaksinfoDTO[]>(`${BASE_URL}/api/sak/siste/20`, 'GET');
+}
+
+export function clientHentSisteBehandlinger(antall: number) {
+  return clientFetch<ForenkletBehandling[]>(`${BASE_URL}/api/behandling/siste/${antall}`, 'GET');
 }
 
 export function clientLøsPeriodisertBehov(avklaringsBehov: LøsPeriodisertBehovPåBehandling) {
@@ -279,6 +283,10 @@ export function clientConfig() {
 
 export function clientHentLandkoderIso2() {
   return clientFetch<KodeverkResponse>('/api/kodeverk/landkoderiso2', 'GET');
+}
+
+export function clientHentPostnummer() {
+  return clientFetch<KodeverkResponse>('/api/kodeverk/postnummer', 'GET');
 }
 
 export async function clientSjekkTilgang(behandlingsreferanse: string, behovsKode: BehandlingsFlytAvklaringsbehovKode) {

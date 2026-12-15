@@ -19,7 +19,7 @@ import { Behandlingsinfo } from 'components/behandlingsinfo/Behandlingsinfo';
 import { FetchResponse, isError } from 'lib/utils/api';
 import { KlageBehandlingInfo } from 'components/behandlingsinfo/KlageBehandlingInfo';
 import { mapTypeBehandlingTilTekst } from 'lib/utils/oversettelser';
-import { BeOmOpplysninger } from 'components/dialogmedbehandler/BeOmOpplysninger';
+import { BeOmOpplysninger } from 'components/behandlerdialog/BeOmOpplysninger';
 
 enum Tab {
   KLAGEBEHANDLINGINFO = 'KLAGEBEHANDLINGINFO',

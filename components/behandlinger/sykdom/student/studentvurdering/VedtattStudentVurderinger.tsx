@@ -21,25 +21,25 @@ export const VedtattStudentVurderinger = ({ vurdering }: Props) => {
         svar={getJaNeiEllerIkkeBesvart(vurdering.harAvbruttStudie)}
       />
 
-      {vurdering.godkjentStudieAvLånekassen && (
+      {vurdering.godkjentStudieAvLånekassen != null && (
         <SpørsmålOgSvar
           spørsmål={'Er studiet godkjent av Lånekassen?'}
           svar={getJaNeiEllerIkkeBesvart(vurdering.godkjentStudieAvLånekassen)}
         />
       )}
-      {vurdering.avbruttPgaSykdomEllerSkade !== null && (
+      {vurdering.avbruttPgaSykdomEllerSkade != null && (
         <SpørsmålOgSvar
           spørsmål={'Er studiet avbrutt pga sykdom eller skade?'}
           svar={getJaNeiEllerIkkeBesvart(vurdering.avbruttPgaSykdomEllerSkade)}
         />
       )}
-      {vurdering.harBehovForBehandling !== null && (
+      {vurdering.harBehovForBehandling != null && (
         <SpørsmålOgSvar
           spørsmål={'Har brukeren behov for behandling for å gjenoppta studiet?'}
           svar={getJaNeiEllerIkkeBesvart(vurdering.harBehovForBehandling)}
         />
       )}
-      {vurdering.avbruddMerEnn6Måneder !== null && (
+      {vurdering.avbruddMerEnn6Måneder != null && (
         <SpørsmålOgSvar
           spørsmål={'Er det forventet at brukeren kan gjenoppta studiet innen 6 måneder?'}
           svar={getJaNeiEllerIkkeBesvart(vurdering.avbruddMerEnn6Måneder)}

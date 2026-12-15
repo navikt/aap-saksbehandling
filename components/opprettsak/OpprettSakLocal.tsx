@@ -4,6 +4,7 @@ import { BodyShort, Box, Button, HGrid, HStack, VStack } from '@navikt/ds-react'
 import { differenceInCalendarYears, parse } from 'date-fns';
 import { useOpprettSak } from 'hooks/FetchHook';
 import { Dato } from 'lib/types/Dato';
+import { TestVisningBasePath } from 'lib/types/testvisning';
 import {
   DagpengerKilde,
   DagpengerYtelserType,
@@ -138,7 +139,7 @@ export interface OpprettSakFormFields {
   stønad: AndreUtbetalingerYtelser[];
 }
 
-export const OpprettSakLocal = () => {
+export const OpprettSakLocal = ({ basePath }: { basePath: TestVisningBasePath }) => {
   const { isLoading, opprettSakOgBehandling } = useOpprettSak();
   const { formFields, form } = useConfigForm<OpprettSakFormFields>(
     {
@@ -163,7 +164,7 @@ export const OpprettSakLocal = () => {
       },
       stønad: {
         type: 'combobox_multiple',
-        label: 'stønad',
+        label: 'Stønad ',
         options: AndreUtbetalingerYtelserAlternativer,
       },
       fødselsdato: {
@@ -399,8 +400,12 @@ export const OpprettSakLocal = () => {
 
   const opprett = async (steg?: TestcaseSteg) => {
     const innhold = mapInnhold(form.getValues(), steg);
-    await opprettSakOgBehandling(innhold);
-    await mutate('api/sak/siste/20');
+    await opprettSakOgBehandling(innhold).finally(() => {
+      // Kort forsinkelse før henting for å sikre at den nyopprettede saken/behandlingen er tilgjengelig
+      setTimeout(() => {
+        mutate(`api/${basePath}/siste`);
+      }, 200);
+    });
   };
 
   return (

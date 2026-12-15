@@ -4,45 +4,6 @@
  */
 
 export interface paths {
-  '/api/person/personinformasjon': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.PersoninfoRequest'];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.PersoninfoDTO'];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/person/sykepengeperioder': {
     parameters: {
       query?: never;
@@ -234,45 +195,6 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.BehandlingAvTypeDTO'];
-          };
-        };
-      };
-    };
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/api/sak/finn': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path?: never;
-        cookie?: never;
-      };
-      requestBody?: {
-        content: {
-          'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.FinnSakForIdentDTO'];
-        };
-      };
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.sakogbehandling.sak.flate.SaksinfoDTO'][];
           };
         };
       };
@@ -680,6 +602,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/siste/{antall}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description antall */
+          antall: number;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO'][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}': {
     parameters: {
       query?: never;
@@ -988,6 +948,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/behandling/{referanse}/grunnlag/brev': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.BrevGrunnlag'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/behandling/{referanse}/grunnlag/fatte-vedtak': {
     parameters: {
       query?: never;
@@ -1013,7 +1011,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.FatteVedtakGrunnlagResponse'];
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.fattevedtak.FatteVedtakGrunnlagResponse'];
           };
         };
       };
@@ -1166,6 +1164,44 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['no.nav.aap.meldeplikt.FritakMeldepliktGrunnlagResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/behandling/{referanse}/grunnlag/soknad-om-utenlandsopphold': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse'];
           };
         };
       };
@@ -1962,6 +1998,44 @@ export interface paths {
           };
           content: {
             'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.foreslåvedtak.ForeslåVedtakResponse'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/behandling/{referanse}/vilkaarsoppsummering': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description referanse */
+          referanse: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårsoppsummeringResponse'];
           };
         };
       };
@@ -4281,44 +4355,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/behandling/{referanse}/grunnlag/brev': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: {
-      parameters: {
-        query?: never;
-        header?: never;
-        path: {
-          /** @description referanse */
-          referanse: string;
-        };
-        cookie?: never;
-      };
-      requestBody?: never;
-      responses: {
-        /** @description OK */
-        200: {
-          headers: {
-            [name: string]: unknown;
-          };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.BrevGrunnlag'];
-          };
-        };
-      };
-    };
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   '/api/brev/bestillingvarsel': {
     parameters: {
       query?: never;
@@ -6485,7 +6521,7 @@ export interface paths {
             [name: string]: unknown;
           };
           content: {
-            'application/json': components['schemas']['no.nav.aap.utbetal.simuleringv2.SimuleringsresponseDto'];
+            'application/json': components['schemas']['no.nav.aap.behandlingsflyt.behandling.simulering.SimuleringDto'];
           };
         };
       };
@@ -7108,24 +7144,6 @@ export interface components {
        */
       tom: string;
     };
-    'no.nav.aap.behandlingsflyt.PersoninfoDTO': {
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      dødsdato?: string | null;
-      fnr: string;
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      fødselsdato?: string | null;
-      navn: string;
-    };
-    'no.nav.aap.behandlingsflyt.PersoninfoRequest': {
-      /** Format: uuid */
-      personReferanse: string;
-    };
     'no.nav.aap.behandlingsflyt.SamordningDto': {
       dagpengerKilde?: string | null;
       dagpengerYtelseType?: string | null;
@@ -7338,23 +7356,6 @@ export interface components {
         | 'DET_HAR_OPPSTAATT_EN_FEIL_OG_BEHANDLINGEN_MAA_STARTES_PAA_NYTT'
         | 'REVURDERINGEN_BLE_OPPRETTET_VED_EN_FEIL'
         | null;
-    };
-    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.BeslutterDto': {
-      ident: string;
-      kontor: string;
-      navn: string;
-      /**
-       * Format: date-time
-       * @example 2025-04-01T12:30:00
-       */
-      tidspunkt: string;
-    };
-    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.FatteVedtakGrunnlagResponse': {
-      besluttetAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.BeslutterDto'];
-      harGjortVilkårsvurderingerPåBehandling: boolean;
-      harTilgangTilÅSaksbehandle: boolean;
-      historikk: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.flate.Historikk'][];
-      vurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.totrinnsvurdering.TotrinnsVurderingResponse'][];
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.flate.Historikk': {
       /** @enum {string} */
@@ -8061,11 +8062,17 @@ export interface components {
       vurdering?: string | null;
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SøknadUtenlandsoppholdLøsning': {
+      begrunnelse: string;
       /**
        * @description discriminator enum property added by openapi-typescript
        * @enum {string}
        */
       behovstype: '4401';
+      nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
+      slettede: string[];
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
     };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.TjenestepensjonRefusjonskravLøsning': {
       /**
@@ -8101,6 +8108,19 @@ export interface components {
        * @enum {string}
        */
       behovstype: '5019';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
     };
     /**
      * @deprecated
@@ -8258,6 +8278,24 @@ export interface components {
       månedsbeløp: components['schemas']['no.nav.aap.komponenter.verdityper.Beløp'];
       tom?: string | null;
     };
+    'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.AvbruttPåminnelseDto': {
+      avbruttAv: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      avbruttTidspunkt: string;
+      /** Format: uuid */
+      behandlingsReferanse: string;
+      /** Format: uuid */
+      bestillingId: string;
+      navnBehandler: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      tidspunktOpprinneligForespørsel: string;
+    };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.BehandlerDto': {
       adresse?: string | null;
       behandlerRef: string;
@@ -8343,6 +8381,7 @@ export interface components {
       melding: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingDto'];
     };
     'no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingerResponse': {
+      avbruttePåminnelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.AvbruttPåminnelseDto'][];
       kommendeMeldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.KommendeMeldingDto'][];
       meldinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.behandlerdialog.MeldingMedDokumenterDto'][];
     };
@@ -8878,6 +8917,7 @@ export interface components {
         | 'FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT'
         | 'FORHÅNDSVARSEL_KLAGE_FORMKRAV'
         | 'FORVALTNINGSMELDING'
+        | 'FORVALTNINGSMELDING_KANT_I_KANT'
         | 'INNVILGELSE'
         | 'KLAGE_AVVIST'
         | 'KLAGE_MOTTATT'
@@ -8996,6 +9036,109 @@ export interface components {
       virksomhetErNy?: boolean | null;
       virksomhetNavn: string;
       vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.fattevedtak.BeslutterDto': {
+      ident: string;
+      kontor: string;
+      navn: string;
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      tidspunkt: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.fattevedtak.FatteVedtakGrunnlagResponse': {
+      besluttetAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.fattevedtak.BeslutterDto'];
+      harGjortVilkårsvurderingerPåBehandling: boolean;
+      harTilgangTilÅSaksbehandle: boolean;
+      historikk: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.flate.Historikk'][];
+      vurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.totrinnsvurdering.TotrinnsVurderingResponse'][];
+      vurderteAvklaringsbehov: (
+        | '4101'
+        | '4102'
+        | '4201'
+        | '4301'
+        | '4401'
+        | '5001'
+        | '5002'
+        | '5003'
+        | '5004'
+        | '5005'
+        | '5006'
+        | '5007'
+        | '5008'
+        | '5009'
+        | '5010'
+        | '5011'
+        | '5012'
+        | '5013'
+        | '5014'
+        | '5015'
+        | '5016'
+        | '5017'
+        | '5018'
+        | '5019'
+        | '5020'
+        | '5021'
+        | '5022'
+        | '5023'
+        | '5024'
+        | '5025'
+        | '5026'
+        | '5027'
+        | '5028'
+        | '5029'
+        | '5030'
+        | '5031'
+        | '5032'
+        | '5033'
+        | '5034'
+        | '5035'
+        | '5036'
+        | '5037'
+        | '5038'
+        | '5039'
+        | '5040'
+        | '5041'
+        | '5042'
+        | '5050'
+        | '5051'
+        | '5052'
+        | '5053'
+        | '5054'
+        | '5056'
+        | '5057'
+        | '5058'
+        | '5059'
+        | '5060'
+        | '5096'
+        | '5097'
+        | '5098'
+        | '5099'
+        | '5999'
+        | '6000'
+        | '6001'
+        | '6002'
+        | '6003'
+        | '6004'
+        | '6005'
+        | '6006'
+        | '6007'
+        | '6008'
+        | '6009'
+        | '6010'
+        | '7001'
+        | '8001'
+        | '8002'
+        | '8003'
+        | '8004'
+        | '9001'
+        | '9002'
+        | '9003'
+        | '9004'
+        | '9082'
+        | '9083'
+      )[];
     };
     'no.nav.aap.behandlingsflyt.behandling.foreslåvedtak.AvslagsårsakDto': {
       /** @enum {string|null} */
@@ -9133,8 +9276,17 @@ export interface components {
         | null;
       vilkår: string;
     };
+    'no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.ForutgåendeDelvurderingForKravResponse': {
+      delvurdering: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkår.medlemskap.KanBehandlesAutomatiskVurdering'];
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      relevantDato: string;
+    };
     'no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.PeriodisertForutgåendeMedlemskapGrunnlagResponse': {
       behøverVurderinger: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
+      delvurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.ForutgåendeDelvurderingForKravResponse'][];
       harTilgangTilÅSaksbehandle: boolean;
       ikkeRelevantePerioder: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
       kanVurderes: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
@@ -9144,6 +9296,7 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.forutgåendemedlemskap.grunnlag.PeriodisertManuellVurderingForForutgåendeMedlemskapResponse': {
       begrunnelse: string;
+      delvurderinger?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkår.medlemskap.KanBehandlesAutomatiskVurdering'];
       /**
        * Format: date
        * @example 2025-04-01
@@ -9172,6 +9325,7 @@ export interface components {
       )[];
       harTilgangTilÅSaksbehandle: boolean;
       krav: components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.avslag_11_27.Avslag11_27KravDto'][];
+      kravSomMåAvslås: string[];
       vedtatteVurdering?:
         | components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.avslag_11_27.Avslag11_27VurderingDto'][]
         | null;
@@ -9979,6 +10133,7 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.krav.KravGrunnlagDto': {
       gjeldendeVurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.KravVurderingDto'][];
+      harFlereIkkeAvslåtteKrav: boolean;
       harTilgangTilÅSaksbehandle: boolean;
       nyeVurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.KravVurderingDto'][];
       søknader: components['schemas']['no.nav.aap.behandlingsflyt.behandling.krav.SøknadUtenKravDto'][];
@@ -10023,6 +10178,7 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.krav.RelevantKravDto': {
       begrunnelse: string;
+      harAvslag11_27: boolean;
       journalpostId: components['schemas']['no.nav.aap.verdityper.dokument.JournalpostId'];
       /**
        * Format: date
@@ -10702,6 +10858,52 @@ export interface components {
     'no.nav.aap.behandlingsflyt.behandling.revurdering.AvbrytRevurderingGrunnlagDto': {
       vurdering?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avbrytrevurdering.flate.AvbrytRevurderingVurderingDto'];
     };
+    'no.nav.aap.behandlingsflyt.behandling.simulering.PosteringDto': {
+      /** Format: int32 */
+      beløp: number;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      klassekode: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      type: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.simulering.SimuleringDto': {
+      /** @enum {string|null} */
+      feilStatus?: 'FEILET' | 'OK_UTEN_ENDRING' | 'UGYLDIG_REQUEST' | 'UTILGJENGELIG' | null;
+      feilmelding?: string | null;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.simulering.SimuleringsperiodeDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.simulering.SimuleringsperiodeDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      utbetalinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.simulering.SimulertUtbetalingDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.simulering.SimulertUtbetalingDto': {
+      fagsystem: string;
+      /** Format: int32 */
+      nyttBeløp: number;
+      posteringer: components['schemas']['no.nav.aap.behandlingsflyt.behandling.simulering.PosteringDto'][];
+      saksnummer: string;
+      stønadstype: string;
+      /** Format: int32 */
+      tidligereUtbetalt: number;
+      utbetalesTil: string;
+    };
     'no.nav.aap.behandlingsflyt.behandling.student.sykestipend.SykestipendGrunnlagResponse': {
       gjeldendeVurdering?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.student.sykestipend.SykestipendvurderingResponse'];
       harTilgangTilÅSaksbehandle: boolean;
@@ -11110,6 +11312,844 @@ export interface components {
         | 'MAKS_ETT_ÅR'
         | 'ORDINÆRKVOTE_BRUKT_OPP'
       )[];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserInnhold': {
+      begrunnelse: string;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserPeriodeInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'AndreStatligeYtelserInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserPeriodeInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      /** @enum {string} */
+      ytelse:
+        | 'BARNEPENSJON'
+        | 'DAGPENGER'
+        | 'FORELDREPENGER'
+        | 'GJENLEVENDEPENSJON'
+        | 'OMSTILLINGSSTØNAD'
+        | 'OVERGANGSSTØNAD'
+        | 'SYKEPENGER'
+        | 'TILTAKSPENGER';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsevneInnhold': {
+      /** Format: int32 */
+      arbeidsevne: number;
+      begrunnelse: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ArbeidsevneInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsgiverPeriodeInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsopptrappingInnhold': {
+      begrunnelse: string;
+      reellMulighetTilOpptrapping: boolean;
+      rettPaaAAPIOpptrapping: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ArbeidsopptrappingInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AvklaringsbehovVurderingerDto': {
+      /** @enum {string} */
+      avklaringsbehovKode:
+        | '4101'
+        | '4102'
+        | '4201'
+        | '4301'
+        | '4401'
+        | '5001'
+        | '5002'
+        | '5003'
+        | '5004'
+        | '5005'
+        | '5006'
+        | '5007'
+        | '5008'
+        | '5009'
+        | '5010'
+        | '5011'
+        | '5012'
+        | '5013'
+        | '5014'
+        | '5015'
+        | '5016'
+        | '5017'
+        | '5018'
+        | '5019'
+        | '5020'
+        | '5021'
+        | '5022'
+        | '5023'
+        | '5024'
+        | '5025'
+        | '5026'
+        | '5027'
+        | '5028'
+        | '5029'
+        | '5030'
+        | '5031'
+        | '5032'
+        | '5033'
+        | '5034'
+        | '5035'
+        | '5036'
+        | '5037'
+        | '5038'
+        | '5039'
+        | '5040'
+        | '5041'
+        | '5042'
+        | '5050'
+        | '5051'
+        | '5052'
+        | '5053'
+        | '5054'
+        | '5056'
+        | '5057'
+        | '5058'
+        | '5059'
+        | '5060'
+        | '5096'
+        | '5097'
+        | '5098'
+        | '5099'
+        | '5999'
+        | '6000'
+        | '6001'
+        | '6002'
+        | '6003'
+        | '6004'
+        | '6005'
+        | '6006'
+        | '6007'
+        | '6008'
+        | '6009'
+        | '6010'
+        | '7001'
+        | '8001'
+        | '8002'
+        | '8003'
+        | '8004'
+        | '9001'
+        | '9002'
+        | '9003'
+        | '9004'
+        | '9082'
+        | '9083';
+      besluttetAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+      foreløpigBehandlingsutfall?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.tidligerevurderinger.TidligereVurderingerDto'];
+      kvalitetssikretAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+      samordningGrunnlag?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingOppsummeringGrunnlagDto'];
+      vurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Avslag11_27Innhold': {
+      begrunnelse: string;
+      /** @enum {string|null} */
+      brukersYtelse?:
+        | 'FERIE_I_SYKEPENGEPERIODE'
+        | 'FORELDREPENGER'
+        | 'OMSORGSPENGER'
+        | 'OPPLÆRINGSPENGER'
+        | 'PLEIEPENGER'
+        | 'SVANGERSKAPSPENGER'
+        | 'SYKEPENGER'
+        | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      brukersYtelseTom?: string | null;
+      harAnnenFullYtelse: boolean;
+      harArbeidsgiverSykepengerUtbetaling?: boolean | null;
+      harSykepengegrunnlagOver2G?: boolean | null;
+      krav?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Avslag11_27KravInnhold'];
+      skalAvslås1127?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'Avslag11_27Innhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Avslag11_27KravInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      muligRettighetFra: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      søknadsdato?: string | null;
+      søknadsdokument?: string | null;
+      type: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnepensjonInnhold': {
+      begrunnelse: string;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnepensjonPeriodeInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'BarnepensjonInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnepensjonPeriodeInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /** Format: double */
+      månedsbeløp: number;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom?: string | null;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnetilleggInnhold': {
+      begrunnelse: string;
+      erFolkeregisterbarn: boolean;
+      erFosterforelder?: boolean | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fødselsdato?: string | null;
+      harForeldreAnsvar: boolean;
+      ident?: string | null;
+      navn?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'BarnetilleggInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BeregningstidspunktInnhold': {
+      begrunnelse: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      nedsattArbeidsevneDato: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      ytterligereNedsattArbeidsevneDato?: string | null;
+      ytterligereNedsattBegrunnelse?: string | null;
+      /** @enum {string|null} */
+      ytterligereNedsattÅrsak?:
+        | 'ANNET'
+        | 'DATO_PAA_LEGEERKLÆRING'
+        | 'HENVIST_TIL_BEHANDLING'
+        | 'IKKE_BETYDNING_IKKE_RELEVANT'
+        | 'KRAVDATO'
+        | 'SYKEMELDINGSDATO'
+        | 'UFØRETIDSPUNKT'
+        | 'YTTERLIGERE_NEDSATT'
+        | 'ØKT_UFØREGRAD'
+        | null;
+      /** @enum {string|null} */
+      årsak?:
+        | 'ANNET'
+        | 'DATO_PAA_LEGEERKLÆRING'
+        | 'HENVIST_TIL_BEHANDLING'
+        | 'KRAVDATO'
+        | 'SEKSTEN_ÅR_SOM_BEREGNINGSTIDSPUNKT'
+        | 'SYKEMELDINGSDATO'
+        | 'UFØRETIDSPUNKT'
+        | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'BeregningstidspunktInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BistandInnhold': {
+      begrunnelse: string;
+      erBehovForAktivBehandling: boolean;
+      erBehovForAnnenOppfølging?: boolean | null;
+      erBehovForArbeidsrettetTiltak: boolean;
+      overgangBegrunnelse?: string | null;
+      skalVurdereAapIOvergangTilArbeid?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'BistandInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.EtableringEgenVirksomhetInnhold': {
+      begrunnelse: string;
+      /** @enum {string|null} */
+      brukerEierVirksomheten?: 'EIER_MINST_50_PROSENT' | 'EIER_MINST_50_PROSENT_MED_FLER' | 'NEI' | null;
+      erRegistrertINødvendigeOffentligeRegister?: boolean | null;
+      /** @enum {string|null} */
+      fase?: 'OPPSTART' | 'UTVIKLING' | null;
+      foreliggerFagligVurdering: boolean;
+      jobberBrukerAktivMedVirksomheten?: boolean | null;
+      kanFøreTilSelvforsørget?: boolean | null;
+      virksomhetErNy?: boolean | null;
+      virksomhetNavn: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'EtableringEgenVirksomhetInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ForutgåendeMedlemskapInnhold': {
+      begrunnelse: string;
+      harForutgåendeMedlemskap: boolean;
+      medlemMedUnntakAvMaksFemAar?: boolean | null;
+      varMedlemMedNedsattArbeidsevne?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ForutgåendeMedlemskapInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.FritakMeldepliktInnhold': {
+      begrunnelse: string;
+      harFritak: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'FritakMeldepliktInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      institusjonsnavn: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonInnhold': {
+      begrunnelse: string;
+      faarFriKostOgLosji: boolean;
+      forsoergerEktefelle?: boolean | null;
+      harFasteUtgifter?: boolean | null;
+      opphold?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonOppholdInnhold'];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'HelseinstitusjonInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonOppholdInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      avsluttetDato: string;
+      delperioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold'][];
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      oppholdFra: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
+      begrunnelse: string;
+      rettTilUttak: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'InntektsbortfallInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.LovvalgMedlemskapInnhold': {
+      lovvalgBegrunnelse: string;
+      /** @enum {string} */
+      lovvalgsland:
+        | 'AUS'
+        | 'AUT'
+        | 'BEL'
+        | 'BGR'
+        | 'CHE'
+        | 'CYP'
+        | 'CZE'
+        | 'DEU'
+        | 'DNK'
+        | 'ESP'
+        | 'EST'
+        | 'FIN'
+        | 'FRA'
+        | 'GBR'
+        | 'GRC'
+        | 'HRV'
+        | 'HUN'
+        | 'IRL'
+        | 'ISL'
+        | 'ITA'
+        | 'LIE'
+        | 'LTU'
+        | 'LUX'
+        | 'LVA'
+        | 'MLT'
+        | 'NLD'
+        | 'NOR'
+        | 'POL'
+        | 'PRT'
+        | 'ROU'
+        | 'SVK'
+        | 'SVN'
+        | 'SWE';
+      medlemskapBegrunnelse?: string | null;
+      varMedlemIFolketrygd?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'LovvalgMedlemskapInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ManuellInntektInnhold': {
+      begrunnelse: string;
+      beløp?: number | null;
+      eøsBeløp?: number | null;
+      ferdigLignetPGI?: number | null;
+      /** Format: int32 */
+      år: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'ManuellInntektInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold': {
+      begrunnelse: string;
+      land?: string | null;
+      oppfylt: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'OppholdskravInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangArbeidInnhold': {
+      begrunnelse: string;
+      brukerRettPåAAP: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'OvergangArbeidInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangUføreInnhold': {
+      begrunnelse: string;
+      /** @enum {string|null} */
+      brukerHarFåttVedtakOmUføretrygd?: 'JA_AVSLAG' | 'JA_INNVILGET_FULL' | 'JA_INNVILGET_GRADERT' | 'NEI' | null;
+      brukerHarSøktOmUføretrygd: boolean;
+      brukerRettPåAAP?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'OvergangUføreInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.PeriodevurderingDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom?: string | null;
+      innhold: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VurderingInnhold'];
+      /** @enum {string|null} */
+      status?:
+        | 'HISTORISK_UTEN_REDUKSJONSBEREGNING'
+        | 'IKKE_OPPFYLT'
+        | 'IKKE_REDUKSJON'
+        | 'IKKE_STANS'
+        | 'OPPFYLT'
+        | 'OPPFYLT_VED_ARSAKSSAMMENHENG'
+        | 'OVERSKREVET'
+        | 'REDUKSJON'
+        | 'STANS'
+        | 'VEDTAKSPERIODE_AUTOMATISK'
+        | 'VEDTAKSPERIODE_MANUELL'
+        | null;
+      tidligereVurderinger: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TidligerePeriodevurderingDto'][];
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom?: string | null;
+      vurdertAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+      vurdertIDenneBehandlingen: boolean;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.RefusjonskravInnhold': {
+      begrunnelse: string;
+      skalEtterbetalingHoldesIgjen: boolean;
+      ytelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TjenestepensjonYtelseInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'RefusjonskravInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningArbeidsgiverInnhold': {
+      begrunnelse: string;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsgiverPeriodeInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SamordningArbeidsgiverInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingInnhold': {
+      begrunnelse: string;
+      ytelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingYtelseInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SamordningGraderingInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingOppsummeringGrunnlagDto': {
+      /** Format: int32 */
+      ferieDager?: number | null;
+      feriePerioder: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
+      mottarSykepenger?: boolean | null;
+      ytelser: components['schemas']['no.nav.aap.behandlingsflyt.behandling.grunnlag.samordning.SamordningYtelseDTO'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingYtelseInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /** Format: int32 */
+      gradering?: number | null;
+      /** Format: double */
+      kronesum?: number | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      /** @enum {string} */
+      ytelseType:
+        | 'FERIE_I_SYKEPENGEPERIODE'
+        | 'FORELDREPENGER'
+        | 'OMSORGSPENGER'
+        | 'OPPLÆRINGSPENGER'
+        | 'PLEIEPENGER'
+        | 'SVANGERSKAPSPENGER'
+        | 'SYKEPENGER';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningUføreInnhold': {
+      begrunnelse: string;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningUførePeriodeInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SamordningUføreInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningUførePeriodeInnhold': {
+      /** Format: int32 */
+      uføregrad: number;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      virkningstidspunkt: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SoningInnhold': {
+      begrunnelse: string;
+      skalOpphøre: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SoningInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.StudentInnhold': {
+      avbruddMerEnn6Måneder?: boolean | null;
+      avbruttPgaSykdomEllerSkade?: boolean | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      avbruttStudieDato?: string | null;
+      begrunnelse: string;
+      bidiagnoser: string[];
+      godkjentStudieAvLånekassen?: boolean | null;
+      harAvbruttStudie: boolean;
+      harBehovForBehandling?: boolean | null;
+      hoveddiagnose?: string | null;
+      kodeverk?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'StudentInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykdomInnhold': {
+      begrunnelse: string;
+      bidiagnoser: string[];
+      erNedsettelseIArbeidsevneMerEnnHalvparten?: boolean | null;
+      erNedsettelseIArbeidsevneMerEnnYrkesskadeGrense?: boolean | null;
+      erSkadeSykdomEllerLyteVesentligdel?: boolean | null;
+      /** @enum {string|null} */
+      harNedsattArbeidsevne?: 'JA' | 'JA_FORBIGÅENDE_PROBLEMER' | 'NEI' | 'NEI_MEN_STUDENT' | null;
+      harSkadeSykdomEllerLyte: boolean;
+      hoveddiagnose?: string | null;
+      kodeverk?: string | null;
+      yrkesskadeBegrunnelse?: string | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SykdomInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykepengeerstatningInnhold': {
+      begrunnelse: string;
+      /** @enum {string|null} */
+      grunn?:
+        | 'ANNEN_SYKDOM_INNEN_SEKS_MND'
+        | 'FORELDREPENGER_INNEN_SEKS_MND'
+        | 'SAMME_SYKDOM_INNEN_ETT_AAR'
+        | 'SYKEPENGER_FORTSATT_ARBEIDSUFOR'
+        | 'SYKEPENGER_IGJEN_ARBEIDSUFOR'
+        | null;
+      harRettPå: boolean;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SykepengeerstatningInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykestipendInnhold': {
+      begrunnelse: string;
+      perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykestipendPeriodeInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'SykestipendInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykestipendPeriodeInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TekstInnhold': {
+      begrunnelse: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'TekstInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TidligerePeriodevurderingDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom?: string | null;
+      innhold: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VurderingInnhold'];
+      /** @enum {string|null} */
+      status?:
+        | 'HISTORISK_UTEN_REDUKSJONSBEREGNING'
+        | 'IKKE_OPPFYLT'
+        | 'IKKE_REDUKSJON'
+        | 'IKKE_STANS'
+        | 'OPPFYLT'
+        | 'OPPFYLT_VED_ARSAKSSAMMENHENG'
+        | 'OVERSKREVET'
+        | 'REDUKSJON'
+        | 'STANS'
+        | 'VEDTAKSPERIODE_AUTOMATISK'
+        | 'VEDTAKSPERIODE_MANUELL'
+        | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom?: string | null;
+      vurdertAv?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurdertAvResponse'];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TjenestepensjonYtelseInnhold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      ordning: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom?: string | null;
+      /** @enum {string} */
+      ytelse:
+        | 'AFP'
+        | 'ALDER'
+        | 'BARN'
+        | 'BETINGET_TP'
+        | 'GJENLEVENDE'
+        | 'LIVSVARIG_AFP'
+        | 'OPPSATT_BTO_PEN'
+        | 'OVERGANGSTILLEGG'
+        | 'PAASLAGSPENSJON'
+        | 'SAERALDER'
+        | 'SAERALDERSPAASLAG'
+        | 'TIDLIGPENSJON'
+        | 'TIDLIGPEN_OVERGANG'
+        | 'UFORE'
+        | 'UKJENT';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VedtakslengdeInnhold': {
+      begrunnelse: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      sluttdato: string;
+      vurdertManuelt: boolean;
+      årsaker: (
+        | 'ANNEN_FULL_YTELSE'
+        | 'AUTOMATISK'
+        | 'BRUDD_PÅ_OPPHOLDSKRAV_STANS'
+        | 'BRUKER_OVER_67'
+        | 'IKKE_MEDLEM'
+        | 'IKKE_RETT_UNDER_STRAFFEGJENNOMFØRING'
+        | 'MAKS_ETT_ÅR'
+        | 'ORDINÆRKVOTE_BRUKT_OPP'
+      )[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'VedtakslengdeInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VilkårsoppsummeringResponse': {
+      avklaringsbehov: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AvklaringsbehovVurderingerDto'][];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VurderingInnhold':
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsevneInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsopptrappingInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Avslag11_27Innhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnepensjonInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BarnetilleggInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BeregningstidspunktInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BistandInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.EtableringEgenVirksomhetInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ForutgåendeMedlemskapInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.FritakMeldepliktInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.LovvalgMedlemskapInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ManuellInntektInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangArbeidInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OvergangUføreInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.RefusjonskravInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningArbeidsgiverInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningGraderingInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SamordningUføreInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SoningInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.StudentInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykdomInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykepengeerstatningInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.SykestipendInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.TekstInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VedtakslengdeInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeinntektInnhold'];
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeInnhold': {
+      /** Format: int32 */
+      andelAvNedsettelsen?: number | null;
+      begrunnelse: string;
+      erÅrsakssammenheng: boolean;
+      oppgittYrkesskadeISøknad?: boolean | null;
+      yrkesskader: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeSakInnhold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'YrkesskadeInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeSakInnhold': {
+      diagnose?: string | null;
+      erTilknyttet: boolean;
+      kilde: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      manuellYrkesskadeDato?: string | null;
+      ref: string;
+      /** Format: int32 */
+      saksnummer?: number | null;
+      skadeart?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      skadedato?: string | null;
+      skadekombinasjoner?:
+        | components['schemas']['no.nav.aap.behandlingsflyt.faktagrunnlag.register.yrkesskade.SkadekombinasjonRegister'][]
+        | null;
+      skadekombinasjonerTekst?: string | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      vedtaksdato?: string | null;
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeinntektInnhold': {
+      antattÅrligInntekt: number;
+      begrunnelse: string;
+      referanse: string;
+      yrkesskade?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.YrkesskadeSakInnhold'];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'YrkesskadeinntektInnhold';
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkår.medlemskap.ArbeidInntektINorgeGrunnlag': {
       /** Format: double */
@@ -13839,6 +14879,140 @@ export interface components {
         | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
         | 'VURDER_YRKESSKADE';
     };
+    'no.nav.aap.behandlingsflyt.flyt.ForenkletBehandlingDTO': {
+      /** @enum {string} */
+      aktivtSteg:
+        | 'ARBEIDSOPPTRAPPING'
+        | 'AVBRYT_AKTIVITETSPLIKTBEHANDLING'
+        | 'AVBRYT_REVURDERING'
+        | 'AVKLAR_MIGRERINGSDATO'
+        | 'AVKLAR_OPPFØLGING'
+        | 'AVKLAR_STUDENT'
+        | 'AVKLAR_STUDENT_V2'
+        | 'AVKLAR_STØNADSPERIODE'
+        | 'AVKLAR_SYKDOM'
+        | 'BARNETILLEGG'
+        | 'BEHANDLENDE_ENHET'
+        | 'BEKREFT_VURDERINGER_OPPFØLGING'
+        | 'BEREGN_TILKJENT_YTELSE'
+        | 'BREV'
+        | 'DU_ER_ET_ANNET_STED'
+        | 'EFFEKTUER_11_7'
+        | 'ETABLERING_EGEN_VIRKSOMHET'
+        | 'FASTSETT_ARBEIDSEVNE'
+        | 'FASTSETT_BEREGNINGSTIDSPUNKT'
+        | 'FASTSETT_GRUNNLAG'
+        | 'FASTSETT_MELDEPERIODER'
+        | 'FASTSETT_RETTIGHETSTYPE'
+        | 'FASTSETT_SYKDOMSVILKÅRET'
+        | 'FASTSETT_UTTAK'
+        | 'FASTSETT_VEDTAKSLENGDE'
+        | 'FATTE_VEDTAK'
+        | 'FORESLÅ_VEDTAK'
+        | 'FORESLÅ_VEDTAK_VEDTAKSLENGDE'
+        | 'FORMKRAV'
+        | 'FRITAK_MELDEPLIKT'
+        | 'FULLMEKTIG'
+        | 'IKKE_OPPFYLT_MELDEPLIKT'
+        | 'IVERKSETT_BRUDD'
+        | 'IVERKSETT_KONSEKVENS'
+        | 'IVERKSETT_VEDTAK'
+        | 'KLAGEBEHANDLING_KONTOR'
+        | 'KLAGEBEHANDLING_NAY'
+        | 'KLAGEBEHANDLING_OPPSUMMERING'
+        | 'KRAV'
+        | 'KVALITETSSIKRING'
+        | 'MANGLENDE_LIGNING'
+        | 'OMGJØRING'
+        | 'OPPRETTHOLDELSE'
+        | 'OPPRETT_REVURDERING'
+        | 'OVERGANG_ARBEID'
+        | 'OVERGANG_UFORE'
+        | 'PÅKLAGET_BEHANDLING'
+        | 'REFUSJON_KRAV'
+        | 'SAMORDNING_ANDRE_STATLIGE_YTELSER'
+        | 'SAMORDNING_ARBEIDSGIVER'
+        | 'SAMORDNING_AVSLAG'
+        | 'SAMORDNING_BARNEPENSJON'
+        | 'SAMORDNING_GRADERING'
+        | 'SAMORDNING_SYKESTIPEND'
+        | 'SAMORDNING_TJENESTEPENSJON_REFUSJONSKRAV'
+        | 'SAMORDNING_UFØRE'
+        | 'SEND_FORVALTNINGSMELDING'
+        | 'SIMULERING'
+        | 'START_BEHANDLING'
+        | 'START_OPPFØLGINGSBEHANDLING'
+        | 'SVAR_FRA_ANDREINSTANS'
+        | 'SYKDOMSVURDERING_BREV'
+        | 'SØKNAD'
+        | 'TREKK_KLAGE'
+        | 'UDEFINERT'
+        | 'VIS_GRUNNLAG'
+        | 'VURDER_AKTIVITETSPLIKT_11_7'
+        | 'VURDER_AKTIVITETSPLIKT_11_9'
+        | 'VURDER_ALDER'
+        | 'VURDER_AVSLAG_11_27'
+        | 'VURDER_BISTANDSBEHOV'
+        | 'VURDER_INNTEKTSBORTFALL'
+        | 'VURDER_LOVVALG'
+        | 'VURDER_MEDLEMSKAP'
+        | 'VURDER_OPPHOLDSKRAV'
+        | 'VURDER_RETTIGHETSPERIODE'
+        | 'VURDER_SYKEPENGEERSTATNING'
+        | 'VURDER_SØKNAD_UTENLANDSOPPHOLD'
+        | 'VURDER_YRKESSKADE';
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      opprettet: string;
+      /** Format: uuid */
+      referanse: string;
+      saksnummer: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer'];
+      /** @enum {string} */
+      status: 'AVSLUTTET' | 'IVERKSETTES' | 'OPPRETTET' | 'UTREDES';
+      /** @enum {string} */
+      type:
+        | 'Aktivitetsplikt'
+        | 'Aktivitetsplikt11_9'
+        | 'Førstegangsbehandling'
+        | 'Klage'
+        | 'OppfølgingsBehandling'
+        | 'Revurdering'
+        | 'SvarFraAndreinstans'
+        | 'Tilbakekreving'
+        | 'Utenlandsopphold';
+      /** @enum {string|null} */
+      årsakTilOpprettelse?:
+        | 'AKTIVITETSMELDING'
+        | 'AKTIVITETSPLIKT'
+        | 'AKTIVITETSPLIKT_11_9'
+        | 'ANNET_RELEVANT_DOKUMENT'
+        | 'BARNETILLEGG_SATSENDRING'
+        | 'ENDRING_I_REGISTERDATA'
+        | 'FAGSYSTEMINFO_BEHOV_HENDELSE'
+        | 'FASTSATT_PERIODE_PASSERT'
+        | 'FRITAK_MELDEPLIKT'
+        | 'G_REGULERING'
+        | 'HELSEOPPLYSNINGER'
+        | 'KLAGE'
+        | 'KORRIGER_SØKNADSDATO'
+        | 'MANUELL_OPPRETTELSE'
+        | 'MELDEKORT'
+        | 'MIGRERING_FRA_ARENA'
+        | 'MIGRER_RETTIGHETSPERIODE'
+        | 'OMGJØRING_ETTER_KLAGE'
+        | 'OMGJØRING_ETTER_SVAR_FRA_KLAGEINSTANS'
+        | 'OPPFØLGINGSOPPGAVE'
+        | 'OPPFØLGINGSOPPGAVE_SAMORDNING_GRADERING'
+        | 'SVAR_FRA_KLAGEINSTANS'
+        | 'SØKNAD'
+        | 'SØKNAD_UTENLANDSOPPHOLD'
+        | 'TILBAKEKREVING_HENDELSE'
+        | 'UFØRE_VEDTAK_HENDELSE'
+        | 'UTVID_VEDTAKSLENGDE'
+        | null;
+    };
     'no.nav.aap.behandlingsflyt.flyt.Prosessering': {
       /** @enum {string} */
       status: 'FEILET' | 'FERDIG' | 'JOBBER';
@@ -14919,7 +16093,8 @@ export interface components {
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.FagsysteminfoBehovV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.TilbakekrevingHendelseV0']
-      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0'];
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1'];
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.MigreringFraArenaV0': {
       beskrivelse: string;
       /**
@@ -15407,7 +16582,9 @@ export interface components {
       /** @enum {string} */
       grunn: 'AVVENTER_BRUKERUTTALELSE';
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.Uførevedtak': components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0'];
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.Uførevedtak':
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1'];
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0': {
       avslag12_5: boolean;
       /** @enum {string} */
@@ -15425,6 +16602,29 @@ export interface components {
        * @enum {string}
        */
       meldingType: 'UførevedtakV0';
+    };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV1': {
+      avslag12_5: boolean;
+      /** @enum {string} */
+      kilde: 'PENSJON';
+      personId: string;
+      /** @enum {string} */
+      resultat: 'AVSL' | 'ENDR' | 'INNV' | 'OPPH';
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      vedtaksdato: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      virkningsdato: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      meldingType: 'UførevedtakV1';
     };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UtenlandsPeriodeDto': {
       /**
@@ -15451,7 +16651,7 @@ export interface components {
       tilDatoLocalDate?: string | null;
       utenlandsId?: string | null;
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': Record<string, never>;
+    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': string;
     'no.nav.aap.behandlingsflyt.pip.IdenterDTO': {
       barn: string[];
       søker: string[];
@@ -15604,6 +16804,8 @@ export interface components {
         | 'MARKERING_AVSLAG_SYKDOM_OPPRETTET'
         | 'MARKERING_HASTER_FJERNET'
         | 'MARKERING_HASTER_OPPRETTET'
+        | 'MARKERING_KLAR_TIL_BEHANDLING_FJERNET'
+        | 'MARKERING_KLAR_TIL_BEHANDLING_OPPRETTET'
         | 'MOTTATT_DIALOGMELDING'
         | 'RETUR_FRA_BESLUTTER'
         | 'RETUR_FRA_KVALITETSSIKRER'
@@ -16637,68 +17839,6 @@ export interface components {
       simuleringDto: components['schemas']['no.nav.aap.utbetal.simulering.SimuleringDto'];
       utbetalingDto: components['schemas']['no.nav.aap.utbetaling.UtbetalingDto'];
     };
-    'no.nav.aap.utbetal.simuleringv2.InfoDto': {
-      fagsystem: string;
-      message: string;
-      /** @enum {string} */
-      status: 'FEILET' | 'OK_UTEN_ENDRING' | 'UGYLDIG_REQUEST' | 'UTILGJENGELIG';
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: 'info';
-    };
-    'no.nav.aap.utbetal.simuleringv2.PosteringDto': {
-      /** Format: int32 */
-      beløp: number;
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      fom: string;
-      klassekode: string;
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      tom: string;
-      type: string;
-    };
-    'no.nav.aap.utbetal.simuleringv2.SimuleringDto': {
-      perioder: components['schemas']['no.nav.aap.utbetal.simuleringv2.SimuleringsperiodeDto'][];
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: 'simulering';
-    };
-    'no.nav.aap.utbetal.simuleringv2.SimuleringsperiodeDto': {
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      fom: string;
-      /**
-       * Format: date
-       * @example 2025-04-01
-       */
-      tom: string;
-      utbetalinger: components['schemas']['no.nav.aap.utbetal.simuleringv2.SimulertUtbetalingDto'][];
-    };
-    'no.nav.aap.utbetal.simuleringv2.SimuleringsresponseDto':
-      | components['schemas']['no.nav.aap.utbetal.simuleringv2.InfoDto']
-      | components['schemas']['no.nav.aap.utbetal.simuleringv2.SimuleringDto'];
-    'no.nav.aap.utbetal.simuleringv2.SimulertUtbetalingDto': {
-      fagsystem: string;
-      /** Format: int32 */
-      nyttBeløp: number;
-      posteringer: components['schemas']['no.nav.aap.utbetal.simuleringv2.PosteringDto'][];
-      sakId: string;
-      stønadstype: string;
-      /** Format: int32 */
-      tidligereUtbetalt: number;
-      utbetalesTil: string;
-    };
     'no.nav.aap.utbetaling.UtbetalingDto': {
       perioder: components['schemas']['no.nav.aap.utbetaling.UtbetalingsperiodeDto'][];
       /**
@@ -16736,6 +17876,41 @@ export interface components {
       utbetalingsdato: string;
       /** @enum {string} */
       utbetalingsperiodeType: 'ENDRET' | 'NY' | 'UENDRET';
+    };
+    'no.nav.aap.utenlandsopphold.SøknadOmUtenlandsoppholdGrunnlagResponse': {
+      begrunnelse?: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'];
+      behandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
+      harTilgangTilÅSaksbehandle: boolean;
+      journalpostId?: string | null;
+      kanEndreVedtatte: boolean;
+      nyeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      nyeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      slettedeUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      ubehandledeSøknaderOmUtenlandsoppholdJournalpostIder: string[];
+      vedtatteBegrunnelser: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse'][];
+      vedtatteGodkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+      vedtatteUnderkjente: components['schemas']['no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse'][];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdBegrunnelseResponse': {
+      begrunnelse: string;
+      /** @enum {string} */
+      utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
+    };
+    'no.nav.aap.utenlandsopphold.UtenlandsoppholdResponse': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
     };
     'no.nav.aap.verdityper.dokument.JournalpostId': {
       identifikator: string;

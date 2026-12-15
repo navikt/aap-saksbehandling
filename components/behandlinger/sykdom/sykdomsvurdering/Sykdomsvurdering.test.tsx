@@ -225,29 +225,6 @@ describe('felt for begrunnelse', () => {
     expect(feilmeldinger.length).toBe(2);
     expect(feilmeldinger[0]).toBeVisible();
   });
-
-  it('Skal vise feilmelding dersom saksbehandler prøver å bekrefte med default begrunnelsestekst', async () => {
-    render(
-      <Sykdomsvurdering
-        diagnoseDefaultOptions={diagnoserDefaultOptions}
-        grunnlag={grunnlagUtenYrkesskade}
-        readOnly={false}
-        behandlingVersjon={0}
-        typeBehandling={'Førstegangsbehandling'}
-        erOvergangArbeid={false}
-        erRevurderingStudent={false}
-        studentgrunnlag={studentgrunnlag}
-      />
-    );
-
-    await skrivInnDatoForNårVurderingenGjelderFra(format(new Date(), 'ddMMyy'));
-    const button = screen.getByRole('button', { name: 'Bekreft' });
-    await user.click(button);
-
-    const feilmeldinger = await screen.findAllByText('Du må skrive en egen vilkårsvurdering');
-    expect(feilmeldinger.length).toBe(2);
-    expect(feilmeldinger[0]).toBeVisible();
-  });
 });
 
 describe('felt for om brukeren har sykdom, skade eller lyte', () => {
@@ -1169,14 +1146,7 @@ describe('mellomlagring i sykdom', () => {
 
     await user.click(slettKnapp);
 
-    const defaultBegrunnelse = [
-      'Har brukeren sykdom, skade eller lyte?',
-      'Har brukeren fått arbeidsevnen nedsatt?',
-      'Har brukeren fått arbeidsevnen nedsatt med minst halvparten?',
-      'Er sykdom, skade eller lyte vesentlig medvirkende årsak til at brukerens arbeidsevne er nedsatt med minst halvparten (årsakssammenheng)?',
-    ].join('\n\n');
-
-    expect(screen.getByRole('textbox', { name: 'Vilkårsvurdering' })).toHaveValue(defaultBegrunnelse);
+    expect(screen.getByRole('textbox', { name: 'Vilkårsvurdering' })).toHaveValue('');
   });
 
   it('Skal resette skjema til bekreftet vurdering dersom det finnes en bekreftet vurdering og bruker sletter mellomlagring', async () => {
