@@ -20,7 +20,7 @@ import { useFieldArray } from 'react-hook-form';
 import { Avslag11_27Krav } from 'components/behandlinger/samordning/avslag11_27/avslag11_27Krav/Avslag11_27Krav';
 import { useConfigForm } from 'components/form/FormHook';
 import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilkårskortmedformogmellomlagring/VilkårskortMedFormOgMellomlagring';
-import { formaterDatoForBackend, formaterDatoForFrontend } from 'lib/utils/date';
+import { formaterDatoForBackend, formaterDatoForFrontend, sorterEtterEldsteDato } from 'lib/utils/date';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { Alert } from 'components/alert/Alert';
 import { formaterKravSomMåAvslås } from 'components/behandlinger/samordning/avslag11_27/avslag11_27Validering';
@@ -68,7 +68,7 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const sorterteKrav = [...grunnlag.krav].sort((a, b) => a.søknadsdato.localeCompare(b.søknadsdato));
+  const sorterteKrav = [...grunnlag.krav].sort((a, b) => sorterEtterEldsteDato(a.søknadsdato, b.søknadsdato));
 
   const defaultValue: DraftFormFields = initialMellomlagretVurdering
     ? JSON.parse(initialMellomlagretVurdering.data)
