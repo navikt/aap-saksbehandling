@@ -398,6 +398,38 @@ describe('byggKravVurderingerFraSkjema', () => {
     expect(løsninger[0]).toMatchObject({ søknadsdato: { dato: '2025-03-10', årsak: 'SøknadMottatt' } });
   });
 
+  it.each(['BrukerHarSøktTidligere', 'FeilregistrertSøknadsdato'])(
+    'bytter ikke ut manglende dato med mottatt dato når søknadsdato skal endres (%s)',
+    (søknadsdatoEndres) => {
+      const tilleggsopplysning: Tilleggsopplysning = {
+        type: 'TILLEGGSOPPLYSNING',
+        referanse: 'krav-tillegg',
+        journalpostId: { identifikator: 'jp-tillegg' },
+        begrunnelse: 'Utkast med tom dato',
+        opprettet: '2025-04-01T10:30:00Z',
+        vurdertAv: bruker,
+        vurdertIBehandling: behandlingId,
+      };
+      const g = grunnlag({
+        nyeVurderinger: [tilleggsopplysning],
+        søknader: [
+          søknadUtenKrav({ journalpostId: { identifikator: 'jp-tillegg' }, mottattTidspunkt: '2025-03-10T08:00:00' }),
+        ],
+      });
+      const utkast = {
+        'krav-tillegg': {
+          ...kravVurderingTilFormFields(tilleggsopplysning),
+          skalVurderesForNyEllerGjenopptattAAPRettighet: JaEllerNei.Ja,
+          søknadsdatoDato: '',
+          søknadsdatoÅrsak: '',
+          søknadsdatoEndres,
+        },
+      };
+
+      expect(() => byggKravVurderingerFraSkjema(g, utkast)).toThrow();
+    }
+  );
+
   it('inkluderer et nyeVurderinger-krav som er endret, og setter referanse (regresjonstest for tapt referanse-bug)', () => {
     const krav = relevantKrav({ referanse: 'krav-ny-endret' });
     const grunnlagMedNyttKrav = grunnlag({ nyeVurderinger: [krav] });

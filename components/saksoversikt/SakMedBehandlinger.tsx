@@ -130,7 +130,7 @@ export const SakMedBehandlinger = ({
                   size="small"
                   onClick={() => router.push(`/saksbehandling/sak/${sak.saksnummer}/utenlandsopphold`)}
                 >
-                  Utenlandsopphold
+                  Vurder utenlandsopphold
                 </Button>
               )}
 
