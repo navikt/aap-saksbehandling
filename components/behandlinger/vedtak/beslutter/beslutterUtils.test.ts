@@ -15,7 +15,7 @@ const grunnlag: FatteVedtakGrunnlag = {
   historikk: [],
   vurderteAvklaringsbehov: ['5003', '5006', '5001'],
   vurderinger: [
-    { definisjon: '5003', godkjent: true, begrunnelse: null, grunner: null },
+    { definisjon: '5003', godkjent: true, begrunnelse: null, grunner: null, endretSidenSist: true },
     { definisjon: '5006', godkjent: false, begrunnelse: 'Mangler', grunner: [{ årsak: 'ANNET' }] },
     { definisjon: '5001' },
   ],
@@ -34,11 +34,18 @@ describe('mapGrunnlagTilFormFields', () => {
 describe('mapMellomlagringTilFormFields', () => {
   const fraGrunnlag = mapGrunnlagTilFormFields(grunnlag);
 
-  it('lar mellomlagrede verdier overstyre grunnlaget per definisjon', () => {
+  it('lar bare redigerbare verdier fra utkastet overstyre grunnlaget', () => {
+    const statusFraEldreUtkast = { endretSidenSist: false };
     const resultat = mapMellomlagringTilFormFields(
       {
         totrinnsvurderinger: [
-          { definisjon: '5001', godkjent: JaEllerNei.Nei, begrunnelse: 'Utkast', grunner: ['MANGLENDE_UTREDNING'] },
+          {
+            definisjon: '5001',
+            godkjent: JaEllerNei.Nei,
+            begrunnelse: 'Utkast',
+            grunner: ['MANGLENDE_UTREDNING'],
+            ...statusFraEldreUtkast,
+          },
         ],
       },
       fraGrunnlag
