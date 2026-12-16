@@ -56,8 +56,7 @@ it('viser begge foreldrene og poststed etter postnummer, også uten identifikato
     />
   );
 
-  expect(screen.getByText('Felles foreldreansvar')).toBeVisible();
-  expect(screen.getByText('Foreldrene har felles foreldreansvar og begge må signere samtykkeskjema.')).toBeVisible();
+  expect(screen.getByText('Foreldreansvar')).toBeVisible();
   expect(screen.getByText('Test Mellomnavn Forelder')).toBeVisible();
   expect(await screen.findByText('Adresse: c/o Test Mottaker, Testveien 4B, 0001 OSLO')).toBeVisible();
   expect(screen.getByText('Annen Forelder')).toBeVisible();
@@ -87,8 +86,7 @@ it('viser foreldreansvar alene og utenlandsk adresse', () => {
     />
   );
 
-  expect(screen.getByText('Foreldreansvar alene')).toBeVisible();
-  expect(screen.getByText(/derfor trenger bare den med foreldreansvar å signere/)).toBeVisible();
+  expect(screen.getByText('Foreldreansvar')).toBeVisible();
   expect(screen.getByText('Adresse: Testgatan 4, 12345 Teststad, SWE')).toBeVisible();
   expect(clientHentPostnummer).not.toHaveBeenCalled();
 });

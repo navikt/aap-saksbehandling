@@ -113,7 +113,7 @@ it.each([false, true])('viser skjemaet med flytens readOnly=%s', async (readOnly
   vi.mocked(hentFlyt).mockResolvedValue({ type: 'SUCCESS', status: 200, data: flyt });
 
   await visUnder18();
-  expect(await screen.findByText('Felles foreldreansvar')).toBeVisible();
+  expect(await screen.findByText(/Foreldreansvar/)).toBeVisible();
   expect(JSON.stringify(await foreldreansvarRenderinger.get('456'))).not.toContain('Skjult');
 
   expect(
@@ -124,7 +124,7 @@ it.each([false, true])('viser skjemaet med flytens readOnly=%s', async (readOnly
   const samtykke = screen.getByRole('region', { name: 'Vurder samtykke' });
   expect(within(samtykke).getByRole('region', { name: 'Journalførte dokumenter' })).toBeVisible();
   expect(screen.queryByRole('region', { name: 'Under 18 år' })).not.toBeInTheDocument();
-  expect(within(samtykke).getByText('Felles foreldreansvar')).toBeVisible();
+  expect(within(samtykke).getByText('Foreldreansvar')).toBeVisible();
   expect(
     within(samtykke).queryByRole('radiogroup', { name: /Er brukeren over 17 år og 9 måneder/ })
   ).not.toBeInTheDocument();
@@ -201,10 +201,9 @@ it.each(['FOR_UNG', 'FYLT_18'] as const)(
 
     await visUnder18();
 
-    expect(screen.queryByRole('region', { name: 'Vurder samtykke' })).not.toBeInTheDocument();
     expect(hentUnder18Foreldreansvar).not.toHaveBeenCalled();
     expect(
-      within(screen.getByRole('region', { name: 'Avklar søknaden' })).getByRole('button', { name: 'Henlegg søknaden' })
+      within(screen.getByRole('region', { name: 'Vurder samtykke' })).getByRole('button', { name: 'Henlegg søknaden' })
     ).toBeVisible();
   }
 );
@@ -239,7 +238,7 @@ it('viser oversikten og samtykkekortet mens foreldreansvar hentes', async () => 
     });
   });
 
-  expect(await within(samtykke).findByText('Felles foreldreansvar')).toBeVisible();
+  expect(await within(samtykke).findByText('Foreldreansvar')).toBeVisible();
 });
 
 it('beholder tidligere svar og kan sette på vent når foreldreansvar ikke kan hentes', async () => {
@@ -335,7 +334,7 @@ it.each(['SAMTYKKE', 'FYLT_18'] as const)(
 
     await visUnder18();
 
-    const vurdering = screen.getByRole('region', { name: samtykke ? /samtykke/i : 'Avklar søknaden' });
+    const vurdering = screen.getByRole('region', { name: /samtykke/i });
     const svar = within(vurdering).getByRole('radio', { name: samtykke ? 'Ja' : 'Nei' });
     expect(svar).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Endre' })).not.toBeInTheDocument();

@@ -13,6 +13,7 @@ import { Under18Grunnlag, Under18Løsning } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { intervalToDuration, parseISO } from 'date-fns';
 import { ReactNode, useId, useRef, useState } from 'react';
+import { EksterneLenkerIVilkårskort } from 'components/vilkaarskort/eksternelenkerivilkårskort/EksterneLenkerIVilkårskort';
 
 interface FormFields {
   svar: JaEllerNei;
@@ -91,7 +92,7 @@ export function Under18Avklaring({
   return (
     <>
       <PostmottakVilkårskort
-        heading={samtykke ? 'Vurder samtykke' : 'Avklar søknaden'}
+        heading={'Vurder samtykke'}
         steg={steg}
         isLoading={isLoading}
         status={status}
@@ -120,6 +121,7 @@ export function Under18Avklaring({
         })}
       >
         <VStack gap="space-16">
+          <EksterneLenkerIVilkårskort steg="AVKLAR_UNDER18" />
           {grunnlag.aldersgrunnlag && (
             <Box
               maxWidth="30rem"
@@ -148,9 +150,9 @@ export function Under18Avklaring({
                 <InfoCard.Title>Henlegg søknaden</InfoCard.Title>
               </InfoCard.Header>
               <InfoCard.Content>
-                Brukeren er under 17 år og 9 måneder og kan ikke søke om AAP. Gå i dialog med bruker om å henlegge
-                søknaden og eventuelt søke igjen senere. Når du henlegger vil det ikke opprettes en sak og søknaden bli
-                journalført på generell sak.
+                Brukeren er under 17 år og 9 måneder, og søknaden om AAP kan ikke behandles. Send brev til brukeren, med
+                kopi til den eller de med foreldreansvar, med informasjon om at søknaden er henlagt. Når du henlegger,
+                vil det ikke opprettes en sak, og søknaden blir journalført automatisk.
               </InfoCard.Content>
             </InfoCard>
           )}
@@ -161,7 +163,9 @@ export function Under18Avklaring({
               <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>
                 <InfoCard.Title>Opprett ny sak</InfoCard.Title>
               </InfoCard.Header>
-              <InfoCard.Content>Når søknaden med signert samtykke er på plass, vil ny sak opprettes.</InfoCard.Content>
+              <InfoCard.Content>
+                Når søknaden med signert(e) samtykke(r) er på plass, opprett ny sak i Kelvin.
+              </InfoCard.Content>
             </InfoCard>
           )}
           {samtykke && svar === JaEllerNei.Nei && (
@@ -172,11 +176,10 @@ export function Under18Avklaring({
               <InfoCard.Content>
                 <List as="ol" size="small">
                   <List.Item>
-                    Send søknaden og samtykkeskjema i posten til foresatte. Mens du gjør dette vil behandlingen ligge på
-                    vent.
+                    Send den utfylte søknaden og samtykkeskjema i posten til den eller de med foreldreansvar. Sett
+                    behandlingen på vent i mellomtiden.
                   </List.Item>
-                  <List.Item>Når søknaden kommer tilbake vil behandlingen tas av vent.</List.Item>
-                  <List.Item>Er signert samtykke på plass kan saken opprettes.</List.Item>
+                  <List.Item>Når søknaden med samtykkeskjema kommer tilbake, tas behandlingen av vent.</List.Item>
                 </List>
               </InfoCard.Content>
             </InfoCard>
@@ -202,8 +205,8 @@ export function Under18Avklaring({
           </Dialog.Header>
           <Dialog.Body>
             <BodyLong id={henleggelseDescriptionId}>
-              Når du henlegger vil det ikke opprettes en sak og søknaden bli journalført på generell sak. Du kan ikke
-              angre henleggelsen, brukeren må da søke på nytt.
+              Når du henlegger, vil det ikke opprettes en sak, og søknaden blir journalført automatisk. Du kan ikke
+              angre henleggelsen, og brukeren må da søke på nytt.
             </BodyLong>
           </Dialog.Body>
           <Dialog.Footer>

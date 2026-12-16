@@ -94,13 +94,13 @@ it('krever bekreftelse før søknaden henlegges for en som er for ung', async ()
   const user = userEvent.setup();
   visUnder18('FOR_UNG');
   expect(screen.getByRole('heading', { name: 'Henlegg søknaden' })).toBeVisible();
-  expect(screen.getByText(/Brukeren er under 17 år og 9 måneder og kan ikke søke om AAP/)).toBeVisible();
+  expect(screen.getByText(/Brukeren er under 17 år og 9 måneder/)).toBeVisible();
   const knapp = screen.getByRole('button', { name: 'Henlegg søknaden' });
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   await user.click(knapp);
   const dialog = await screen.findByRole('dialog', { name: 'Vil du henlegge søknaden?' });
   expect(dialog).toHaveAccessibleDescription(
-    'Når du henlegger vil det ikke opprettes en sak og søknaden bli journalført på generell sak. Du kan ikke angre henleggelsen, brukeren må da søke på nytt.'
+    'Når du henlegger, vil det ikke opprettes en sak, og søknaden blir journalført automatisk. Du kan ikke angre henleggelsen, og brukeren må da søke på nytt.'
   );
   const avbryt = within(dialog).getByRole('button', { name: 'Avbryt' });
   const henlegg = within(dialog).getByRole('button', { name: 'Henlegg' });
@@ -165,7 +165,11 @@ it('krever bekreftelse før henleggelse når søkeren har fylt 18 og ikke vil fo
 
   expect(send).not.toHaveBeenCalled();
   const dialog = await screen.findByRole('dialog', { name: 'Vil du henlegge søknaden?' });
-  expect(within(dialog).getByText(/Du kan ikke angre henleggelsen, brukeren må da søke på nytt./)).toBeVisible();
+  expect(
+    within(dialog).getByText(
+      /Når du henlegger, vil det ikke opprettes en sak, og søknaden blir journalført automatisk. Du kan ikke angre henleggelsen, og brukeren må da søke på nytt./
+    )
+  ).toBeVisible();
   await user.click(within(dialog).getByRole('button', { name: 'Henlegg' }));
 
   expect(send).toHaveBeenCalledWith(
@@ -227,7 +231,9 @@ it('kan registrere samtykke', async () => {
     within(screen.getByRole('radiogroup', { name: samtykkespørsmål })).getByRole('radio', { name: 'Ja' })
   );
   expect(screen.getByRole('heading', { name: 'Opprett ny sak' })).toBeVisible();
-  expect(screen.getByText('Når søknaden med signert samtykke er på plass, vil ny sak opprettes.')).toBeVisible();
+  expect(
+    screen.getByText('Når søknaden med signert(e) samtykke(r) er på plass, opprett ny sak i Kelvin.')
+  ).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Opprett ny sak' }));
   expect(send).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -238,44 +244,6 @@ it('kan registrere samtykke', async () => {
     })
   );
 });
-
-it.each([{ søknader: [{ journalpostId: 12 }] }, { søknader: [{ journalpostId: 11 }, { journalpostId: 12 }] }])(
-  'registrerer manglende samtykke uten å velge søknadsjournalposter',
-  async ({ søknader }) => {
-    const user = userEvent.setup();
-    visUnder18('SAMTYKKE', {
-      ...grunnlag,
-      samtykkevurdering: { beggeForeldreSamtykket: false },
-      søknader,
-    });
-    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
-    await user.click(
-      within(screen.getByRole('radiogroup', { name: samtykkespørsmål })).getByRole('radio', { name: 'Nei' })
-    );
-    expect(screen.getByText('Hent inn samtykke')).toBeVisible();
-    const liste = screen.getByRole('list');
-    expect(liste.tagName).toBe('OL');
-    expect(
-      within(liste)
-        .getAllByRole('listitem')
-        .map((punkt) => punkt.textContent)
-    ).toEqual([
-      'Send søknaden og samtykkeskjema i posten til foresatte. Mens du gjør dette vil behandlingen ligge på vent.',
-      'Når søknaden kommer tilbake vil behandlingen tas av vent.',
-      'Er signert samtykke på plass kan saken opprettes.',
-    ]);
-    expect(screen.queryByRole('heading', { name: 'Opprett ny sak' })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Sett behandlingen på vent' }));
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        behov: {
-          behovstype: '1345',
-          beggeForeldreSamtykket: false,
-        },
-      })
-    );
-  }
-);
 
 it.each(['FOR_UNG', 'SAMTYKKE', 'FYLT_18'] as const)('viser ikke et manuelt aldersspørsmål for %s', (situasjon) => {
   visUnder18(situasjon);

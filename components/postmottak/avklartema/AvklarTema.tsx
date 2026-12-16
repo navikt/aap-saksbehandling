@@ -209,12 +209,12 @@ export const AvklarTema = ({ behandlingsVersjon, behandlingsreferanse, grunnlag,
           <Box maxWidth="30rem">
             <InfoCard data-color="info" size="small">
               <InfoCard.Header icon={<InformationSquareIcon aria-hidden />}>
-                <InfoCard.Title>Behandling for bruker under 18 år</InfoCard.Title>
+                <InfoCard.Title>Bruker er under 18 år</InfoCard.Title>
               </InfoCard.Header>
               <InfoCard.Content>
                 {grunnlag.under18VedBekreftetAap === 'OPPRETT'
-                  ? 'Svarer du ja, opprettes en under 18-behandling for søknaden etter journalføring.'
-                  : 'Svarer du ja, legges denne journalposten til i den åpne under 18-behandlingen etter journalføring.'}
+                  ? 'Svarer du «Ja», opprettes oppgaven «Samtykke for barn under 18 år». I oppgaven skal du vurdere samtykke fra den eller de med foreldreansvar.'
+                  : 'Svarer du «Ja», legges dokumentet til i behandlingen «Samtykke for barn under 18 år».'}
               </InfoCard.Content>
             </InfoCard>
           </Box>
