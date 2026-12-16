@@ -67,6 +67,7 @@ describe('apiFetch', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -204,6 +205,7 @@ describe('apiFetch', () => {
   });
 
   it('should retry on network failure for GET requests', async () => {
+    vi.useFakeTimers();
     vi.mocked(fetch)
       .mockRejectedValueOnce(new Error('ECONNRESET'))
       .mockRejectedValueOnce(new Error('ECONNRESET'))
@@ -214,16 +216,21 @@ describe('apiFetch', () => {
         json: async () => ({ success: true }),
       } as Response);
 
-    const result = await apiFetch(mockUrl, mockScope);
+    const request = apiFetch(mockUrl, mockScope);
+    await vi.runAllTimersAsync();
+    const result = await request;
 
     expect(result.type).toBe('SUCCESS');
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   it('should return 503 after max retries', async () => {
+    vi.useFakeTimers();
     vi.mocked(fetch).mockRejectedValue(new Error('ECONNRESET'));
 
-    const result = await apiFetch(mockUrl, mockScope);
+    const request = apiFetch(mockUrl, mockScope);
+    await vi.runAllTimersAsync();
+    const result = await request;
 
     expect(result).toEqual({
       type: 'ERROR',
