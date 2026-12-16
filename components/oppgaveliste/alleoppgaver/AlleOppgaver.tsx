@@ -124,7 +124,7 @@ export const AlleOppgaver = ({ enheter }: Props) => {
 
   const behandlingOpprettetTom = form.watch('behandlingOpprettetTom');
   const behandlingOpprettetFom = form.watch('behandlingOpprettetFom');
-  const andreStatusTyper = ['VENT', 'ER_HASTESAK', 'VENTEFRIST_UTLØPT'];
+  const andreStatusTyper = ['VENT', 'ER_HASTESAK', 'VENTEFRIST_UTLØPT', 'KLAR_TIL_BEHANDLING'];
 
   const utvidetFilter = {
     behandlingstyper: (form.watch('behandlingstyper') || []) as Behandlingstyper,
@@ -141,6 +141,7 @@ export const AlleOppgaver = ({ enheter }: Props) => {
     saksbehandlere: (form.watch('saksbehandlere') || []).map((option) => option.value),
     beløpMerEnn: form.watch('tilbakekrevingBeløpFom') ? Number(form.watch('tilbakekrevingBeløpFom')) : undefined,
     beløpMindreEnn: form.watch('tilbakekrevingBeløpTom') ? Number(form.watch('tilbakekrevingBeløpTom')) : undefined,
+    klarTilBehandling: form.watch('statuser')?.includes('KLAR_TIL_BEHANDLING'),
   };
 
   const { data: køer } = useSWR(`api/filter?${queryParamsArray('enheter', aktiveEnhetsnumre)}`, () =>
