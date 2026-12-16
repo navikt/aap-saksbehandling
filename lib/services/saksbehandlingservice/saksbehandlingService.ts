@@ -112,6 +112,7 @@ import {
   YrkeskadeBeregningGrunnlag,
   YrkesskadeVurderingGrunnlag,
   SimuleringGrunnlag,
+  ForenkletBrevbestillingResponse,
 } from 'lib/types/types';
 import type { Vilkårsoppsummering } from 'lib/types/vilkaarsoppsummering';
 import { FetchResponse, isError, isSuccess } from 'lib/utils/api';
@@ -349,6 +350,11 @@ export const hentFatteVedtakGrunnlang = async (behandlingsreferanse: string) => 
 export const hentBrevGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${saksbehandlingApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/brev`;
   return await apiFetch<BrevGrunnlag>(url, saksbehandlingApiScope, 'GET');
+};
+
+export const hentBrevForSak = async (saksnummer: string) => {
+  const url = `${saksbehandlingApiBaseUrl}/api/brev/sak/${encodeURIComponent(saksnummer)}`;
+  return await apiFetch<ForenkletBrevbestillingResponse[]>(url, saksbehandlingApiScope, 'GET');
 };
 
 export const hentLovvalgMedlemskapGrunnlag = async (behandlingsreferanse: string) => {

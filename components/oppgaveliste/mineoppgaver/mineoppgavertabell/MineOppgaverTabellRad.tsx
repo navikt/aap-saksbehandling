@@ -7,6 +7,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
+import { erArenaOppgave } from 'lib/utils/request';
 import { storForbokstavIHvertOrd } from 'lib/utils/string';
 import { loggUmamiGåTilSaksoversikt } from 'lib/utils/umami/navigering';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
@@ -31,7 +32,7 @@ const OppgaveRad = ({
   return (
     <Table.Row key={oppgave.behandlingskontekst.saksnummer || oppgave.behandlingskontekst.journalpostId}>
       <Table.DataCell textSize={'small'}>
-        {oppgave.behandlingskontekst.saksnummer ? (
+        {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
           <AkselLink
             as={Link}
             prefetch={false}

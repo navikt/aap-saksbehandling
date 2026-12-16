@@ -5,6 +5,7 @@ import { isSuccess } from 'lib/utils/api';
 import { clientHentMineSisteOppgaver } from 'lib/oppgaveClientApi';
 import { SakOgAvklaringsbehov } from 'lib/types/oppgaveTypes';
 import { mapBehovskodeTilBehovstype } from 'lib/utils/oversettelser';
+import { erArenaAvklaringsbehov } from 'lib/utils/request';
 
 export const SisteBehandledeSakerOgOppgaver = () => {
   const [saker, setSaker] = useState<SakOgAvklaringsbehov[] | undefined>(undefined);
@@ -36,7 +37,15 @@ export const SisteBehandledeSakerOgOppgaver = () => {
         {!laster && !saker?.length && <ActionMenu.Label>Ingen saker</ActionMenu.Label>}
 
         {saker?.map((sak) => (
-          <ActionMenu.Item key={`siste-sak-${sak.saksnummer}`} as="a" href={`/saksbehandling/sak/${sak.saksnummer}`}>
+          <ActionMenu.Item
+            key={`siste-sak-${sak.saksnummer}`}
+            as="a"
+            href={
+              erArenaAvklaringsbehov(sak.avklaringsbehovKode)
+                ? `/unntaksvurdering/${sak.saksnummer}`
+                : `/saksbehandling/sak/${sak.saksnummer}`
+            }
+          >
             <HStack gap="space-16" justify="space-between" width="100%">
               <BodyShort size="small">{sak.saksnummer}</BodyShort>
               <BodyShort size="small">

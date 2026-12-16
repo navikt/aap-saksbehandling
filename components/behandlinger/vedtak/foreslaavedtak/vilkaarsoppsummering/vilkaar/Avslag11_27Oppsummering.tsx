@@ -10,13 +10,13 @@ import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilka
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const Avslag11_27Oppsummering = ({ kort }: Props) =>
-  kort.vurderinger.map((periode, index) => {
+export const Avslag11_27Oppsummering = ({ avklaringsbehovVurdering }: Props) =>
+  avklaringsbehovVurdering.vurderinger.map((periode, index) => {
     const vurdering = (
-      <Vurderingsperiode key={index} kort={kort} periode={periode}>
+      <Vurderingsperiode key={index} avklaringsbehovVurdering={avklaringsbehovVurdering} periode={periode}>
         {periode.innhold.type === 'Avslag11_27Innhold' ? (
           <Avslag11_27TidligereVurdering vurdering={tilAvslag11_27vurdering(periode.innhold)} />
         ) : (

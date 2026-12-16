@@ -53,13 +53,13 @@ const ManuellInntektDetaljer = ({ innhold }: DetaljerProps) => {
 };
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const ManuellInntektOppsummering = ({ kort }: Props) => (
+export const ManuellInntektOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'ManuellInntektInnhold' ? (
         <ManuellInntektDetaljer innhold={innhold} />

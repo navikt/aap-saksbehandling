@@ -144,9 +144,17 @@ export const Beslutter = ({
           <FormProvider {...form}>
             {fields.map((field, index) => {
               const avklaringsbehov = finnOppsummering(field.definisjon);
+              const endretSidenSist = grunnlag.vurderinger.find(
+                (vurdering) => vurdering.definisjon === field.definisjon
+              )?.endretSidenSist;
 
               return (
-                <BeslutterKort key={field.id} tittel={mapBehovskodeTilBehovstype(field.definisjon)} index={index}>
+                <BeslutterKort
+                  key={field.id}
+                  tittel={mapBehovskodeTilBehovstype(field.definisjon)}
+                  index={index}
+                  endretSidenSist={endretSidenSist}
+                >
                   <VStack gap={'space-16'}>
                     {avklaringsbehov ? (
                       <Vilkårsinnhold avklaringsbehov={avklaringsbehov} />

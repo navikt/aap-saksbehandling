@@ -1,22 +1,25 @@
 'use client';
 
+import { EnvelopeClosedIcon, FileTextIcon, PersonIcon, TasklistIcon } from '@navikt/aksel-icons';
 import { Box, Page, Tabs, VStack } from '@navikt/ds-react';
-import { SakMedBehandlinger } from 'components/saksoversikt/SakMedBehandlinger';
-import { RettighetsinfoDto, SaksInfo } from 'lib/types/types';
-import { FileTextIcon, PersonIcon, TasklistIcon } from '@navikt/aksel-icons';
-import { DokumentOversikt } from 'components/saksoversikt/dokumentoversikt/DokumentOversikt';
-import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { AktivitetspliktTrekk } from 'components/saksoversikt/aktivitetsplikttrekk/AktivitetspliktTrekk';
-import { MeldekortOversikt } from 'components/saksoversikt/meldekortoversikt/MeldekortOversikt';
-import { SakerResponse } from 'lib/services/apiinternservice/apiInternServiceDTOs';
 import { ArenaSakerListe } from 'components/saksoversikt/ArenaSakerListe';
+import { BrevOversikt } from 'components/saksoversikt/BrevOversikt';
+import { DokumentOversikt } from 'components/saksoversikt/dokumentoversikt/DokumentOversikt';
 import { GosysOppgaverForPerson } from 'components/saksoversikt/gosysoppgaver/GosysOppgaverForPerson';
+import { MeldekortOversikt } from 'components/saksoversikt/meldekortoversikt/MeldekortOversikt';
+import { SakMedBehandlinger } from 'components/saksoversikt/SakMedBehandlinger';
+import { useFeatureFlag } from 'context/UnleashContext';
 import { useGosysOppgaverForPerson } from 'hooks/saksbehandling/GosysOppgaverForPersonHook';
+import { SakerResponse } from 'lib/services/apiinternservice/apiInternServiceDTOs';
+import { RettighetsinfoDto, SaksInfo } from 'lib/types/types';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 
 enum Tab {
   OVERSIKT = 'OVERSIKT',
   DOKUMENTER = 'DOKUMENTER',
+  BREV = 'BREV',
   MELDEKORT = 'MELDEKORT',
   TREKK = 'TREKK',
   GOSYS_OPPGAVER = 'GOSYS_OPPGAVER',
@@ -36,6 +39,7 @@ export const SakOversiktContainer = ({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { antallTreff } = useGosysOppgaverForPerson();
+  const erBrevEnabled = useFeatureFlag('BrevOversikt');
 
   const [tab, setTab] = useState(searchParams.get('t') || Tab.OVERSIKT);
 
@@ -51,6 +55,7 @@ export const SakOversiktContainer = ({
           <Tabs.List>
             <Tabs.Tab label="Oversikt" value={Tab.OVERSIKT} icon={<PersonIcon />} />
             <Tabs.Tab label="Dokumenter" value={Tab.DOKUMENTER} icon={<FileTextIcon />} />
+            {erBrevEnabled && <Tabs.Tab label="Brev" value={Tab.BREV} icon={<EnvelopeClosedIcon />} />}
             <Tabs.Tab label={`Gosys-oppgaver (${antallTreff})`} value={Tab.GOSYS_OPPGAVER} icon={<FileTextIcon />} />
             <Tabs.Tab label="Meldekort" value={Tab.MELDEKORT} icon={<TasklistIcon />} />
             <Tabs.Tab label="Aktivitetsplikt 11-9 trekk" value={Tab.TREKK} icon={<FileTextIcon />} />
@@ -67,6 +72,12 @@ export const SakOversiktContainer = ({
             <Tabs.Panel value={Tab.DOKUMENTER}>
               <DokumentOversikt sak={sak} />
             </Tabs.Panel>
+
+            {erBrevEnabled && (
+              <Tabs.Panel value={Tab.BREV}>
+                <BrevOversikt key={sak.saksnummer} saksnummer={sak.saksnummer} />
+              </Tabs.Panel>
+            )}
 
             <Tabs.Panel value={Tab.GOSYS_OPPGAVER}>
               <GosysOppgaverForPerson gosysUrl={gosysUrl} />

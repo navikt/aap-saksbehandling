@@ -97,6 +97,10 @@ const behovskodeMap = {
   '9082': 'Vurder tilbakekreving',
   '9083': 'Vurder tilbakekreving beslutter',
 
+  // Arena-unntaksvurdering
+  '9101': 'Vurder § 11-12 (Arena)',
+  '9102': 'Beslutt § 11-12 (Arena)',
+
   // Postmottak
   '1337': 'Kategoriser dokument',
   '1338': 'Digitaliser dokument',
@@ -241,7 +245,7 @@ export function mapTilSteggruppeTekst(steggruppe: string) {
     case 'AKTIVITETSPLIKT_11_9':
       return '§ 11-9 Aktivitetsplikt';
     case 'SØKNAD_UTENLANDSOPPHOLD':
-      return 'Søknad om å beholde AAP i utlandet';
+      return 'Vurder opphold';
     case 'UDEFINERT':
       return 'Udefinert';
     case 'OPPHOLDSKRAV':
@@ -283,6 +287,8 @@ export function mapTilOppgaveBehandlingstypeTekst(behandlingsType: OppgaveBehand
       return 'Opphold i utlandet';
     case 'UNDER_18':
       return 'Søknad fra person under 18 år';
+    case 'ARENA_UNNTAK_11_12':
+      return 'Unntaksvurdering § 11-12 (Arena)';
   }
   exhaustiveCheck(behandlingsType);
 }

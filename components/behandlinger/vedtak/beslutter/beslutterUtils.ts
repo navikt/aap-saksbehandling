@@ -28,10 +28,12 @@ export function mapMellomlagringTilFormFields(
         return vurdering;
       }
       const godkjent = mellomlagret.godkjent as JaEllerNei | 'true' | 'false' | undefined;
+      const { begrunnelse = vurdering.begrunnelse, grunner = vurdering.grunner } = mellomlagret;
       return {
         ...vurdering,
-        ...mellomlagret,
         godkjent: godkjent === 'true' ? JaEllerNei.Ja : godkjent === 'false' ? JaEllerNei.Nei : godkjent,
+        begrunnelse,
+        grunner,
       };
     }),
   };

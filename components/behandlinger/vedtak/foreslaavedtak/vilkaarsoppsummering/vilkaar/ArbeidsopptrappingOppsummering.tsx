@@ -29,13 +29,13 @@ const ArbeidsopptrappingDetaljer = ({ innhold, fom }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const ArbeidsopptrappingOppsummering = ({ kort }: Props) => (
+export const ArbeidsopptrappingOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'ArbeidsopptrappingInnhold' ? (
         <ArbeidsopptrappingDetaljer innhold={innhold} fom={meta.fom} />

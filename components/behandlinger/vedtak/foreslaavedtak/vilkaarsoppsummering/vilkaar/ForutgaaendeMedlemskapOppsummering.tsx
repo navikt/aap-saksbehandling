@@ -44,13 +44,13 @@ const ForutgåendeMedlemskapDetaljer = ({
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const ForutgåendeMedlemskapOppsummering = ({ kort }: Props) => (
+export const ForutgåendeMedlemskapOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'ForutgåendeMedlemskapInnhold' ? (
         <ForutgåendeMedlemskapDetaljer innhold={innhold} fom={meta.fom} />

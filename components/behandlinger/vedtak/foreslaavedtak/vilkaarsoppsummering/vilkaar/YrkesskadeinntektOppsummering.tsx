@@ -42,13 +42,13 @@ const YrkesskadeinntektDetaljer = ({ innhold }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const YrkesskadeinntektOppsummering = ({ kort }: Props) => (
+export const YrkesskadeinntektOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'YrkesskadeinntektInnhold' ? (
         <YrkesskadeinntektDetaljer innhold={innhold} />

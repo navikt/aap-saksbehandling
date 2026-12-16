@@ -10,9 +10,10 @@ interface Props {
   tittel: string;
   children: ReactNode;
   index?: number;
+  endretSidenSist?: boolean | null;
 }
 
-export const BeslutterKort = ({ tittel, children, index }: Props) => {
+export const BeslutterKort = ({ tittel, children, index, endretSidenSist }: Props) => {
   const { flyt } = useFlyt();
   const erAktivtSteg = flyt?.aktivtSteg === 'FATTE_VEDTAK';
 
@@ -32,7 +33,14 @@ export const BeslutterKort = ({ tittel, children, index }: Props) => {
           <Heading level={'3'} size={'small'} data-testid="vilkår-heading">
             {tittel}
           </Heading>
-          {index !== undefined && <StatusTagForBeslutter index={index} />}
+          <HStack gap={'space-12'}>
+            {endretSidenSist === true && (
+              <Tag variant={'moderate'} data-color={'warning'} size={'small'}>
+                Endret etter retur
+              </Tag>
+            )}
+            {index !== undefined && <StatusTagForBeslutter index={index} />}
+          </HStack>
         </HStack>
         <VStack style={{ borderTop: '1px solid lightgray' }} paddingBlock={'space-16 space-0'}>
           {children}

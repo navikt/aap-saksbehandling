@@ -68,7 +68,7 @@ const HelseinstitusjonDetaljer = ({ innhold, fom, erReduksjon }: DetaljerProps) 
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
 type Periode = AvklaringsbehovVurdering['vurderinger'][number];
@@ -80,9 +80,9 @@ const oppholdNøkkel = ({ innhold }: Periode): string => {
 };
 
 /** Samler periodene per opphold under én overskrift med institusjon og oppholdsdato. */
-export const HelseinstitusjonOppsummering = ({ kort }: Props) => {
+export const HelseinstitusjonOppsummering = ({ avklaringsbehovVurdering }: Props) => {
   const perOpphold = new Map<string, Periode[]>();
-  for (const periode of kort.vurderinger) {
+  for (const periode of avklaringsbehovVurdering.vurderinger) {
     const nøkkel = oppholdNøkkel(periode);
     perOpphold.set(nøkkel, [...(perOpphold.get(nøkkel) ?? []), periode]);
   }
@@ -97,7 +97,7 @@ export const HelseinstitusjonOppsummering = ({ kort }: Props) => {
               <OppholdInfo opphold={førsteInnhold.opphold} />
             )}
             <PerioderMedTidligereVurderinger
-              kort={kort}
+              avklaringsbehovVurdering={avklaringsbehovVurdering}
               perioder={perioder}
               visInnhold={(innhold, { fom, status }) =>
                 innhold.type === 'HelseinstitusjonInnhold' ? (

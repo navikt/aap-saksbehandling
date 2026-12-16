@@ -64,13 +64,13 @@ const EtableringEgenVirksomhetDetaljer = ({ innhold, fom }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const EtableringEgenVirksomhetOppsummering = ({ kort }: Props) => (
+export const EtableringEgenVirksomhetOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'EtableringEgenVirksomhetInnhold' ? (
         <EtableringEgenVirksomhetDetaljer innhold={innhold} fom={meta.fom} />
