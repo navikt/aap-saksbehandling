@@ -137,7 +137,7 @@ export const VurderSøknadUtenlandsopphold = ({
     <TextAreaWrapper
       name="begrunnelse"
       control={form.control}
-      label={'Individuell begrunnelse'}
+      label={utfall === 'SKAL_IKKE_VURDERES' ? 'Skriv en begrunnelse' : 'Individuell begrunnelse'}
       description={utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
@@ -315,7 +315,7 @@ const utledKnappTekst = (
     return 'Send vedtak om avslag';
   }
 
-  return 'Bekreft';
+  return 'Lagre og avslutt';
 };
 
 const utledDialogtekst = (

@@ -296,7 +296,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     );
 
     await velgUtfall('Skal ikke vurderes (brukeren får ikke brev)');
-    await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Ingenting å endre');
+    await user.type(screen.getByRole('textbox', { name: 'Skriv en begrunnelse' }), 'Ingenting å endre');
     await send();
 
     expect(capturedRequest).toMatchObject({
