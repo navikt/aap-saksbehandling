@@ -5,14 +5,14 @@ import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/
 import type { AvklaringsbehovVurdering } from 'lib/types/vilkaarsoppsummering';
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
 /** Standardvisning for behovskoder uten egen innholdsvisning: begrunnelsen vises som tekst. */
-export const TekstOppsummering = ({ kort }: Props) => (
+export const TekstOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) => <Begrunnelse innhold={innhold} />}
   />
 );

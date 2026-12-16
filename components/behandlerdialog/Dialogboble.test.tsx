@@ -1,8 +1,7 @@
 import { render, screen } from 'lib/test/CustomRender';
 import { describe, expect, it } from 'vitest';
-
-import { Melding } from './Melding';
-import { MeldingDto } from 'lib/types/types';
+import { MeldingDto } from 'lib/types/behandlerdialog';
+import { Dialogboble } from 'components/behandlerdialog/Dialogboble';
 
 describe('viser riktig tekst (og ikon) for de forskjellige statusene', () => {
   const melding: MeldingDto = {
@@ -26,7 +25,7 @@ describe('viser riktig tekst (og ikon) for de forskjellige statusene', () => {
     { status: undefined, expectedText: 'Sender ...', expectedIcon: null },
   ] as const)('renders "$expectedText" for status $status', ({ status, expectedText, expectedIcon }) => {
     render(
-      <Melding
+      <Dialogboble
         melding={{ ...melding, meldingStatus: status }}
         dokumentInfoIdListe={[]}
         behandlingsreferanse="456"

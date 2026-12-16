@@ -41,13 +41,13 @@ const SykestipendDetaljer = ({ innhold }: { innhold: SykestipendInnhold }) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const SykestipendOppsummering = ({ kort }: Props) => (
+export const SykestipendOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'SykestipendInnhold' ? (
         <SykestipendDetaljer innhold={innhold} />

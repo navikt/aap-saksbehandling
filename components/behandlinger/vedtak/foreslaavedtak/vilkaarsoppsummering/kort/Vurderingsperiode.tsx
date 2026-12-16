@@ -11,7 +11,7 @@ import type { AvklaringsbehovVurdering, PeriodeVurdering } from 'lib/types/vilka
 
 interface Props {
   /** Ikke i bruk ennå, beholdt for fremtidig bruk. */
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
   periode: PeriodeVurdering;
   children: ReactNode;
 }

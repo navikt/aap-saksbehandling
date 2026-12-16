@@ -5,13 +5,14 @@ import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook';
 import { KravTabell } from 'components/behandlinger/krav/kravtabell/KravTabell';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { VStack } from '@navikt/ds-react';
+import { BodyShort, VStack } from '@navikt/ds-react';
 import {
   byggInitiellMigrertKravVurdering,
   byggInitielleVurderinger,
   byggKravVurderingerFraSkjema,
   byggMigrertKravLøsningFraSkjema,
   finnKravVurderingByReferanse,
+  finnMottattTidspunkt,
   finnMigrertKrav,
   finnSøknadUtenKravByReferanse,
   getKravVurderingerForSøknad,
@@ -31,6 +32,7 @@ import { SubmitEventHandler, useState } from 'react';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { MigrerteKravTabell } from 'components/behandlinger/krav/kravtabell/MigrerteKravTabell';
 import { useFeatureFlag } from 'context/UnleashContext';
+import { Alert } from 'components/alert/Alert';
 
 interface Props {
   grunnlag: KravGrunnlag;
@@ -83,6 +85,7 @@ export const VurderKrav = ({
     useLøsAvklaringsbehov('KRAV');
 
   const valgteKrav = useWatch({ control, name: 'valgteKrav' }) ?? [];
+  const visBegrensningInfo = kravManuellVurderingErEnablet && grunnlag.harFlereIkkeAvslåtteKrav;
   const harKravForSøknad =
     grunnlag.søknader.length +
       grunnlag.søknaderUtenKravvurdering.length +
@@ -169,6 +172,7 @@ export const VurderKrav = ({
       <VStack gap={'space-16'}>
         <FormProvider {...form}>
           <VStack gap="space-16">
+            {visBegrensningInfo && <BegrensningInfo />}
             {migrertKrav && (
               <MigrerteKravTabell
                 migrertKrav={migrertKrav}
@@ -194,7 +198,11 @@ export const VurderKrav = ({
                 return (
                   <KravBoks
                     key={referanse}
-                    innhold={krav ? { kilde: 'EKSISTERENDE', krav } : { kilde: 'NY_SØKNAD', søknad: søknad! }}
+                    innhold={
+                      krav
+                        ? { kilde: 'EKSISTERENDE', krav, mottattTidspunkt: finnMottattTidspunkt(grunnlag, krav) }
+                        : { kilde: 'NY_SØKNAD', søknad: søknad! }
+                    }
                     erVedtatt={erVedtatt}
                     onLukk={() => lukkKrav(referanse)}
                   />
@@ -206,3 +214,12 @@ export const VurderKrav = ({
     </VilkårskortMedFormOgMellomlagring>
   );
 };
+
+const BegrensningInfo = () => (
+  <Alert variant={'info'}>
+    <BodyShort size={'small'}>
+      Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato. De andre
+      kravene må få avslag i steget for § 11-27. Du kan fortsette her.
+    </BodyShort>
+  </Alert>
+);

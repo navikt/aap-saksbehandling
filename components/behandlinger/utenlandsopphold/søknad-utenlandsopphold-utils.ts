@@ -115,10 +115,10 @@ export function validerUtfall(form: SøknadUtenlandsoppholdForm): string | undef
     return 'Du må registrere minst ett godkjent opphold';
   }
   if (form.utfall === 'UNDERKJENT' && form.underkjente.length === 0) {
-    return 'Du må registrere minst ett ikke-godkjent opphold';
+    return 'Du må registrere minst ett avslått opphold';
   }
   if (form.utfall === 'DELVIS_GODKJENT' && (form.godkjente.length === 0 || form.underkjente.length === 0)) {
-    return 'Ved delvis godkjenning må du registrere minst ett godkjent og ett ikke-godkjent opphold';
+    return 'Ved delvis godkjenning må du registrere minst ett godkjent og ett avslått opphold';
   }
 }
 
@@ -155,8 +155,8 @@ export function medStandardverdier(form: Partial<SøknadUtenlandsoppholdForm>): 
   return {
     årsak: form.årsak,
     utfall: form.utfall === 'ENDRET' ? undefined : form.utfall,
-    godkjente: form.godkjente ?? [],
-    underkjente: form.underkjente ?? [],
+    godkjente: form.godkjente && form.godkjente.length > 0 ? form.godkjente : [{ land: '', fom: '', tom: '' }],
+    underkjente: form.underkjente && form.underkjente.length > 0 ? form.underkjente : [{ land: '', fom: '', tom: '' }],
     endringer: form.endringer ?? [],
     begrunnelse: form.begrunnelse ?? '',
   };
@@ -219,8 +219,14 @@ export function mapGrunnlagTilForm(grunnlag: SøknadOmUtenlandsoppholdGrunnlag):
   return {
     årsak: grunnlag.kanEndreVedtatte && utfall ? 'NYTT' : undefined,
     utfall,
-    godkjente: grunnlag.nyeGodkjente.map(tilFeltFraBackend),
-    underkjente: grunnlag.nyeUnderkjente.map(tilFeltFraBackend),
+    godkjente:
+      grunnlag.nyeGodkjente.length > 0
+        ? grunnlag.nyeGodkjente.map(tilFeltFraBackend)
+        : [{ land: '', fom: '', tom: '' }],
+    underkjente:
+      grunnlag.nyeUnderkjente.length > 0
+        ? grunnlag.nyeUnderkjente.map(tilFeltFraBackend)
+        : [{ land: '', fom: '', tom: '' }],
     endringer: [],
     begrunnelse,
   };

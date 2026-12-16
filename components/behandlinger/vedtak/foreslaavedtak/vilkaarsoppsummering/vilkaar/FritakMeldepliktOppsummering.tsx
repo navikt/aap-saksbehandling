@@ -25,13 +25,13 @@ const FritakMeldepliktDetaljer = ({ innhold, fom }: DetaljerProps) => (
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const FritakMeldepliktOppsummering = ({ kort }: Props) => (
+export const FritakMeldepliktOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold, meta) =>
       innhold.type === 'FritakMeldepliktInnhold' ? (
         <FritakMeldepliktDetaljer innhold={innhold} fom={meta.fom} />

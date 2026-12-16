@@ -1,14 +1,13 @@
 import { CheckmarkHeavyIcon, ExclamationmarkTriangleIcon, PaperclipIcon } from '@navikt/aksel-icons';
 import { BodyShort, Box, Button, Detail, HStack, InlineMessage, Label, Link, VStack } from '@navikt/ds-react';
 import { formatDatoMedMånedsnavn } from 'lib/utils/date';
-import { DokumentInfoDto, MeldingDto } from 'lib/types/types';
-import styles from './Melding.module.css';
 import { useState } from 'react';
 import { useSendPåminnelsePåDialogmelding } from 'hooks/FetchHook';
 import { Alert } from 'components/alert/Alert';
-import { useFeatureFlag } from 'context/UnleashContext';
 import { loggUmamiBehandlerdialogKlikk } from 'lib/utils/umami/behandlerdialog';
-import { BekreftManuellPåminnelseDialog } from 'components/dialogmedbehandler/BekreftManuellPåminnelseDialog';
+import { BekreftManuellPåminnelseDialog } from 'components/behandlerdialog/BekreftManuellPåminnelseDialog';
+import { DokumentInfoDto, MeldingDto } from 'lib/types/behandlerdialog';
+import styles from 'components/behandlerdialog/Dialogboble.module.css';
 
 interface Props {
   melding: MeldingDto;
@@ -17,7 +16,7 @@ interface Props {
   refetchDialogmeldinger: () => Promise<unknown>;
 }
 
-export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, refetchDialogmeldinger }: Props) => {
+export const Dialogboble = ({ melding, dokumentInfoIdListe, behandlingsreferanse, refetchDialogmeldinger }: Props) => {
   const {
     innkommendeUtgående,
     dokumentasjonsType,
@@ -34,7 +33,6 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, re
   const avsenderMottakerNavn =
     innkommendeUtgående === 'INNKOMMENDE' ? meldingFraNavn : (bestillerNavn ?? bestillerNavIdent ?? 'Nav');
 
-  const viseKnappManuellPåminnelse = useFeatureFlag('KnappForManuellPaaminnelse');
   const [påminnelseSendt, settPåminnelseSendt] = useState(false);
   const [erDialogÅpen, settErDialogÅpen] = useState(false);
   const { sendPåminnelsePåDialogmelding, error } = useSendPåminnelsePåDialogmelding();
@@ -62,12 +60,12 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, re
       <Box
         className={
           innkommendeUtgående === 'INNKOMMENDE'
-            ? styles.meldingboksInnkommende
-            : `${styles.meldingboksUtgående} ${status === 'FEILET' && styles.meldingboksFeilet}`
+            ? styles.dialogbobleInnkommende
+            : `${styles.dialogbobleUtgående} ${status === 'FEILET' && styles.dialogbobleFeilet}`
         }
       >
         <VStack gap={'space-8'}>
-          <VStack>
+          <VStack gap={'space-4'}>
             {innkommendeUtgående === 'UTGÅENDE' && <Detail>{`Til ${meldingFraNavn}`}</Detail>}
             <Label size={'small'}>{mapDokumentasjonTypeTilTekst(dokumentasjonsType)}</Label>
             <BodyShort size={'small'}>{tekst}</BodyShort>
@@ -90,7 +88,7 @@ export const Melding = ({ melding, dokumentInfoIdListe, behandlingsreferanse, re
               ))}
             </Box>
           )}
-          {viseKnappManuellPåminnelse && innkommendeUtgående === 'UTGÅENDE' && dokumentasjonsType === 'L40' && (
+          {innkommendeUtgående === 'UTGÅENDE' && dokumentasjonsType === 'L40' && (
             <HStack gap={'space-8'} justify="start">
               {kanSendePåminnelse && meldingFraNavn && (
                 <Button size={'small'} variant={'tertiary'} onClick={() => settErDialogÅpen(true)}>

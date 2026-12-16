@@ -39,13 +39,13 @@ const SamordningArbeidsgiverDetaljer = ({ innhold }: { innhold: SamordningArbeid
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const SamordningArbeidsgiverOppsummering = ({ kort }: Props) => (
+export const SamordningArbeidsgiverOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'SamordningArbeidsgiverInnhold' ? (
         <SamordningArbeidsgiverDetaljer innhold={innhold} />

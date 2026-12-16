@@ -38,12 +38,7 @@ it('viser fullført oppgave for dokumenthåndtering', () => {
 it('viser samtykke som neste handling etter journalføring og åpner riktig behandling', async () => {
   const user = userEvent.setup();
   render(
-    <FullførtOppgaveModal
-      typeBehandling="Journalføring"
-      nesteBehandlingId="under18"
-      nesteTypeBehandling="Under18"
-      nesteAktivtSteg="AVKLAR_UNDER18_SAMTYKKE"
-    />
+    <FullførtOppgaveModal typeBehandling="Journalføring" nesteBehandlingId="under18" nesteTypeBehandling="Under18" />
   );
 
   const dialog = screen.getByRole('dialog', { name: 'Dokumentet er journalført' });
@@ -59,28 +54,6 @@ it('viser samtykke som neste handling etter journalføring og åpner riktig beha
 
   expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/under18');
   expect(dialog).toBeVisible();
-});
-
-it('viser søknadsavklaring uten samtykketekst når neste steg er AVKLAR_UNDER18', async () => {
-  const user = userEvent.setup();
-  render(
-    <FullførtOppgaveModal
-      typeBehandling="Journalføring"
-      nesteBehandlingId="under18"
-      nesteTypeBehandling="Under18"
-      nesteAktivtSteg="AVKLAR_UNDER18"
-    />
-  );
-
-  expect(screen.getByRole('dialog')).toHaveAccessibleDescription(
-    'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å avklare søknaden.'
-  );
-  expect(screen.queryByRole('button', { name: 'Vurder samtykke' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Start digitalisering av dokumentet' })).not.toBeInTheDocument();
-
-  await user.click(screen.getByRole('button', { name: 'Avklar søknaden' }));
-
-  expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/under18');
 });
 
 it('går tilbake til oppgavelisten når oppgaven er fullført', async () => {
@@ -127,6 +100,26 @@ it('åpner dokumentbehandlingen som ble opprettet etter Under18-vurderingen', as
   expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/opprettet-dokumentbehandling');
 });
 
+it('viser godkjent samtykke og åpner digitalisering av søknaden', async () => {
+  const user = userEvent.setup();
+  render(
+    <FullførtOppgaveModal
+      typeBehandling="Under18"
+      nesteBehandlingId={null}
+      samtykkeGodkjent
+      opprettedeDokumentbehandlinger={[{ referanse: 'opprettet-dokumentbehandling', journalpostId: 10 }]}
+    />
+  );
+
+  expect(screen.getByRole('dialog', { name: 'Samtykke er godkjent' })).toHaveAccessibleDescription(
+    'Samtykke er godkjent og det har blitt opprettet en ny oppgave for å digitalisere søknaden. Start digitalisering for å fullføre hele dokumenthåndteringen.'
+  );
+
+  await user.click(screen.getByRole('button', { name: /Digital/ }));
+
+  expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/opprettet-dokumentbehandling');
+});
+
 it.each([
   { journalpostId: 10, referanse: 'dokumentbehandling-1' },
   { journalpostId: 11, referanse: 'dokumentbehandling-2' },
@@ -138,6 +131,7 @@ it.each([
       <FullførtOppgaveModal
         typeBehandling="Under18"
         nesteBehandlingId={null}
+        samtykkeGodkjent
         opprettedeDokumentbehandlinger={[
           { referanse: 'dokumentbehandling-1', journalpostId: 10 },
           { referanse: 'dokumentbehandling-2', journalpostId: 11 },
@@ -145,6 +139,9 @@ it.each([
       />
     );
 
+    expect(screen.getByRole('dialog', { name: 'Samtykke er godkjent' })).toHaveAccessibleDescription(
+      /nye oppgaver for å digitalisere søknadene/
+    );
     await user.click(screen.getByRole('button', { name: `Gå til behandling for journalpost ${journalpostId}` }));
 
     expect(push).toHaveBeenCalledExactlyOnceWith(`/postmottak/${referanse}`);

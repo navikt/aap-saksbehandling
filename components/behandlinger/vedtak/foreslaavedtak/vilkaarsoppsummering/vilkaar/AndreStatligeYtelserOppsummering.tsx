@@ -44,13 +44,13 @@ const AndreStatligeYtelserDetaljer = ({ innhold }: { innhold: AndreStatligeYtels
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const AndreStatligeYtelserOppsummering = ({ kort }: Props) => (
+export const AndreStatligeYtelserOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       innhold.type === 'AndreStatligeYtelserInnhold' ? (
         <AndreStatligeYtelserDetaljer innhold={innhold} />

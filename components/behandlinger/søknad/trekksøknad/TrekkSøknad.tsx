@@ -3,13 +3,7 @@
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
 import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook';
-import {
-  MeldingDto,
-  MellomlagretVurdering,
-  TrukketSøknadGrunnlag,
-  TrukketSøknadVurdering,
-  VurderingerMeta,
-} from 'lib/types/types';
+import { MellomlagretVurdering, TrukketSøknadGrunnlag, TrukketSøknadVurdering, VurderingerMeta } from 'lib/types/types';
 import { Behovstype, getJaNeiEllerUndefined, JaEllerNei, JaEllerNeiOptions } from 'lib/utils/form';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
 import { SubmitEventHandler } from 'react';
@@ -22,6 +16,7 @@ import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov
 import { Alert } from 'components/alert/Alert';
 import { BodyShort, InfoCard } from '@navikt/ds-react';
 import { LightBulbIcon } from '@navikt/aksel-icons';
+import { MeldingDto } from 'lib/types/behandlerdialog';
 
 interface Props {
   grunnlag: TrukketSøknadGrunnlag;

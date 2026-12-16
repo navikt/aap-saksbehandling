@@ -1,4 +1,4 @@
-.meldingboksInnkommende {
+.dialogbobleInnkommende {
   background: var(--ax-bg-neutral-soft);
   border-radius: var(--ax-space-16) var(--ax-space-16) var(--ax-space-16) 0;
   padding: var(--ax-space-12) var(--ax-space-16);
@@ -6,7 +6,7 @@
   width: 90%;
 }
 
-.meldingboksUtgående {
+.dialogbobleUtgående {
   background: var(--ax-bg-accent-moderate);
   border-radius: var(--ax-space-16) var(--ax-space-16) 0 var(--ax-space-16);
   padding: var(--ax-space-12) var(--ax-space-16);
@@ -14,7 +14,7 @@
   width: 90%;
 }
 
-.meldingboksFeilet {
+.dialogbobleFeilet {
   background: var(--ax-bg-danger-moderate);
 }
 

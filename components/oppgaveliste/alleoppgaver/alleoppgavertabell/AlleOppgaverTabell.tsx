@@ -1,5 +1,4 @@
 import { BodyShort, Checkbox, CopyButton, Link as AkselLink, Table, Tooltip } from '@navikt/ds-react';
-import { useFeatureFlag } from 'context/UnleashContext';
 import { ScopedBackendSortState } from 'hooks/oppgave/BackendSorteringHook';
 import { AktivKø } from 'hooks/oppgave/aktivkøHook';
 import { OppgaveMedKontekst, SortBy } from 'lib/types/oppgaveTypes';
@@ -10,7 +9,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
-import { isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
+import { erArenaOppgave, isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
 import { formaterTilNok } from 'lib/utils/string';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
 import Link from 'next/link';
@@ -47,8 +46,6 @@ export const AlleOppgaverTabell = ({
   visBeløpKolonne,
   erNySakEtterOpphørKø,
 }: Props) => {
-  const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
-  const visMaksdatoSykepengerKolonne = visMaksdatoSykepenger && !erNySakEtterOpphørKø;
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
 
   const toggleValgtRad = (oppgaveId: number) => {
@@ -102,7 +99,7 @@ export const AlleOppgaverTabell = ({
             <Table.ColumnHeader sortKey={'OPPRETTET_TIDSPUNKT'} sortable={true}>
               Oppg. opprettet
             </Table.ColumnHeader>
-            {visMaksdatoSykepengerKolonne && (
+            {!erNySakEtterOpphørKø && (
               <Table.ColumnHeader sortKey={'MAKSDATO_SP'} sortable={true}>
                 Maksdato SP
               </Table.ColumnHeader>
@@ -148,7 +145,7 @@ export const AlleOppgaverTabell = ({
                   </Checkbox>
                 </Table.DataCell>
                 <Table.DataCell textSize={'small'}>
-                  {oppgave.behandlingskontekst.saksnummer ? (
+                  {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
                     <AkselLink
                       as={Link}
                       prefetch={false}
@@ -157,7 +154,7 @@ export const AlleOppgaverTabell = ({
                       {oppgave.behandlingskontekst.saksnummer}
                     </AkselLink>
                   ) : (
-                    <span>{oppgave.behandlingskontekst.journalpostId}</span>
+                    <span>{oppgave.behandlingskontekst.saksnummer ?? oppgave.behandlingskontekst.journalpostId}</span>
                   )}
                 </Table.DataCell>
                 <Table.DataCell textSize={'small'}>
@@ -206,7 +203,7 @@ export const AlleOppgaverTabell = ({
                 <Table.DataCell textSize={'small'}>
                   {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
                 </Table.DataCell>
-                {visMaksdatoSykepengerKolonne && (
+                {!erNySakEtterOpphørKø && (
                   <Table.DataCell textSize={'small'}>
                     {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
                   </Table.DataCell>

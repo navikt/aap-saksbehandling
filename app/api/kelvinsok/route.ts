@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { søkPåSak } from 'lib/services/saksbehandlingservice/saksbehandlingService';
 import { SøkPåSakInfo } from 'lib/types/types';
 import { oppgaveTekstSøk } from 'lib/services/oppgaveservice/oppgaveservice';
-import { MarkeringType } from 'lib/types/oppgaveTypes';
+import { MarkeringType, SøkResponse } from 'lib/types/oppgaveTypes';
 import { logError } from 'lib/serverutlis/logger';
 import { isSuccess } from 'lib/utils/api';
 import { mapBehovskodeTilBehovstype } from 'lib/utils/oversettelser';
@@ -123,7 +123,9 @@ async function utledSøkeresultat(søketekst: string, brukerinformasjon?: Bruker
   };
 }
 
-function formaterOppgave(behandlingstype: string, avklaringsbehovKode: string) {
+type Behandlingstype = SøkResponse['oppgaver'][number]['behandlingskontekst']['behandlingstype'];
+
+function formaterOppgave(behandlingstype: Behandlingstype, avklaringsbehovKode: string) {
   const formatertBehandlingstype =
     behandlingstype == 'DOKUMENT_HÅNDTERING' ? 'Dokumenthåndtering' : capitalize(behandlingstype).replaceAll('_', ' ');
 

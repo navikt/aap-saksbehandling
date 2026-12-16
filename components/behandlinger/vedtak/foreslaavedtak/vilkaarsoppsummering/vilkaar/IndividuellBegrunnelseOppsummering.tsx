@@ -24,18 +24,18 @@ const IndividuellBegrunnelseDetaljer = ({
 );
 
 interface Props {
-  kort: AvklaringsbehovVurdering;
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
 }
 
-export const IndividuellBegrunnelseOppsummering = ({ kort }: Props) => (
+export const IndividuellBegrunnelseOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
-    kort={kort}
-    perioder={kort.vurderinger}
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
     visInnhold={(innhold) =>
       'begrunnelse' in innhold ? (
         <IndividuellBegrunnelseDetaljer
           begrunnelse={innhold.begrunnelse}
-          foreløpigBehandlingsutfall={kort.foreløpigBehandlingsutfall}
+          foreløpigBehandlingsutfall={avklaringsbehovVurdering.foreløpigBehandlingsutfall}
         />
       ) : (
         <Begrunnelse innhold={innhold} />
