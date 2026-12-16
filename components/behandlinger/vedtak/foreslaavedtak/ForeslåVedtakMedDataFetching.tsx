@@ -21,19 +21,17 @@ export const ForeslåVedtakMedDataFetching = async ({ behandlingVersjon, behandl
   const visRettighetsperiodeOverskrift = unleashService.isEnabled('VedtaksperiodeBeslutter');
 
   return (
-    <VStack gap="space-20">
-      <VStack gap="space-8">
-        {visRettighetsperiodeOverskrift && (
-          <Heading level="2" size="medium">
-            Rettighetsperiode
-          </Heading>
-        )}
-        <ForeslåVedtak
-          behandlingVersjon={behandlingVersjon}
-          readOnly={readonly || !grunnlag.data.harTilgangTilÅSaksbehandle}
-          grunnlag={grunnlag.data}
-        />
-      </VStack>
+    <VStack gap="space-8">
+      {visRettighetsperiodeOverskrift && (
+        <Heading level="2" size="medium">
+          Rettighetsperiode
+        </Heading>
+      )}
+      <ForeslåVedtak
+        behandlingVersjon={behandlingVersjon}
+        readOnly={readonly || !grunnlag.data.harTilgangTilÅSaksbehandle}
+        grunnlag={grunnlag.data}
+      />
     </VStack>
   );
 };

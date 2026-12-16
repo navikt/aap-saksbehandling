@@ -12,10 +12,6 @@
   border: 1px solid var(--ax-border-neutral-subtle);
 }
 
-:is(.vilkårsKortNAV, .vilkårsKortNAY):last-of-type {
-  margin-bottom: var(--ax-space-72);
-}
-
 .header,
 .content {
   border: none;
