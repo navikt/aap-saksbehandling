@@ -2,7 +2,6 @@
 
 import { BodyShort, Box, Checkbox, ErrorMessage, Heading, HStack, Label, Radio, VStack } from '@navikt/ds-react';
 import { ComboboxWrapper } from 'components/form/comboboxwrapper/ComboboxWrapper';
-import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrapper';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { alleLandUtenNorge } from 'lib/utils/countries';
 import { validerDato } from 'lib/validation/dateValidation';
@@ -89,22 +88,23 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
           <Box
             key={field.id}
             as="section"
-            aria-label={`Endre tidligere utenlandsopphold ${index + 1}`}
+            aria-label={`Endre tidligere opphold ${index + 1}`}
             background={endringer[index].resultat === 'GODKJENT' && beholdes() ? 'success-soft' : 'danger-soft'}
             borderRadius="12"
             padding="space-16"
           >
             <VStack gap="space-16">
               <HStack gap="space-8">
-                <PencilFillIcon />
+                <PencilFillIcon fontSize={'1.5rem'} aria-hidden />
                 <VStack gap="space-4">
                   <Heading level="3" size="xsmall">
-                    Endre tidligere utenlandsopphold
+                    Endre tidligere opphold
                   </Heading>
                   {opprinnelig && (
                     <BodyShort size="small">
-                      Vedtatt: {landnavn(opprinnelig.opphold.land)},{' '}
-                      {visPeriode(tilPeriodeFraBackend(opprinnelig.opphold))}
+                      Tidligere vedtak: {landnavn(opprinnelig.opphold.land)}{' '}
+                      {visPeriode(tilPeriodeFraBackend(opprinnelig.opphold))},{' '}
+                      {opprinnelig.godkjent ? 'innvilget' : 'avslag'}
                     </BodyShort>
                   )}
                 </VStack>
@@ -114,7 +114,7 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
                   <ComboboxWrapper
                     name={`endringer.${index}.land`}
                     control={control}
-                    label="Land"
+                    label="I hvilket land søker bruker om opphold?"
                     options={alleLandUtenNorge}
                     rules={{ validate: (value) => (beholdes() && !value ? 'Du må velge et land' : undefined) }}
                     readOnly={readOnly}
@@ -157,6 +157,7 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
                   </RadioGroupWrapper>
                 </>
               )}
+              <Box borderWidth="0 0 1 0" borderColor="neutral-subtleA" />
               <Controller
                 name={`endringer.${index}.slett`}
                 control={control}
