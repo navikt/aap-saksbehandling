@@ -40,6 +40,14 @@ export default defineConfig({
           include: ['**/*.test.tsx', 'hooks/**/*.test.ts', ...domExceptions],
           exclude: configDefaults.exclude,
           setupFiles: ['vitestSetup.ts'],
+          deps: {
+            optimizer: {
+              client: {
+                enabled: true,
+                include: ['@navikt/ds-react', '@navikt/aksel-icons', 'date-fns', 'date-fns/locale'],
+              },
+            },
+          },
         },
       },
     ],
