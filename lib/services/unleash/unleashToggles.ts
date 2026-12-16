@@ -1,5 +1,6 @@
 export const FLAGS = [
   'BrevUtsendingsinfo',
+  'BrevOversikt',
   'ArenasakerLenkeTilVisninsklient',
   'KravSteg',
   'KravManuellVurdering',
@@ -22,6 +23,7 @@ export type Flags = Record<FlagNames, boolean>;
 
 export const mockedFlags: Flags = {
   BrevUtsendingsinfo: true,
+  BrevOversikt: true,
   ArenasakerLenkeTilVisninsklient: true,
   KravSteg: true,
   KravManuellVurdering: true,
