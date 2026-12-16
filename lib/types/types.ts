@@ -1,5 +1,6 @@
 import { components, paths } from './schema';
 import type { RequestBody, ResponseBody } from './openapi';
+import type { StegType as PostmottakStegType } from './postmottakTypes';
 
 export type OppdaterMottakereRequest = RequestOfPut<'/api/brev/{brevbestillingReferanse}/oppdater-mottakere'>;
 
@@ -128,6 +129,7 @@ export type KanDistribuereBrevV2Request = components['schemas']['no.nav.aap.brev
 export type KanDistribuereBrevResponse = components['schemas']['no.nav.aap.brev.kontrakt.KanDistribuereBrevReponse'];
 export type Signatur = components['schemas']['no.nav.aap.brev.kontrakt.Signatur'];
 export type Mottaker = components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.BrevGrunnlag.Brev.Mottaker'];
+export type ForenkletBrevbestillingResponse = components['schemas']['no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse'];
 export type SamordningTjenestePensjonGrunnlag =
   ResponseOfGet<'/api/behandling/{referanse}/grunnlag/samordning/tjenestepensjon'>;
 export type SamordningGraderingGrunnlag = ResponseOfGet<'/api/behandling/{referanse}/grunnlag/samordning'>;
@@ -324,6 +326,8 @@ export type Vilkår = components['schemas']['no.nav.aap.behandlingsflyt.flyt.Vil
 export type Avklaringsbehov = components['schemas']['no.nav.aap.behandlingsflyt.flyt.AvklaringsbehovDTO'];
 
 export type StegType = components['schemas']['no.nav.aap.behandlingsflyt.flyt.FlytSteg']['stegType'];
+
+export type StegTypeBeggeSteder = StegType | PostmottakStegType;
 
 export type StegGruppe = components['schemas']['no.nav.aap.behandlingsflyt.flyt.FlytGruppe']['stegGruppe'];
 

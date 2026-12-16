@@ -49,8 +49,8 @@ export const StegKolonne = async ({ aktivGruppe, behandlingsreferanse }: Props) 
           <FullførtOppgaveModal
             nesteBehandlingId={nesteBehandlingId}
             nesteTypeBehandling={nesteFlyt?.data.visning.typeBehandling}
-            nesteAktivtSteg={nesteFlyt?.data.aktivtSteg}
             typeBehandling={typeBehandling}
+            samtykkeGodkjent={under18Grunnlag?.data.samtykkevurdering?.beggeForeldreSamtykket}
             opprettedeDokumentbehandlinger={opprettedeDokumentbehandlinger}
           />
         </>

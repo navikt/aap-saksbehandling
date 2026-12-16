@@ -74,7 +74,9 @@ describe('AvklarTema', () => {
     });
 
     expect(
-      screen.getByText('Svarer du ja, opprettes en under 18-behandling for søknaden etter journalføring.')
+      screen.getByText(
+        'Svarer du «Ja», opprettes oppgaven «Samtykke for barn under 18 år». I oppgaven skal du vurdere samtykke fra den eller de med foreldreansvar.'
+      )
     ).toBeVisible();
   });
 
@@ -84,9 +86,7 @@ describe('AvklarTema', () => {
     });
 
     expect(
-      screen.getByText(
-        'Svarer du ja, legges denne journalposten til i den åpne under 18-behandlingen etter journalføring.'
-      )
+      screen.getByText('Svarer du «Ja», legges dokumentet til i behandlingen «Samtykke for barn under 18 år».')
     ).toBeVisible();
   });
 

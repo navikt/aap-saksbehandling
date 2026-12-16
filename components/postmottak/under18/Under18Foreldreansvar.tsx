@@ -56,8 +56,6 @@ export function Under18Foreldreansvar({ foreldreansvar }: { foreldreansvar: Fore
     isLoading,
   } = useSWR(harPostnummer ? '/api/kodeverk/postnummer' : null, clientHentPostnummer, { revalidateOnFocus: false });
   const postnummerKodeverk = isSuccess(postnummerResponse) ? postnummerResponse.data : undefined;
-  const felles = foreldreansvar.some(({ ansvar }) => ansvar === 'felles');
-  const alene = foreldreansvar.length === 1 && ['mor', 'far', 'medmor'].includes(foreldreansvar[0].ansvar ?? '');
   return (
     <Box
       maxWidth="30rem"
@@ -68,7 +66,7 @@ export function Under18Foreldreansvar({ foreldreansvar }: { foreldreansvar: Fore
       padding="space-16"
     >
       <VStack gap="space-4">
-        <Label>{felles ? 'Felles foreldreansvar' : alene ? 'Foreldreansvar alene' : 'Foreldreansvar'}</Label>
+        <Label>Foreldreansvar</Label>
         {isLoading && (
           <BodyShort size="small" role="status">
             Henter poststeder …
@@ -77,15 +75,8 @@ export function Under18Foreldreansvar({ foreldreansvar }: { foreldreansvar: Fore
         {harPostnummer && (error || isError(postnummerResponse)) && (
           <Alert variant="warning">Kunne ikke hente poststeder. Prøv å laste siden på nytt.</Alert>
         )}
-        {felles && (
-          <BodyShort size="small">Foreldrene har felles foreldreansvar og begge må signere samtykkeskjema.</BodyShort>
-        )}
-        {alene && (
-          <BodyShort size="small">
-            En av foreldrene har foreldreansvaret alene, og derfor trenger bare den med foreldreansvar å signere
-            samtykkeskjema.
-          </BodyShort>
-        )}
+
+        <BodyShort size="small">Alle med foreldreansvar må signere samtykkeskjema:</BodyShort>
         {foreldreansvar.length === 0 && (
           <BodyShort size="small">Ingen opplysninger om foreldreansvar er registrert.</BodyShort>
         )}

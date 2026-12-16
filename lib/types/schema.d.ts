@@ -4672,6 +4672,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/brev/sak/{saksnummer}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description saksnummer */
+          saksnummer: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse'][];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/{brevbestillingReferanse}/kan-distribuere-brev': {
     parameters: {
       query?: never;
@@ -17407,6 +17445,52 @@ export interface components {
     'no.nav.aap.brev.kontrakt.BrevdataDto.Valg': {
       id: string;
       key: string;
+    };
+    'no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse': {
+      /** @enum {string} */
+      brevtype:
+        | 'AVSLAG'
+        | 'AVSLAG_11_27'
+        | 'AVSLAG_11_5'
+        | 'AVSLAG_UNDER_17_AAR_9_MAANEDER'
+        | 'BARNETILLEGG_SATS_REGULERING'
+        | 'FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT'
+        | 'FORHÅNDSVARSEL_KLAGE_FORMKRAV'
+        | 'FORVALTNINGSMELDING'
+        | 'FORVALTNINGSMELDING_KANT_I_KANT'
+        | 'INNVILGELSE'
+        | 'KLAGE_AVVIST'
+        | 'KLAGE_MOTTATT'
+        | 'KLAGE_OPPRETTHOLDELSE'
+        | 'KLAGE_TRUKKET'
+        | 'OMGJØRING_VEDTAK_11_9'
+        | 'STANS_AV_YTELSE'
+        | 'VARSEL_OM_BESTILLING'
+        | 'VEDTAK_11_17'
+        | 'VEDTAK_11_18'
+        | 'VEDTAK_11_18_OPPHØR_DELVIS_UFØR'
+        | 'VEDTAK_11_18_OPPHØR_FULL_UFØR'
+        | 'VEDTAK_11_23_SJETTE_LEDD'
+        | 'VEDTAK_11_7'
+        | 'VEDTAK_11_9'
+        | 'VEDTAK_ENDRING'
+        | 'VEDTAK_ENDRING_DODSFALL'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_12'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_26'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_27'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_3'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_11_4'
+        | 'VEDTAK_FORLENGELSE_UNDER_ETT_ÅR_MEDLEMSKAP'
+        | 'VEDTAK_UTVID_VEDTAKSLENGDE';
+      /**
+       * Format: date-time
+       * @example 2025-04-01T12:30:00
+       */
+      opprettet: string;
+      /** Format: uuid */
+      referanse: string;
+      /** @enum {string} */
+      status: 'AVBRUTT' | 'FERDIGSTILT' | 'UNDER_ARBEID';
     };
     'no.nav.aap.brev.kontrakt.Innhold': {
       blokker: components['schemas']['no.nav.aap.brev.kontrakt.Blokk'][];
