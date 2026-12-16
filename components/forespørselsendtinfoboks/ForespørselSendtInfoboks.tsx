@@ -40,14 +40,15 @@ export const ForespørselSendtInfoboks = ({ påminnelseDato, påminnelseAvbrutt 
       }
       dataColor={'meta-purple'}
       tagContent={erPåminnelseSendt ? 'Påminnelse sendt' : 'Forespørsel sendt'}
+      størrelse={'small'}
       popoverContent={
-        <VStack gap={'space-8'} className={styles.boks}>
+        <VStack gap={'space-8'} className={styles.popoverBoks}>
           <Tag
             data-color="meta-purple"
             icon={<FirstAidKitIcon />}
             variant={'moderate'}
             size={'medium'}
-            className={styles.tag}
+            className={styles.popoverHeader}
           >
             <BodyShort size={'small'} weight={'semibold'}>
               {erPåminnelseSendt ? 'Påminnelse sendt til behandler' : 'Forespørsel sendt til behandler'}
