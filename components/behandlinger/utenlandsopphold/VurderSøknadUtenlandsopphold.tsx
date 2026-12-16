@@ -113,7 +113,6 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const bekreftInnsending = () => {
     const data = skjemaTilBekreftelse;
-    console.log(data)
     if (!data) return;
     løsAvklaringsbehov(
       {
@@ -139,7 +138,7 @@ export const VurderSøknadUtenlandsopphold = ({
       name="begrunnelse"
       control={form.control}
       label={'Individuell begrunnelse'}
-      description={'Skriv en begrunnelse til brevet'}
+      description={utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
     />

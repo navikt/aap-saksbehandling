@@ -2,7 +2,6 @@ import { DatePicker, HStack, useRangeDatepicker } from '@navikt/ds-react';
 import { Control, useController } from 'react-hook-form';
 import { formaterDatoForFrontend, parseDatoFraDatePicker } from 'lib/utils/date';
 import { SøknadUtenlandsoppholdForm } from './søknad-utenlandsopphold-utils';
-import { validerDato } from '../../../lib/validation/dateValidation';
 
 type OppholdPeriodeProps = {
   control: Control<SøknadUtenlandsoppholdForm>;
@@ -43,14 +42,14 @@ export function OppholdPeriode({ control, rad, readOnly, validerFom, validerTom 
           label="Fra og med dato"
           readOnly={readOnly}
           error={fom.fieldState.error?.message}
-          size={"small"}
+          size={'small'}
         />
         <DatePicker.Input
           {...toInputProps}
           label="Til og med dato"
           readOnly={readOnly}
           error={tom.fieldState.error?.message}
-          size={"small"}
+          size={'small'}
         />
       </HStack>
     </DatePicker>
