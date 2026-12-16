@@ -36,14 +36,12 @@ export const OvergangUforeTidligereVurdering = ({
           svar={vedtakResultatTekst[brukerHarFåttVedtakOmUføretrygd]}
         />
       )}
-      {/*TODO: Denne ser ikke helt riktig ut. Skal spørsmålet under vises kun når brukerRettPåAAP er false? Og ikke vises når brukerRettPåAAP er false?*/}
-      {brukerRettPåAAP === true ||
-        (brukerRettPåAAP === false && (
-          <SpørsmålOgSvar
-            spørsmål="Har brukeren rett til AAP under behandling av krav om uføretrygd etter § 11-18?"
-            svar={brukerRettPåAAP ? 'Ja' : 'Nei'}
-          />
-        ))}
+      {typeof brukerRettPåAAP === 'boolean' && (
+        <SpørsmålOgSvar
+          spørsmål="Har brukeren rett til AAP under behandling av krav om uføretrygd etter § 11-18?"
+          svar={brukerRettPåAAP ? 'Ja' : 'Nei'}
+        />
+      )}
     </VStack>
   );
 };
