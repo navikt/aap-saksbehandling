@@ -101,7 +101,7 @@ it('viser godkjent samtykke og opprettet dokumentbehandling selv om nesteBehandl
 
   expect(hentUnder18Grunnlag).toHaveBeenCalledExactlyOnceWith('under18');
   expect(screen.getByRole('dialog', { name: 'Samtykke er godkjent' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Digital' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /Digital/ })).toBeVisible();
   expect(screen.queryByRole('button', { name: /Gå til behandling for journalpost/ })).not.toBeInTheDocument();
 });
 

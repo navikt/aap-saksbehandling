@@ -115,7 +115,7 @@ it('viser godkjent samtykke og åpner digitalisering av søknaden', async () => 
     'Samtykke er godkjent og det har blitt opprettet en ny oppgave for å digitalisere søknaden. Start digitalisering for å fullføre hele dokumenthåndteringen.'
   );
 
-  await user.click(screen.getByRole('button', { name: 'Digital' }));
+  await user.click(screen.getByRole('button', { name: /Digital/ }));
 
   expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/opprettet-dokumentbehandling');
 });

@@ -81,7 +81,7 @@ export const FullførtOppgaveModal = ({
               <Button key={referanse} type="button" onClick={() => router.push(`/postmottak/${referanse}`)}>
                 {énDokumentbehandling
                   ? visGodkjentSamtykke
-                    ? 'Digital'
+                    ? 'Digitaliser søknaden'
                     : 'Gå til behandlingen'
                   : `Gå til behandling for journalpost ${journalpostId}`}
               </Button>
