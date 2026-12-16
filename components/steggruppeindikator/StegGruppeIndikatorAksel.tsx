@@ -47,9 +47,14 @@ export const StegGruppeIndikatorAksel = ({ flytRespons, stegGrupperSomSkalVises 
 
 /**
  * Når FATTE_VEDTAK ikke vises som eget steg, hører den til VEDTAK i stegviseren.
+ * Flyter uten VEDTAK-gruppe har ingen gruppe å slå den sammen med.
  */
-function finnAktivGruppeIStegviser(aktivGruppe: string, stegGrupperSomSkalVises: StegGruppe[]): string {
-  if (aktivGruppe === 'FATTE_VEDTAK' && !stegGrupperSomSkalVises.includes('FATTE_VEDTAK')) {
+export function finnAktivGruppeIStegviser(aktivGruppe: string, stegGrupperSomSkalVises: StegGruppe[]): string {
+  if (
+    aktivGruppe === 'FATTE_VEDTAK' &&
+    !stegGrupperSomSkalVises.includes('FATTE_VEDTAK') &&
+    stegGrupperSomSkalVises.includes('VEDTAK')
+  ) {
     return 'VEDTAK';
   }
   return aktivGruppe;

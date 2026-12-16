@@ -4,7 +4,7 @@ import { GruppeSteg } from 'components/gruppesteg/GruppeSteg';
 import { BehandlingFlytOgTilstand } from 'lib/types/types';
 import { BeslutterMedDataFetching } from 'components/behandlinger/vedtak/beslutter/BeslutterMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
-import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
+import { harVedtakGruppe, skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 import { VilkaarsOppsummeringMedDataFetching } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/VilkaarsOppsummeringMedDataFetching';
 
 interface Props {
@@ -16,6 +16,9 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
   const skalViseBeslutter =
     skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
     flyt.aktivtSteg === 'FATTE_VEDTAK';
+
+  // Klage og aktivitetsplikt har ingen VEDTAK-gruppe og dermed ingen foreslå vedtak-visning
+  const skalViseForeslåVedtak = harVedtakGruppe(flyt.flyt);
   const skalViseOppsummmering = unleashService.isEnabled('VilkaarsoppsummeringForeslaaVedtak') && !skalViseBeslutter;
 
   return (
@@ -26,13 +29,15 @@ export const Vedtak = async ({ behandlingsreferanse, flyt }: Props) => {
       visning={flyt.visning}
       aktivtSteg={flyt.aktivtSteg}
     >
-      <StegSuspense>
-        <ForeslåVedtakMedDataFetching
-          behandlingVersjon={flyt.behandlingVersjon}
-          behandlingsreferanse={behandlingsreferanse}
-          readonly={flyt.visning.saksbehandlerReadOnly}
-        />
-      </StegSuspense>
+      {skalViseForeslåVedtak && (
+        <StegSuspense>
+          <ForeslåVedtakMedDataFetching
+            behandlingVersjon={flyt.behandlingVersjon}
+            behandlingsreferanse={behandlingsreferanse}
+            readonly={flyt.visning.saksbehandlerReadOnly}
+          />
+        </StegSuspense>
+      )}
       {skalViseOppsummmering && (
         <StegSuspense>
           <VilkaarsOppsummeringMedDataFetching behandlingsreferanse={behandlingsreferanse} />
