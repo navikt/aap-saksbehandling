@@ -1,6 +1,6 @@
 'use client';
 
-import { CheckmarkIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
+import { CheckmarkIcon, ChevronDownIcon, ExclamationmarkTriangleIcon } from '@navikt/aksel-icons';
 import { ActionMenu, Button, Detail } from '@navikt/ds-react';
 import { useFeatureFlag } from 'context/UnleashContext';
 import { useInnloggetBruker } from 'hooks/BrukerHook';
@@ -132,7 +132,12 @@ export const SaksmenyDropdown = ({
     <div className={styles.saksmeny}>
       <ActionMenu>
         <ActionMenu.Trigger>
-          <Button size={'small'} variant={'secondary'}>
+          <Button
+            size={'small'}
+            variant={'secondary'}
+            icon={<ChevronDownIcon title="chevron-saksmeny" fontSize="1.5rem" aria-hidden />}
+            iconPosition={'right'}
+          >
             Saksmeny
           </Button>
         </ActionMenu.Trigger>
