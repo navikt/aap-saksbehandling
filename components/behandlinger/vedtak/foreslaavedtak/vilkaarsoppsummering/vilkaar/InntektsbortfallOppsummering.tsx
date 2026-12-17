@@ -11,13 +11,44 @@ import { AvslåttOppfylltIkon } from 'components/behandlinger/grunnlag/inntektsb
 import styles from 'components/behandlinger/grunnlag/inntektsbortfall/Inntektsbortfall.module.css';
 import { TableStyled } from 'components/tablestyled/TableStyled';
 
+interface Props {
+  avklaringsbehovVurdering: AvklaringsbehovVurdering;
+}
+
+export const InntektsbortfallOppsummering = ({ avklaringsbehovVurdering }: Props) => (
+  <PerioderMedTidligereVurderinger
+    avklaringsbehovVurdering={avklaringsbehovVurdering}
+    perioder={avklaringsbehovVurdering.vurderinger}
+    visInnhold={(innhold) =>
+      innhold.type === 'InntektsbortfallInnhold' ? (
+        <InntektsbortfallDetaljer innhold={innhold} />
+      ) : (
+        <Begrunnelse innhold={innhold} />
+      )
+    }
+  />
+);
+
 interface DetaljerProps {
   innhold: InntektsbortfallInnhold;
 }
 
-type Grunnlag = NonNullable<InntektsbortfallInnhold['grunnlag']>;
+const InntektsbortfallDetaljer = ({ innhold }: DetaljerProps) => (
+  <VStack gap="space-20">
+    {innhold.grunnlag && <GrunnlagTabell grunnlag={innhold.grunnlag} />}
+    <SpørsmålOgSvar spørsmål="Vilkårsvurdering" svar={innhold.begrunnelse} />
+    <SpørsmålOgSvar
+      spørsmål="Har brukeren rett til uttak av hel alderspensjon etter kapittel 19 og 20?"
+      svar={getJaNeiEllerIkkeBesvart(innhold.rettTilUttak)}
+    />
+  </VStack>
+);
 
-const GrunnlagTabell = ({ grunnlag }: { grunnlag: Grunnlag }) => (
+interface GrunnlagTabellProps {
+  grunnlag: NonNullable<InntektsbortfallInnhold['grunnlag']>;
+}
+
+const GrunnlagTabell = ({ grunnlag }: GrunnlagTabellProps) => (
   <TableStyled>
     <Table.Header>
       <Table.Row>
@@ -63,33 +94,4 @@ const GrunnlagTabell = ({ grunnlag }: { grunnlag: Grunnlag }) => (
       </Table.Row>
     </Table.Body>
   </TableStyled>
-);
-
-const InntektsbortfallDetaljer = ({ innhold }: DetaljerProps) => (
-  <VStack gap="space-20">
-    {innhold.grunnlag && <GrunnlagTabell grunnlag={innhold.grunnlag} />}
-    <SpørsmålOgSvar spørsmål="Vilkårsvurdering" svar={innhold.begrunnelse} />
-    <SpørsmålOgSvar
-      spørsmål="Har brukeren rett til uttak av hel alderspensjon etter kapittel 19 og 20?"
-      svar={getJaNeiEllerIkkeBesvart(innhold.rettTilUttak)}
-    />
-  </VStack>
-);
-
-interface Props {
-  avklaringsbehovVurdering: AvklaringsbehovVurdering;
-}
-
-export const InntektsbortfallOppsummering = ({ avklaringsbehovVurdering }: Props) => (
-  <PerioderMedTidligereVurderinger
-    avklaringsbehovVurdering={avklaringsbehovVurdering}
-    perioder={avklaringsbehovVurdering.vurderinger}
-    visInnhold={(innhold) =>
-      innhold.type === 'InntektsbortfallInnhold' ? (
-        <InntektsbortfallDetaljer innhold={innhold} />
-      ) : (
-        <Begrunnelse innhold={innhold} />
-      )
-    }
-  />
 );
