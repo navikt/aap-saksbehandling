@@ -20,8 +20,8 @@ const eierskapTekst: Record<NonNullable<EtableringEgenVirksomhetInnhold['brukerE
 };
 
 const faseTekst: Record<NonNullable<EtableringEgenVirksomhetInnhold['fase']>, string> = {
-  UTVIKLING: 'Utvikling',
-  OPPSTART: 'Oppstart',
+  UTVIKLING: 'Utviklingsfase',
+  OPPSTART: 'Oppstartsfase',
 };
 
 const EtableringEgenVirksomhetDetaljer = ({ innhold, fom }: DetaljerProps) => (
