@@ -227,7 +227,10 @@ export const SaksinfoBanner = ({
           )}
           {oppgaveVisningsinfo?.forespørselSendtTilBehandler && (
             <div className={styles.oppgavestatus}>
-              <ForespørselSendtInfoboks />
+              <ForespørselSendtInfoboks
+                påminnelseDato={oppgaveVisningsinfo.forespørselSendtTilBehandler.påminnelseDato}
+                påminnelseAvbrutt={oppgaveVisningsinfo.forespørselSendtTilBehandler.påminnelseAvbrutt}
+              />
             </div>
           )}
           {!behandlingErAvsluttet && (
