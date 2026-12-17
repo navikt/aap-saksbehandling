@@ -31,6 +31,8 @@ const oppgaveStatus = {
     !oppgave.oppgavelisteTags.forespørselSendtTilBehandler?.påminnelseAvbrutt &&
     oppgave.oppgavelisteTags.harMottattDokument == null,
   SVAR_MOTTATT: (oppgave: OppgaveMedKontekst) => oppgave.oppgavelisteTags.harMottattDokument != null,
+  KLAR_TIL_BEHANDLING: (oppgave: OppgaveMedKontekst) =>
+    oppgave.oppgavelisteTags.markeringer?.some((it) => it.markeringType === 'KLAR_TIL_BEHANDLING') ?? false,
 } as const;
 
 interface Props {

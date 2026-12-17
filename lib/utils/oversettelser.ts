@@ -425,6 +425,7 @@ export function mapStatusTilTekst(
     | 'FORESPØRSEL_SENDT'
     | 'PÅMINNELSE_SENDT'
     | 'SVAR_MOTTATT'
+    | 'KLAR_TIL_BEHANDLING'
 ): string {
   switch (status) {
     case 'VENT':
@@ -449,5 +450,7 @@ export function mapStatusTilTekst(
       return 'Påminnelse sendt';
     case 'SVAR_MOTTATT':
       return 'Svar mottatt';
+    case 'KLAR_TIL_BEHANDLING':
+      return 'Klar til behandling';
   }
 }
