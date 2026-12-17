@@ -87,7 +87,7 @@ it('åpner dokumentbehandlingen som ble opprettet etter Under18-vurderingen', as
     <FullførtOppgaveModal
       typeBehandling="Under18"
       nesteBehandlingId={null}
-      opprettedeDokumentbehandlinger={[{ referanse: 'opprettet-dokumentbehandling', journalpostId: 10 }]}
+      opprettedeDokumentbehandlinger={['opprettet-dokumentbehandling']}
     />
   );
 
@@ -107,7 +107,7 @@ it('viser godkjent samtykke og åpner digitalisering av søknaden', async () => 
       typeBehandling="Under18"
       nesteBehandlingId={null}
       samtykkeGodkjent
-      opprettedeDokumentbehandlinger={[{ referanse: 'opprettet-dokumentbehandling', journalpostId: 10 }]}
+      opprettedeDokumentbehandlinger={['opprettet-dokumentbehandling']}
     />
   );
 
@@ -120,33 +120,31 @@ it('viser godkjent samtykke og åpner digitalisering av søknaden', async () => 
   expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/opprettet-dokumentbehandling');
 });
 
-it.each([
-  { journalpostId: 10, referanse: 'dokumentbehandling-1' },
-  { journalpostId: 11, referanse: 'dokumentbehandling-2' },
-])(
-  'åpner riktig behandling når flere er opprettet, journalpost $journalpostId',
-  async ({ journalpostId, referanse }) => {
-    const user = userEvent.setup();
-    render(
-      <FullførtOppgaveModal
-        typeBehandling="Under18"
-        nesteBehandlingId={null}
-        samtykkeGodkjent
-        opprettedeDokumentbehandlinger={[
-          { referanse: 'dokumentbehandling-1', journalpostId: 10 },
-          { referanse: 'dokumentbehandling-2', journalpostId: 11 },
-        ]}
-      />
-    );
+it('tilbyr bare å åpne den eldste søknaden når flere dokumentbehandlinger er opprettet', async () => {
+  const user = userEvent.setup();
+  render(
+    <FullførtOppgaveModal
+      typeBehandling="Under18"
+      nesteBehandlingId={null}
+      samtykkeGodkjent
+      opprettedeDokumentbehandlinger={['eldste-dokumentbehandling', 'nyere-dokumentbehandling']}
+    />
+  );
 
-    expect(screen.getByRole('dialog', { name: 'Samtykke er godkjent' })).toHaveAccessibleDescription(
-      /nye oppgaver for å digitalisere søknadene/
-    );
-    await user.click(screen.getByRole('button', { name: `Gå til behandling for journalpost ${journalpostId}` }));
+  expect(screen.getByRole('dialog', { name: 'Samtykke er godkjent' })).toHaveAccessibleDescription(
+    /nye oppgaver for å digitalisere søknadene/
+  );
+  const digitaliser = screen.getByRole('button', { name: 'Digitaliser søknaden' });
+  expect(screen.getAllByRole('button').slice(-2)).toEqual([
+    screen.getByRole('button', { name: 'Gå til oppgavelisten' }),
+    digitaliser,
+  ]);
+  expect(screen.getAllByRole('button')).toHaveLength(3);
 
-    expect(push).toHaveBeenCalledExactlyOnceWith(`/postmottak/${referanse}`);
-  }
-);
+  await user.click(digitaliser);
+
+  expect(push).toHaveBeenCalledExactlyOnceWith('/postmottak/eldste-dokumentbehandling');
+});
 
 it.each(['lukkeknappen', 'Escape'])(
   'lar brukeren lukke modal med %s for å lese vurderingene uten å navigere bort',
