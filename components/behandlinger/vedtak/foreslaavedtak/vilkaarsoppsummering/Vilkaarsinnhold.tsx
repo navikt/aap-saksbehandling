@@ -1,5 +1,7 @@
 'use client';
 
+import { Aktivitetsplikt11_7Oppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Aktivitetsplikt11_7Oppsummering';
+import { Aktivitetsplikt11_9Oppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Aktivitetsplikt11_9Oppsummering';
 import { AndreStatligeYtelserOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/AndreStatligeYtelserOppsummering';
 import { ArbeidsevneOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ArbeidsevneOppsummering';
 import { ArbeidsopptrappingOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ArbeidsopptrappingOppsummering';
@@ -9,11 +11,13 @@ import { BarnetilleggOppsummering } from 'components/behandlinger/vedtak/foresla
 import { BeregningstidspunktOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BeregningstidspunktOppsummering';
 import { BistandOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/BistandOppsummering';
 import { EtableringEgenVirksomhetOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/EtableringEgenVirksomhetOppsummering';
+import { FormkravOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/FormkravOppsummering';
 import { ForutgåendeMedlemskapOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ForutgaaendeMedlemskapOppsummering';
 import { FritakMeldepliktOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/FritakMeldepliktOppsummering';
 import { HelseinstitusjonOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/HelseinstitusjonOppsummering';
 import { IndividuellBegrunnelseOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/IndividuellBegrunnelseOppsummering';
 import { InntektsbortfallOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/InntektsbortfallOppsummering';
+import { KlagevurderingOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/KlagevurderingOppsummering';
 import { LovvalgOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/LovvalgOppsummering';
 import { ManuellInntektOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ManuellInntektOppsummering';
 import { OppholdskravOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/OppholdskravOppsummering';
@@ -107,14 +111,21 @@ export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
       return <SykestipendOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.AVKLAR_SAMORDNING_UFORE:
       return <SamordningUføreOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
-
     case Behovstype.VURDER_BRUDD_11_7_KODE:
-    case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
+    case Behovstype.EFFEKTUER_11_7_KODE:
+      return <Aktivitetsplikt11_7Oppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.VURDER_BRUDD_11_9_KODE:
+      return <Aktivitetsplikt11_9Oppsummering avklaringsbehovVurdering={avklaringsbehov} />;
+    case Behovstype.VURDER_FORMKRAV:
+      return <FormkravOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
+    case Behovstype.VURDER_KLAGE_KONTOR:
+    case Behovstype.VURDER_KLAGE_NAY:
+      return <KlagevurderingOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
+
+    case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
     case Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE:
     case Behovstype.AVBRYT_AKTIVITETSPLIKTBEHANDLING:
     case Behovstype.OVERSTYR_IKKE_OPPFYLT_MELDEPLIKT_KODE:
-    case Behovstype.EFFEKTUER_11_7_KODE:
     case Behovstype.FORHÅNDSVARSEL_AKTIVITETSPLIKT_KODE:
     case Behovstype.VENTE_PÅ_FIRST_EFFEKTUER_11_7_KODE:
     case Behovstype.AVKLAR_UTENLANDSK_MEDLEMSKAP_KODE:
@@ -137,10 +148,7 @@ export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
     case Behovstype.FORESLÅ_VEDTAK_KODE:
     case Behovstype.FATTE_VEDTAK_KODE:
     case Behovstype.FASTSETT_PÅKLAGET_BEHANDLING:
-    case Behovstype.VURDER_FORMKRAV:
     case Behovstype.FASTSETT_BEHANDLENDE_ENHET:
-    case Behovstype.VURDER_KLAGE_KONTOR:
-    case Behovstype.VURDER_KLAGE_NAY:
     case Behovstype.EFFEKTUER_AVVIST_FORMKRAV_KODE:
     case Behovstype.SKRIV_FORHÅNDSVARSEL_KLAGE_FORMKRAV_BREV_KODE:
     case Behovstype.KLAGE_OPPSUMMERING:
