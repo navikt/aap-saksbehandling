@@ -57,7 +57,12 @@ interface Props {
 export const RefusjonskravOppsummering = ({ avklaringsbehovVurdering }: Props) => (
   <PerioderMedTidligereVurderinger
     avklaringsbehovVurdering={avklaringsbehovVurdering}
-    perioder={avklaringsbehovVurdering.vurderinger}
+    // Vurderingen gjelder hele behandlingen, så perioden vises ikke. Tidligere vurderinger beholdes.
+    perioder={avklaringsbehovVurdering.vurderinger.map((vurdering) => ({
+      ...vurdering,
+      fom: null,
+      tom: null,
+    }))}
     visInnhold={(innhold) =>
       innhold.type === 'RefusjonskravInnhold' ? (
         <RefusjonskravDetaljer innhold={innhold} />
