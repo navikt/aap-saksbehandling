@@ -17,11 +17,16 @@ interface SimulerJournalpostHendelseFormFields {
   journalpostId: string;
   fnr: string;
   fødselsdato: string;
+  registreringsdato: string;
   tema: string;
   temaGammelt: string;
   journalpostStatus: string;
   hendelsesType: string;
   scenario: SimulerJournalpostHendelseRequest['scenario'];
+}
+
+function lagTilfeldigJournalpostId() {
+  return 1_000_000_000 + Math.floor(Math.random() * 9_000_000_000);
 }
 
 export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string }) => {
@@ -32,10 +37,11 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
     journalpostId: {
       type: 'text',
       label: 'JournalpostID',
+      description: 'Lar du feltet stå tomt, genereres en tilfeldig journalpost-ID ved innsending.',
       rules: {
-        required: 'Du må skrive inn en journalpostID',
-        validate: (value: string | boolean) => {
-          if (!/^\d+$/.test(value.toString())) {
+        validate: (value: string) => {
+          const id = value?.trim();
+          if (id && !/^\d+$/.test(id)) {
             return 'JournalpostID må være et tall';
           }
         },
@@ -60,6 +66,14 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
       type: 'date_input',
       defaultValue: '01.01.2000',
       label: 'Fødselsdato',
+      rules: {
+        validate: (value: string) => (value ? validerDato(value) : undefined),
+      },
+    },
+    registreringsdato: {
+      type: 'date_input',
+      label: 'Registreringsdato (valgfritt)',
+      description: 'Lar du feltet stå tomt, registreres journalposten med tidspunktet for innsending.',
       rules: {
         validate: (value: string) => (value ? validerDato(value) : undefined),
       },
@@ -104,13 +118,16 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
   const alder = fødselsdato ? intervalToDuration({ start: fødselsdato, end: new Date() }) : undefined;
 
   const handleSubmit = async (data: SimulerJournalpostHendelseFormFields) => {
+    const angittId = data.journalpostId?.trim();
+    const journalpostId = angittId ? Number(angittId) : lagTilfeldigJournalpostId();
     setIsLoading(true);
     setMessage('');
     try {
       const res = await postmottakSimulerJournalpostHendelseClient({
-        journalpostId: parseInt(data.journalpostId),
+        journalpostId,
         fnr: data.fnr || undefined,
         fødselsdato: data.fødselsdato ? new Dato(data.fødselsdato).formaterForBackend() : undefined,
+        registreringsdato: data.registreringsdato ? new Dato(data.registreringsdato).formaterForBackend() : undefined,
         tema: data.tema,
         temaGammelt: data.temaGammelt || undefined,
         journalpostStatus: data.journalpostStatus,
@@ -118,7 +135,7 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
         scenario: data.scenario,
       });
       if (isSuccess(res)) {
-        setMessage(`Journalpost ${data.journalpostId} sendt som Kafka-hendelse til postmottak`);
+        setMessage(`Journalpost ${journalpostId} sendt som Kafka-hendelse til postmottak`);
       } else {
         setMessage('Noe gikk galt');
       }
@@ -153,6 +170,7 @@ export const SimulerJournalpostHendelse = ({ defaultFnr }: { defaultFnr?: string
                 </BodyShort>
               )}
             </HStack>
+            <FormField form={form} formField={formFields.registreringsdato} />
             <FormField form={form} formField={formFields.tema} />
             <FormField form={form} formField={formFields.temaGammelt} />
             <FormField form={form} formField={formFields.journalpostStatus} />
