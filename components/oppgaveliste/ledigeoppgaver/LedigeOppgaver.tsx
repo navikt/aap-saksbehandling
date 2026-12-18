@@ -13,7 +13,8 @@ import { isError, isSuccess } from 'lib/utils/api';
 import { oppgaveAvklaringsbehov } from 'lib/utils/avklaringsbehov';
 import { OppgaveStatuser, oppgaveBehandlingstyper } from 'lib/utils/behandlingstyper';
 import { formaterDatoForBackend } from 'lib/utils/date';
-import { queryParamsArray } from 'lib/utils/request';
+import { queryParamsArray, tilpassMaksdatoSortering } from 'lib/utils/request';
+import { erNySakEtterOpphørKø } from 'lib/utils/nysaketteropphør';
 import { alleVurderingsbehovOptions } from 'lib/utils/vurderingsbehovOptions';
 import { useEffect, useState } from 'react';
 import useSWR from 'swr';
@@ -122,7 +123,7 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
 
   const behandlingOpprettetTom = form.watch('behandlingOpprettetTom');
   const behandlingOpprettetFom = form.watch('behandlingOpprettetFom');
-  const andreStatusTyper = ['VENT', 'ER_HASTESAK', 'VENTEFRIST_UTLØPT'];
+  const andreStatusTyper = ['VENT', 'ER_HASTESAK', 'VENTEFRIST_UTLØPT', 'KLAR_TIL_BEHANDLING'];
 
   const utvidetFilter = {
     behandlingstyper: (form.watch('behandlingstyper') || []) as Behandlingstyper,
@@ -139,7 +140,18 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
     saksbehandlere: [],
     beløpMerEnn: form.watch('tilbakekrevingBeløpFom') ? Number(form.watch('tilbakekrevingBeløpFom')) : undefined,
     beløpMindreEnn: form.watch('tilbakekrevingBeløpTom') ? Number(form.watch('tilbakekrevingBeløpTom')) : undefined,
+    klarTilBehandling: form.watch('statuser')?.includes('KLAR_TIL_BEHANDLING'),
   };
+
+  const { data: køer } = useSWR(`api/filter?${queryParamsArray('enheter', aktiveEnhetsnumre)}`, () =>
+    hentKøerForEnheterClient(aktiveEnhetsnumre)
+  );
+  const oppgaveKøer = isSuccess(køer) ? køer.data : undefined;
+  const valgtKø = oppgaveKøer?.find((e) => e.id === aktivKø?.id);
+  const erValgtKøNySakEtterOpphør = erNySakEtterOpphørKø(valgtKø);
+  const maksdatoTilpassetSort = tilpassMaksdatoSortering(sort, erValgtKøNySakEtterOpphør);
+  const settMaksdatoTilpassetSort = (sortBy: SortBy) =>
+    setSort(sort && sortBy === maksdatoTilpassetSort?.orderBy ? sort.orderBy : sortBy);
 
   const {
     antallOppgaver,
@@ -157,11 +169,7 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
     aktivKø?.id ?? 0,
     hasteoppgaverØverst,
     utvidetFilter,
-    sort
-  );
-
-  const { data: køer } = useSWR(`api/filter?${queryParamsArray('enheter', aktiveEnhetsnumre)}`, () =>
-    hentKøerForEnheterClient(aktiveEnhetsnumre)
+    maksdatoTilpassetSort
   );
 
   useEffect(() => {
@@ -202,8 +210,6 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
   if (!aktivKø) {
     return <TabellSkeleton />;
   }
-
-  const oppgaveKøer = isSuccess(køer) ? køer.data : undefined;
 
   return (
     <VStack gap={'space-20'}>
@@ -252,7 +258,7 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
             <Label as="p" size={'small'}>
               Beskrivelse av køen:
             </Label>
-            <BodyShort size={'small'}>{oppgaveKøer?.find((e) => e.id === aktivKø.id)?.beskrivelse}</BodyShort>
+            <BodyShort size={'small'}>{valgtKø?.beskrivelse}</BodyShort>
           </HStack>
         </VStack>
       </Box>
@@ -270,11 +276,12 @@ export const LedigeOppgaver = ({ enheter }: Props) => {
           (oppgaver.length > 0 ? (
             <LedigeOppgaverTabell
               oppgaver={oppgaver}
-              setSortBy={setSort}
-              sort={sort}
+              setSortBy={settMaksdatoTilpassetSort}
+              sort={maksdatoTilpassetSort}
               revalidateFunction={mutate}
               aktivKø={aktivKø}
-              visBeløpKolonne={oppgaveKøer?.find((e) => e.id === aktivKø.id)?.inneholderTilbakekreving ?? false}
+              visBeløpKolonne={valgtKø?.inneholderTilbakekreving ?? false}
+              erNySakEtterOpphørKø={erValgtKøNySakEtterOpphør}
             />
           ) : (
             <BodyShort size={'small'} className={styles.ingenoppgaver}>

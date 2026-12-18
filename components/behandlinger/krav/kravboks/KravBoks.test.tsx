@@ -15,6 +15,7 @@ const user = userEvent.setup();
 function relevantKrav(overrides: Partial<RelevantKrav> = {}): RelevantKrav {
   return {
     type: 'RELEVANT_KRAV',
+    harAvslag11_27: false,
     referanse: 'krav-1',
     journalpostId: { identifikator: 'jp-1' },
     begrunnelse: 'Opprinnelig begrunnelse',
@@ -62,8 +63,10 @@ function KravBoksWrapper({ innhold, onLukk = vi.fn() }: { innhold: KravBoksInnho
       valgteKrav: [referanse],
       vurderinger: byggInitielleVurderinger({
         harTilgangTilÅSaksbehandle: true,
+        harFlereIkkeAvslåtteKrav: false,
         nyeVurderinger: vurdering ? [vurdering] : [],
         vedtatteVurderinger: [],
+        gjeldendeVurderinger: vurdering ? [vurdering] : [],
         søknader: [],
         søknaderUtenKravvurdering: søknad ? [søknad] : [],
       }),
@@ -212,6 +215,44 @@ describe('KravBoks - åpne/lukke bolker', () => {
     await user.click(screen.getByRole('button', { name: 'Valider' }));
 
     expect(screen.queryByText('Søknadsdato kan ikke være i fremtiden.')).not.toBeInTheDocument();
+  });
+
+  describe('ny søknadsdato sammenlignet med mottatt dato', () => {
+    async function åpneMedValg(valg: string, dato: string) {
+      const søknad = søknadUtenKrav({ mottattTidspunkt: '2025-05-10T09:00:00' });
+      customRender(<KravBoksWrapper innhold={{ kilde: 'NY_SØKNAD', søknad }} />);
+
+      await user.click(screen.getByRole('radio', { name: 'Ja' }));
+      await user.click(screen.getByRole('button', { name: 'Vurder § 22-13 femte ledd' }));
+      await user.click(screen.getByRole('radio', { name: valg }));
+      const felt = screen.getByRole('textbox', { name: 'Ny søknadsdato' });
+      await user.clear(felt);
+      await user.type(felt, dato);
+      await user.click(screen.getByRole('button', { name: 'Valider' }));
+    }
+
+    const brukerHarSøktTidligere = 'Ja, bruker har søkt tidligere enn første registrerte søknad';
+    const feilregistrert = 'Ja, søknadsdato er feilregistrert';
+
+    it('avviser ny søknadsdato lik mottatt dato når bruker har søkt tidligere', async () => {
+      await åpneMedValg(brukerHarSøktTidligere, '10.05.2025');
+
+      expect(
+        await screen.findByText('Når bruker har søkt tidligere, må ny søknadsdato være før mottatt dato (10.05.2025).')
+      ).toBeVisible();
+    });
+
+    it('godtar ny søknadsdato før mottatt dato når bruker har søkt tidligere', async () => {
+      await åpneMedValg(brukerHarSøktTidligere, '09.05.2025');
+
+      expect(screen.queryByText(/må ny søknadsdato være før mottatt dato/)).not.toBeInTheDocument();
+    });
+
+    it('avviser ny søknadsdato lik mottatt dato når søknadsdato er feilregistrert', async () => {
+      await åpneMedValg(feilregistrert, '10.05.2025');
+
+      expect(await screen.findByText('Ny søknadsdato kan ikke være lik mottatt dato (10.05.2025).')).toBeVisible();
+    });
   });
 
   it('nullstiller overstyr mulig rett fra til opprinnelig verdi når bolken lukkes igjen uten å lagre', async () => {

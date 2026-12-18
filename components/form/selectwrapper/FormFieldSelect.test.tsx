@@ -1,11 +1,13 @@
 import { describe, test, expect, vi } from 'vitest';
-import React from 'react';
+import React, { StrictMode } from 'react';
 import { Button } from '@navikt/ds-react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { useConfigForm } from '../FormHook';
 import { FormField } from '../FormField';
+import { SelectWrapper } from './SelectWrapper';
+import { useForm } from 'react-hook-form';
 
 describe('Select', () => {
   const user = userEvent.setup();
@@ -55,6 +57,27 @@ describe('Select', () => {
     await waitFor(() => user.click(screen.getByRole('button', { name: /Send inn/ })));
     expect(screen.queryByText('Du må velge type')).not.toBeInTheDocument();
   });
+
+  test.each([
+    { eksisterendeVerdi: undefined, forventetVerdi: 'Alternativ 3' },
+    { eksisterendeVerdi: 'Alternativ 2', forventetVerdi: 'Alternativ 2' },
+  ])(
+    'SelectWrapper sender $forventetVerdi uten at brukeren må endre nedtrekkslisten',
+    async ({ eksisterendeVerdi, forventetVerdi }) => {
+      const submit = vi.fn();
+      render(
+        <StrictMode>
+          <WrapperForm eksisterendeVerdi={eksisterendeVerdi} submit={submit} />
+        </StrictMode>
+      );
+
+      expect(screen.getByRole('combobox', { name: 'Velg type' })).toHaveValue(forventetVerdi);
+      await user.click(screen.getByRole('button', { name: 'Send inn' }));
+
+      await waitFor(() => expect(submit).toHaveBeenCalledWith({ type: forventetVerdi }));
+      expect(screen.queryByText('Du må velge type')).not.toBeInTheDocument();
+    }
+  );
 });
 
 interface FormFields {
@@ -63,6 +86,34 @@ interface FormFields {
 
 interface Props {
   defaultValue?: string;
+}
+
+function WrapperForm({
+  eksisterendeVerdi,
+  submit,
+}: {
+  eksisterendeVerdi?: string;
+  submit: (data: FormFields) => void;
+}) {
+  const form = useForm<FormFields>({
+    defaultValues: eksisterendeVerdi ? { type: eksisterendeVerdi } : undefined,
+    shouldUnregister: true,
+  });
+  return (
+    <form onSubmit={form.handleSubmit((data) => submit(data))}>
+      <SelectWrapper
+        name="type"
+        label="Velg type"
+        control={form.control}
+        defaultValue="Alternativ 3"
+        rules={{ required: 'Du må velge type' }}
+      >
+        <option value="Alternativ 2">Alternativ 2</option>
+        <option value="Alternativ 3">Alternativ 3</option>
+      </SelectWrapper>
+      <button type="submit">Send inn</button>
+    </form>
+  );
 }
 
 function SelectForm(props: Props) {

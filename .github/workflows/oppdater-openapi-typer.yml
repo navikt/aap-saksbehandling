@@ -1,7 +1,7 @@
 name: Oppdater openapi-typer
 
 # Trigges av aap-behandlingsflyt sin "Generer openapi schema"-workflow når openapi.json
-# endrer seg på main. Laster ned openapi.json-artifaktet og kjører yarn gentypes mot
+# endrer seg på main. Laster ned openapi.json-artifaktet og kjører pnpm gentypes mot
 # den filen (i stedet for mot en lokalt kjørende backend), og oppretter en PR dersom
 # de genererte typene har endret seg.
 on:
@@ -16,13 +16,14 @@ jobs:
   oppdater-typer:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     env:
-      NODE_AUTH_TOKEN: ${{ secrets.READER_TOKEN }}
-      SKIP_YARN_COREPACK_CHECK: true
+      # Nødvendig for å koble til Navikt GPR. Erstatter gammelt oppsett for NODE_AUTH_TOKEN.
+      pnpm_config__auth: '{"https://npm.pkg.github.com":{"@navikt":{"authToken":"${{ secrets.READER_TOKEN }}"}}}'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
 
       - uses: navikt/github-app-token-generator@b96ff604b2300989cd1105e3fad09199fca56681 # v1.2.1
         id: get-behandlingsflyt-token
@@ -36,47 +37,43 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.get-behandlingsflyt-token.outputs.token }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
         with:
-          node-version: 22
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
+          runtime: node@22
+          cache: true
+          install: false
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: pnpm install --frozen-lockfile
 
       - name: Generer typer fra openapi.json
-        run: yarn gentypes:ci
+        run: pnpm gentypes:ci
 
       - name: Rydd opp midlertidig fil
         run: rm -f openapi.json
 
+      - name: Opprett GitHub App-token for aap-saksbehandling
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: get-saksbehandling-token
+        with:
+          app-id: '${{ secrets.TEAM_AAP_GITHUB_APP_ID }}'
+          private-key: '${{ secrets.TEAM_AAP_GITHUB_APP_PRIVATE_KEY }}'
+          owner: navikt
+          repositories: aap-saksbehandling
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Opprett eller oppdater PR med oppdaterte typer
-        run: |
-          if git diff --quiet -- lib/types/schema.d.ts; then
-            echo "Ingen endringer i genererte typer, avslutter."
-            exit 0
-          fi
-
-          git config --global user.email "aap-openapi-typer-updater@nav.no"
-          git config --global user.name "AAP openapi-typer sync"
-
-          BRANCH_NAME="chore/oppdater-openapi-typer"
-          git checkout -B "$BRANCH_NAME"
-          git add lib/types/schema.d.ts
-          git commit -m "AAP-BAU oppdater genererte typer fra aap-behandlingsflyt openapi.json"
-          git push --force origin HEAD:"$BRANCH_NAME"
-
-          EXISTING_PR=$(gh pr list --state open --head "$BRANCH_NAME" --json number --jq '.[0].number')
-          if [ -n "$EXISTING_PR" ]; then
-            echo "Oppdaterer eksisterende PR #$EXISTING_PR"
-            gh pr comment "$EXISTING_PR" --edit-last --create-if-none --body "Oppdatert med nye typer fra run ${{ inputs.run-id }}."
-          else
-            gh pr create --head "$BRANCH_NAME" \
-              --title "AAP-BAU: Oppdater genererte typer fra aap-behandlingsflyt" \
-              --body "Automatisk generert PR. openapi.json har endret seg i navikt/aap-behandlingsflyt (run ${{ inputs.run-id }}), og \`lib/types/schema.d.ts\` er regenerert med \`yarn gentypes:ci\`."
-          fi
-        env:
-          GH_TOKEN: ${{ secrets.github_token }}
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          token: ${{ steps.get-saksbehandling-token.outputs.token }}
+          sign-commits: true
+          branch: chore/oppdater-openapi-typer
+          base: main
+          add-paths: lib/types/schema.d.ts
+          commit-message: AAP-BAU oppdater genererte typer fra aap-behandlingsflyt openapi.json
+          title: 'AAP-BAU: Oppdater genererte typer fra aap-behandlingsflyt'
+          body: |
+            Automatisk generert PR fra https://github.com/navikt/aap-behandlingsflyt/actions/runs/${{ inputs.run-id }}.
+            `lib/types/schema.d.ts` er regenerert med `pnpm gentypes:ci`.

@@ -1,11 +1,12 @@
 import { StegType } from 'lib/types/types';
+import { StegType as PostmottakStegType } from 'lib/types/postmottakTypes';
 
 interface EksternLenkeIVilkårskort {
   lenkeTekst: string;
   url: string;
 }
 
-export const lenkerPerSteg: Partial<Record<StegType, EksternLenkeIVilkårskort[]>> = {
+export const lenkerPerSteg: Partial<Record<StegType | PostmottakStegType, EksternLenkeIVilkårskort[]>> = {
   AVKLAR_SYKDOM: [
     {
       lenkeTekst: 'Rundskriv § 11-5 (lovdata.no)',
@@ -98,10 +99,26 @@ export const lenkerPerSteg: Partial<Record<StegType, EksternLenkeIVilkårskort[]
       url: 'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A7-11-17-arbeidsavklaringspenger-mens-brukeren-s%C3%B8ker-arbeid.aspx',
     },
   ],
+  VURDER_SØKNAD_UTENLANDSOPPHOLD: [
+    {
+      lenkeTekst: 'Rundskriv § 11-3 (lovdata.no)',
+      url: 'https://lovdata.no/nav/rundskriv/r11-00#ref/lov/1997-02-28-19/%C2%A711-3',
+    },
+    {
+      lenkeTekst: '§ 11-3 Oppholdskrav (Navet)',
+      url: 'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/%C2%A711-3-Oppholdskrav--.aspx',
+    },
+  ],
   SYKDOMSVURDERING_BREV: [
     {
       lenkeTekst: 'Metode for vurdering §§ 11-5 og 11-6 (Navet)',
       url: 'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/Metode-for-vilk%C3%A5rsvurdering-%C2%A7-11-5.aspx',
+    },
+  ],
+  AVKLAR_UNDER18: [
+    {
+      lenkeTekst: '§ 11-4  første ledd. Alder (Navet)',
+      url: 'https://navno.sharepoint.com/sites/fag-og-ytelser-arbeid-arbeidsavklaringspenger/SitePages/Standardmal-for-Kelvin.aspx',
     },
   ],
 };

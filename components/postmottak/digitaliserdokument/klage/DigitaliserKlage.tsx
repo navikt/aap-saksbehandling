@@ -81,7 +81,7 @@ export const DigitaliserKlage = ({ readOnly, submit, grunnlag, isLoading, regist
     form.handleSubmit((data) => submit('KLAGE', mapTilKlageKontrakt(data), null))(event);
   };
   return (
-    <VilkårsKort heading={'Klage'}>
+    <VilkårsKort overskrift={'Klage'}>
       <form onSubmit={handleSubmit}>
         <FormField form={form} formField={formFields.kravMottatt} />
         <FormField form={form} formField={formFields.behandlingsreferanse} />

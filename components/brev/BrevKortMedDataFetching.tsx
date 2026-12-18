@@ -1,17 +1,18 @@
 import { SkriveBrev } from 'components/behandlinger/brev/skriveBrev/SkriveBrev';
 import { VilkårsKort } from 'components/vilkaarskort/Vilkårskort';
 import { hentBrevGrunnlag, hentFullmektigGrunnlag } from 'lib/services/saksbehandlingservice/saksbehandlingService';
-import { AvklaringsbehovKode, BrevBehovstype, StegType } from 'lib/types/types';
+import { AvklaringsbehovKode, BrevBehovstype, StegType, TypeBehandling } from 'lib/types/types';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { isError } from 'lib/utils/api';
 import { Behovstype, mapBehovskodeTilBehovstype } from 'lib/utils/form';
-import { mapGrunnlagTilMottakere } from 'lib/utils/brevmottakere';
+import { mapFullmektigTilMottaker } from 'lib/utils/brevmottakere';
 
 interface Props {
   behandlingReferanse: string;
   behandlingVersjon: number;
   visAvbryt?: boolean;
   aktivtSteg: StegType;
+  behandlingstype: TypeBehandling;
 }
 
 export const BrevKortMedDataFetching = async ({
@@ -19,6 +20,7 @@ export const BrevKortMedDataFetching = async ({
   behandlingVersjon,
   aktivtSteg,
   visAvbryt = true,
+  behandlingstype,
 }: Props) => {
   const [grunnlagene, fullmektigGrunnlag] = await Promise.all([
     hentBrevGrunnlag(behandlingReferanse),
@@ -42,8 +44,7 @@ export const BrevKortMedDataFetching = async ({
   const readOnly = aktivtSteg === 'BREV' && !grunnlag.harTilgangTilÅSendeBrev;
   const behovstype = skrivBrevBehovstype(grunnlag.avklaringsbehovKode);
   const brevtekst = mapBehovskodeTilBehovstype(behovstype);
-  const brukerMottaker = { ident: mottaker.ident || '', navn: mottaker.navn || '' }; // Midlertidig
-  const { bruker, fullmektig } = mapGrunnlagTilMottakere(brukerMottaker, fullmektigGrunnlag.data.vurdering);
+  const fullmektig = mapFullmektigTilMottaker(fullmektigGrunnlag.data.vurdering);
 
   return (
     <VilkårsKort heading={brevtekst} steg="BREV" defaultOpen={true} aktivMarkering={!readOnly}>
@@ -53,7 +54,6 @@ export const BrevKortMedDataFetching = async ({
           grunnlag={brev}
           mottaker={mottaker}
           bruker={grunnlag.bruker}
-          brukerMottaker={bruker}
           kopimottaker={grunnlag.kopimottaker}
           fullmektigMottaker={fullmektig}
           behandlingVersjon={behandlingVersjon}
@@ -63,6 +63,7 @@ export const BrevKortMedDataFetching = async ({
           signaturer={grunnlag.signaturer}
           readOnly={readOnly}
           brevtype={grunnlag.brevtype}
+          visGReguleringInfoboks={behandlingstype !== 'Revurdering'}
         />
       )}
     </VilkårsKort>

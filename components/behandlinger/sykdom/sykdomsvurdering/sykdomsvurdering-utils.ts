@@ -72,15 +72,6 @@ export function utledVurderingStatusForTidligereVurdering(vurdering: Sykdomvurde
   return undefined;
 }
 
-export const defaultBegrunnelseSpørsmål = [
-  'Har brukeren sykdom, skade eller lyte?',
-  'Har brukeren fått arbeidsevnen nedsatt?',
-  'Har brukeren fått arbeidsevnen nedsatt med minst halvparten?',
-  'Er sykdom, skade eller lyte vesentlig medvirkende årsak til at brukerens arbeidsevne er nedsatt med minst halvparten (årsakssammenheng)?',
-];
-
-export const defaultBegrunnelse = defaultBegrunnelseSpørsmål.join('\n\n');
-
 export function emptySykdomsvurderingMedDefaultBegrunnelse(diagnoser?: {
   kodeverk?: string;
   hoveddiagnose?: ValuePair | null;
@@ -88,7 +79,7 @@ export function emptySykdomsvurderingMedDefaultBegrunnelse(diagnoser?: {
 }): Sykdomsvurdering {
   return {
     fraDato: '',
-    begrunnelse: defaultBegrunnelse,
+    begrunnelse: '',
     vurderingenGjelderFra: '',
     harSkadeSykdomEllerLyte: '',
     harNedsattArbeidsevne: undefined,

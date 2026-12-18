@@ -62,6 +62,10 @@ function lagUrlSuffix(filter: OppgavelisteRequest['utvidetFilter']): string {
     params.append('markertHaster', filter.markertHaster.toString());
   }
 
+  if (filter?.klarTilBehandling) {
+    params.append('klarTilBehandling', filter.klarTilBehandling.toString());
+  }
+
   if (filter?.årsaker?.length) {
     filter.årsaker.forEach((årsak) => params.append('årsaker', årsak));
   }

@@ -1,5 +1,4 @@
 import { Link as AkselLink, BodyShort, CopyButton, Table, Tooltip } from '@navikt/ds-react';
-import { useFeatureFlag } from 'context/UnleashContext';
 import { OppgaveMedKontekst } from 'lib/types/oppgaveTypes';
 import { VurderingsbehovIntern, ÅrsakTilOpprettelse } from 'lib/types/types';
 import { formaterDatoForFrontend } from 'lib/utils/date';
@@ -8,6 +7,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
+import { erArenaOppgave } from 'lib/utils/request';
 import { storForbokstavIHvertOrd } from 'lib/utils/string';
 import { loggUmamiGåTilSaksoversikt } from 'lib/utils/umami/navigering';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
@@ -29,12 +29,10 @@ const OppgaveRad = ({
   setIsModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
   revalidateFunction: () => void;
 }) => {
-  const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
-
   return (
     <Table.Row key={oppgave.behandlingskontekst.saksnummer || oppgave.behandlingskontekst.journalpostId}>
       <Table.DataCell textSize={'small'}>
-        {oppgave.behandlingskontekst.saksnummer ? (
+        {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
           <AkselLink
             as={Link}
             prefetch={false}
@@ -88,9 +86,7 @@ const OppgaveRad = ({
       <Table.DataCell textSize={'small'}>
         {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
       </Table.DataCell>
-      {visMaksdatoSykepenger && (
-        <Table.DataCell textSize={'small'}>{utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}</Table.DataCell>
-      )}
+      <Table.DataCell textSize={'small'}>{utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}</Table.DataCell>
       <Table.DataCell textSize={'small'}>
         <OppgaveInformasjon oppgave={oppgave} />
       </Table.DataCell>

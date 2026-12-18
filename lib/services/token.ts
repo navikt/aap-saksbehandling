@@ -2,10 +2,10 @@ import { requestAzureOboToken, validateToken } from '@navikt/oasis';
 import { headers } from 'next/headers';
 import { getAccessTokenOrRedirectToLogin } from './azure/azuread';
 import { logError, logWarning } from 'lib/serverutlis/logger';
-import { hentLocalToken } from 'lib/services/localFetch';
+import { hentLocalToken } from 'lib/services/localToken';
 import { isLocal } from 'lib/utils/environment';
 
-type TokenResult = { ok: true; token: string } | { ok: false; error: Error };
+export type TokenResult = { ok: true; token: string } | { ok: false; error: Error; status?: 401 | 403 };
 
 const NUMBER_OF_RETRIES = 3;
 
@@ -23,6 +23,14 @@ const getAzureOboToken = async (
 
   logWarning(`Henting av oboToken for ${url} feilet`, onBehalfOf.error);
 
+  // AADSTS50105 kommer fra Entras error_description, videreformidlet via Texas og @navikt/oasis.
+  // Oasis returnerer Error uten strukturert Entra-kode, så vi sjekker message.
+  // Koden betyr manglende tildelt applikasjonstilgang; nye tokenforsøk vil ikke hjelpe.
+  // Microsofts dokumentasjon: https://login.microsoftonline.com/error?code=50105
+  if (onBehalfOf.error.message.includes('AADSTS50105:')) {
+    return { ok: false, error: onBehalfOf.error, status: 403 };
+  }
+
   if (retries === 0) {
     return {
       ok: false,
@@ -34,7 +42,7 @@ const getAzureOboToken = async (
 
 export const getToken = async (audience: string, url: string): Promise<TokenResult> => {
   if (isLocal()) {
-    return { ok: true, token: await hentLocalToken(audience) };
+    return hentLocalToken(audience);
   }
 
   const token = getAccessTokenOrRedirectToLogin(await headers());

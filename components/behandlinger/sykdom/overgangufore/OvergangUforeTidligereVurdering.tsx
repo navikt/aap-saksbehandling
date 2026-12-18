@@ -11,6 +11,13 @@ type Props = {
   brukerRettPåAAP: boolean | undefined | null;
 };
 
+const vedtakResultatTekst: Record<NonNullable<OvergangUføreVedtakResultat>, string> = {
+  NEI: 'Nei',
+  JA_INNVILGET_FULL: 'Ja, brukeren har fått innvilget full uføretrygd',
+  JA_INNVILGET_GRADERT: 'Ja, brukeren har fått innvilget gradert uføretrygd',
+  JA_AVSLAG: 'Ja, brukeren har fått avslag på uføretrygd',
+};
+
 export const OvergangUforeTidligereVurdering = ({
   fraDato,
   begrunnelse,
@@ -26,16 +33,15 @@ export const OvergangUforeTidligereVurdering = ({
       {brukerHarFåttVedtakOmUføretrygd && (
         <SpørsmålOgSvar
           spørsmål="Har brukeren fått vedtak på søknaden om uføretrygd?"
-          svar={brukerHarFåttVedtakOmUføretrygd}
+          svar={vedtakResultatTekst[brukerHarFåttVedtakOmUføretrygd]}
         />
       )}
-      {brukerRettPåAAP === true ||
-        (brukerRettPåAAP === false && (
-          <SpørsmålOgSvar
-            spørsmål="Har brukeren rett til AAP under behandling av krav om uføretrygd etter § 11-18?"
-            svar={brukerRettPåAAP ? 'Ja' : 'Nei'}
-          />
-        ))}
+      {brukerRettPåAAP != null && (
+        <SpørsmålOgSvar
+          spørsmål="Har brukeren rett til AAP under behandling av krav om uføretrygd etter § 11-18?"
+          svar={brukerRettPåAAP ? 'Ja' : 'Nei'}
+        />
+      )}
     </VStack>
   );
 };

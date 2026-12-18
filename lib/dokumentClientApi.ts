@@ -41,3 +41,11 @@ export function clientHentRelevanteDokumenter(saksnummer: string, personIdent: s
 export function clientHentUtsendingsinfo(journalpostId: string) {
   return clientFetch<HentUtsendingsinfoResponse>(`${BASE_URL}/api/dokumenter/${journalpostId}/utsendingsinfo`, 'GET');
 }
+
+export async function clientHentDokument(journalpostId: number, dokumentInfoId: string): Promise<Blob> {
+  const res = await fetch(`${BASE_URL}/api/dokumenter/${journalpostId}/${dokumentInfoId}`, { method: 'GET' });
+  if (!res.ok) {
+    throw new Error(`Kunne ikke hente dokumentet (HTTP ${res.status}).`);
+  }
+  return res.blob();
+}

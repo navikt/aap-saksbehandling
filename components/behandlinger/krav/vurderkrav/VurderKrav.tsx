@@ -5,13 +5,14 @@ import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook';
 import { KravTabell } from 'components/behandlinger/krav/kravtabell/KravTabell';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { VStack } from '@navikt/ds-react';
+import { BodyShort, VStack } from '@navikt/ds-react';
 import {
   byggInitiellMigrertKravVurdering,
   byggInitielleVurderinger,
   byggKravVurderingerFraSkjema,
   byggMigrertKravLøsningFraSkjema,
   finnKravVurderingByReferanse,
+  finnMottattTidspunkt,
   finnMigrertKrav,
   finnSøknadUtenKravByReferanse,
   getKravVurderingerForSøknad,
@@ -30,6 +31,8 @@ import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilk
 import { SubmitEventHandler, useState } from 'react';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { MigrerteKravTabell } from 'components/behandlinger/krav/kravtabell/MigrerteKravTabell';
+import { useFeatureFlag } from 'context/UnleashContext';
+import { Alert } from 'components/alert/Alert';
 
 interface Props {
   grunnlag: KravGrunnlag;
@@ -53,6 +56,7 @@ export const VurderKrav = ({
   harMigreringsbehov,
 }: Props) => {
   const { behandlingsreferanse } = useParamsMedType();
+  const kravManuellVurderingErEnablet = useFeatureFlag('KravManuellVurdering');
 
   const { visningModus, visningActions, formReadOnly } = useVilkårskortVisning(
     readOnly,
@@ -81,6 +85,7 @@ export const VurderKrav = ({
     useLøsAvklaringsbehov('KRAV');
 
   const valgteKrav = useWatch({ control, name: 'valgteKrav' }) ?? [];
+  const visBegrensningInfo = kravManuellVurderingErEnablet && grunnlag.harFlereIkkeAvslåtteKrav;
   const harKravForSøknad =
     grunnlag.søknader.length +
       grunnlag.søknaderUtenKravvurdering.length +
@@ -167,6 +172,7 @@ export const VurderKrav = ({
       <VStack gap={'space-16'}>
         <FormProvider {...form}>
           <VStack gap="space-16">
+            {visBegrensningInfo && <BegrensningInfo />}
             {migrertKrav && (
               <MigrerteKravTabell
                 migrertKrav={migrertKrav}
@@ -177,27 +183,43 @@ export const VurderKrav = ({
             )}
             {migrertKravÅpen && <MigrertKravBoks erNyRad={migrertKrav == null} onLukk={lukkMigrertKrav} />}
 
-            {harKravForSøknad && <KravTabell grunnlag={grunnlag} readOnly={formReadOnly} />}
+            {harKravForSøknad && (
+              <KravTabell grunnlag={grunnlag} readOnly={formReadOnly || !kravManuellVurderingErEnablet} />
+            )}
 
-            {valgteKrav.map((referanse) => {
-              const krav = finnKravVurderingByReferanse(grunnlag, referanse);
-              const søknad = !krav ? finnSøknadUtenKravByReferanse(grunnlag, referanse) : undefined;
-              if (!krav && !søknad) return null;
+            {kravManuellVurderingErEnablet &&
+              valgteKrav.map((referanse) => {
+                const krav = finnKravVurderingByReferanse(grunnlag, referanse);
+                const søknad = !krav ? finnSøknadUtenKravByReferanse(grunnlag, referanse) : undefined;
+                if (!krav && !søknad) return null;
 
-              const erVedtatt = krav ? grunnlag.vedtatteVurderinger.some((v) => v.referanse === referanse) : false;
+                const erVedtatt = krav ? grunnlag.vedtatteVurderinger.some((v) => v.referanse === referanse) : false;
 
-              return (
-                <KravBoks
-                  key={referanse}
-                  innhold={krav ? { kilde: 'EKSISTERENDE', krav } : { kilde: 'NY_SØKNAD', søknad: søknad! }}
-                  erVedtatt={erVedtatt}
-                  onLukk={() => lukkKrav(referanse)}
-                />
-              );
-            })}
+                return (
+                  <KravBoks
+                    key={referanse}
+                    innhold={
+                      krav
+                        ? { kilde: 'EKSISTERENDE', krav, mottattTidspunkt: finnMottattTidspunkt(grunnlag, krav) }
+                        : { kilde: 'NY_SØKNAD', søknad: søknad! }
+                    }
+                    erVedtatt={erVedtatt}
+                    onLukk={() => lukkKrav(referanse)}
+                  />
+                );
+              })}
           </VStack>
         </FormProvider>
       </VStack>
     </VilkårskortMedFormOgMellomlagring>
   );
 };
+
+const BegrensningInfo = () => (
+  <Alert variant={'info'}>
+    <BodyShort size={'small'}>
+      Saken kan bare ha ett krav uten avslag etter § 11-27, og det må være kravet med senest søknadsdato. De andre
+      kravene må få avslag i steget for § 11-27. Du kan fortsette her.
+    </BodyShort>
+  </Alert>
+);

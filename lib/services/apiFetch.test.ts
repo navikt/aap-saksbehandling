@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { apiFetch, apiFetchNoMemoization } from './apiFetch';
+import { apiFetch, apiFetchNoMemoization, apiFetchPdf } from './apiFetch';
 import { getToken } from 'lib/services/token';
 import { logError, logWarning } from 'lib/serverutlis/logger';
 
@@ -15,6 +15,51 @@ const mockUrl = 'https://api.example.com/data';
 const mockScope = 'api://scope';
 const mockToken = 'mock-token';
 
+describe('tokenfeil', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it.each([apiFetch, apiFetchNoMemoization])('%s bevarer tilgangsavvisning uten å kalle backend', async (fetchApi) => {
+    const error = new Error('AADSTS50105: sensitive detaljer fra Entra');
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error, status: 403 });
+
+    expect(await fetchApi(mockUrl, mockScope)).toEqual({
+      type: 'ERROR',
+      status: 403,
+      apiException: {
+        message: 'Du har ikke tilgang til tjenesten. Kontakt brukerstøtte hvis du mener dette er feil.',
+      },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(logWarning).toHaveBeenCalledWith(`Uthenting av token feilet for ${mockUrl}`, error);
+  });
+
+  it.each([apiFetch, apiFetchNoMemoization])('%s bevarer andre tokenfeil som 401', async (fetchApi) => {
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error: new Error('Tokenfeil') });
+
+    expect(await fetchApi(mockUrl, mockScope)).toEqual({
+      type: 'ERROR',
+      status: 401,
+      apiException: { message: 'Kunne ikke autentisere. Prøv igjen.' },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [403, 'Du har ikke tilgang til tjenesten. Kontakt brukerstøtte hvis du mener dette er feil.'],
+    [undefined, 'Kunne ikke autentisere. Prøv igjen.'],
+  ] as const)('PDF bevarer tokenfeil med status %s', async (status, message) => {
+    vi.mocked(getToken).mockResolvedValue({ ok: false, error: new Error('Tokenfeil'), status });
+
+    const response = await apiFetchPdf(mockUrl, mockScope);
+
+    expect(response.status).toBe(status ?? 401);
+    expect(await response.text()).toBe(message);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('apiFetch', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -22,6 +67,7 @@ describe('apiFetch', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -96,6 +142,11 @@ describe('apiFetch', () => {
     expect(result).toEqual({ type: 'SUCCESS', status: 204, data: undefined });
   });
 
+  it('should accept an empty 202 response from løs-behov', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 202, headers: { 'content-length': '0' } }));
+    expect(await apiFetch(mockUrl, mockScope, 'POST')).toEqual({ type: 'SUCCESS', status: 202, data: undefined });
+  });
+
   it('should handle POST with request body', async () => {
     const requestBody = { name: 'New Item' };
     const mockResponse = { id: 2, name: 'New Item' };
@@ -147,7 +198,14 @@ describe('apiFetch', () => {
     expect(logError).toHaveBeenCalled();
   });
 
+  it('beholder 403 når backend avviser uten responskropp', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, { status: 403 }));
+    expect(await apiFetch(mockUrl, mockScope)).toMatchObject({ type: 'ERROR', status: 403 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('should retry on network failure for GET requests', async () => {
+    vi.useFakeTimers();
     vi.mocked(fetch)
       .mockRejectedValueOnce(new Error('ECONNRESET'))
       .mockRejectedValueOnce(new Error('ECONNRESET'))
@@ -158,16 +216,21 @@ describe('apiFetch', () => {
         json: async () => ({ success: true }),
       } as Response);
 
-    const result = await apiFetch(mockUrl, mockScope);
+    const request = apiFetch(mockUrl, mockScope);
+    await vi.runAllTimersAsync();
+    const result = await request;
 
     expect(result.type).toBe('SUCCESS');
     expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   it('should return 503 after max retries', async () => {
+    vi.useFakeTimers();
     vi.mocked(fetch).mockRejectedValue(new Error('ECONNRESET'));
 
-    const result = await apiFetch(mockUrl, mockScope);
+    const request = apiFetch(mockUrl, mockScope);
+    await vi.runAllTimersAsync();
+    const result = await request;
 
     expect(result).toEqual({
       type: 'ERROR',

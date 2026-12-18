@@ -1,6 +1,5 @@
 'use client';
 
-import { CheckmarkCircleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { Table } from '@navikt/ds-react';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
@@ -18,6 +17,7 @@ import { TableStyled } from 'components/tablestyled/TableStyled';
 import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilkårskortmedformogmellomlagring/VilkårskortMedFormOgMellomlagring';
 
 import styles from './Inntektsbortfall.module.css';
+import { AvslåttOppfylltIkon } from './AvslåttOppfylltIkon';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 
 interface Props {
@@ -25,14 +25,6 @@ interface Props {
   readOnly: boolean;
   grunnlag: InntektsbortfallResponse;
   initialMellomlagretVurdering?: MellomlagretVurdering;
-}
-
-function AvslåttOppfylltIkon({ verdi }: { verdi: boolean }) {
-  return verdi ? (
-    <XMarkOctagonIcon className={styles.avslåttIcon} />
-  ) : (
-    <CheckmarkCircleIcon className={styles.oppfyltIcon} />
-  );
 }
 
 interface InntektsbortfallVurderingFormFields {

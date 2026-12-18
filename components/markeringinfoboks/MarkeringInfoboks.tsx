@@ -1,4 +1,4 @@
-import { ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
+import { CheckmarkIcon, ExclamationmarkTriangleIcon, XMarkOctagonIcon } from '@navikt/aksel-icons';
 import { BodyShort, Button, Detail, HStack, Popover, Tag, VStack } from '@navikt/ds-react';
 import { clientOpprettMarkeringHendelse } from 'lib/clientApi';
 import type { Markering, MarkeringType } from 'lib/types/oppgaveTypes';
@@ -106,6 +106,8 @@ function markeringTypeTilTekst(type: MarkeringType): string {
       return 'Haster';
     case 'AVSLAG_11_5':
       return 'Avslag § 11-5';
+    case 'KLAR_TIL_BEHANDLING':
+      return 'Klar til behandling';
     default:
       return 'Haster';
   }
@@ -117,6 +119,8 @@ export function ikonForMarkeringType(type: MarkeringType) {
       return <ExclamationmarkTriangleIcon />;
     case 'AVSLAG_11_5':
       return <XMarkOctagonIcon />;
+    case 'KLAR_TIL_BEHANDLING':
+      return <CheckmarkIcon />;
   }
 }
 
@@ -126,6 +130,8 @@ export function variantFraType(type: MarkeringType) {
       return 'error-moderate';
     case 'AVSLAG_11_5':
       return 'alt1-moderate';
+    case 'KLAR_TIL_BEHANDLING':
+      return 'success-moderate';
 
     default:
       return 'error-moderate';

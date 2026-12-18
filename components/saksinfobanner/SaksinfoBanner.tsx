@@ -137,7 +137,7 @@ export const SaksinfoBanner = ({
               </BodyShort>
               <ChevronRightIcon className={styles.chevron} />
 
-              <BodyShort size={'small'}>{behandling.type}</BodyShort>
+              <BodyShort size={'small'}>{mapTypeTilTekst(behandling.type)}</BodyShort>
               <Behandlingsstatus status={behandling.status} />
             </>
           )}
@@ -227,7 +227,10 @@ export const SaksinfoBanner = ({
           )}
           {oppgaveVisningsinfo?.forespørselSendtTilBehandler && (
             <div className={styles.oppgavestatus}>
-              <ForespørselSendtInfoboks />
+              <ForespørselSendtInfoboks
+                påminnelseDato={oppgaveVisningsinfo.forespørselSendtTilBehandler.påminnelseDato}
+                påminnelseAvbrutt={oppgaveVisningsinfo.forespørselSendtTilBehandler.påminnelseAvbrutt}
+              />
             </div>
           )}
           {!behandlingErAvsluttet && (
@@ -245,6 +248,15 @@ export const SaksinfoBanner = ({
     </div>
   );
 };
+
+function mapTypeTilTekst(type: DetaljertBehandling['type']): string {
+  switch (type) {
+    case 'Utenlandsopphold':
+      return 'Søknad om utenlandsopphold';
+    default:
+      return type;
+  }
+}
 
 function utledAdressebeskyttelse(visningInfo?: OppgaveVisningsinformasjon): Adressebeskyttelsesgrad[] {
   let adressebeskyttelser: Adressebeskyttelsesgrad[] = [];

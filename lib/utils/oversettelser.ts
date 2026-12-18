@@ -3,6 +3,7 @@ import { PostmottakSettPåVentÅrsaker, PostmottakTypeBehandling } from 'lib/typ
 import {
   SettPåVentÅrsaker,
   TilbakekrevingVenteÅrsaker,
+  ToTrinnsVurderingGrunn,
   TypeBehandling,
   VilkårUtfall,
   ÅrsakTilOpprettelse,
@@ -15,6 +16,7 @@ const behovskodeMap = {
   '4102': 'Venter på uttalelse fra brukeren på forhåndsvarsel aktivitetsplikt § 11-7',
   '4201': '§ 11-9 Aktivitetsplikt',
   '4301': 'Avbryt behandling',
+  '4401': 'Vurder søknad om AAP under opphold i utlandet',
   '5001': '§ 11-14 Student',
   '5002': '§ 11-10 andre ledd. Perioder uten overholdt meldeplikt',
   '5003': '§ 11-5 Nedsatt arbeidsevne',
@@ -95,14 +97,21 @@ const behovskodeMap = {
   '9082': 'Vurder tilbakekreving',
   '9083': 'Vurder tilbakekreving beslutter',
 
+  // Arena-unntaksvurdering
+  '9101': 'Vurder § 11-12 (Arena)',
+  '9102': 'Beslutt § 11-12 (Arena)',
+
   // Postmottak
   '1337': 'Kategoriser dokument',
   '1338': 'Digitaliser dokument',
   '1339': 'Avklar tema',
   '1340': 'Avklar saksnummer',
-  '1341': 'Endre tema',
+  '1341': 'Avklar overlevering',
   '1342': 'Vent på Gosys',
   '1343': 'Avklar fordeling',
+  '1344': 'Avklar søknad for bruker under 18 år',
+  '1345': 'Avklar samtykke for bruker under 18 år',
+  '1347': 'Vent på samtykke for bruker under 18 år',
 } as const;
 
 export function mapBehovskodeTilBehovstype(kode: OppgaveAvklaringsbehovKode | string): string {
@@ -235,6 +244,8 @@ export function mapTilSteggruppeTekst(steggruppe: string) {
       return '§ 11-7 Aktivitetsplikt';
     case 'AKTIVITETSPLIKT_11_9':
       return '§ 11-9 Aktivitetsplikt';
+    case 'SØKNAD_UTENLANDSOPPHOLD':
+      return 'Vurder opphold';
     case 'UDEFINERT':
       return 'Udefinert';
     case 'OPPHOLDSKRAV':
@@ -272,6 +283,12 @@ export function mapTilOppgaveBehandlingstypeTekst(behandlingsType: OppgaveBehand
       return 'Aktivitetsplikt § 11-9';
     case 'FORDELING':
       return 'Fordeling';
+    case 'UTENLANDSOPPHOLD':
+      return 'Opphold i utlandet';
+    case 'UNDER_18':
+      return 'Søknad fra person under 18 år';
+    case 'ARENA_UNNTAK_11_12':
+      return 'Unntaksvurdering § 11-12 (Arena)';
   }
   exhaustiveCheck(behandlingsType);
 }
@@ -312,19 +329,31 @@ export function mapTilÅrsakTilOpprettelseTilTekst(årsakTilOpprettelse: ÅrsakT
       return 'Utvid vedtaksperiode';
     case 'MIGRERING_FRA_ARENA':
       return 'Migrering';
+    case 'SØKNAD_UTENLANDSOPPHOLD':
+      return 'Søknad om å beholde AAP i utlandet';
   }
 }
 
-export function mapGrunnTilString(grunn: string): string {
+export function mapGrunnTilString(grunn: ToTrinnsVurderingGrunn): string {
   switch (grunn) {
     case 'FEIL_LOVANVENDELSE':
-      return 'Feil lovanvendelse';
+      return 'Feil resultat i vedtaket';
     case 'MANGELFULL_BEGRUNNELSE':
-      return 'Mangelfull begrunnelse';
+      return 'Mangler i vilkårsvurdering';
     case 'MANGLENDE_UTREDNING':
       return 'Manglende utredning';
     case 'SKRIVEFEIL':
       return 'Skrivefeil';
+    case 'FOR_DETALJERT':
+      return 'For detaljerte beskrivelser';
+    case 'IKKE_INDIVIDUELL_OG_KONKRET':
+      return 'Ikke individuell og konkret nok';
+    case 'MANGLENDE_KILDEHENVISNING':
+      return 'Manglende kildehenvisning';
+    case 'MANGLENDE_JOURNALFØRING':
+      return 'Manglende journalføring';
+    case 'ANNET':
+      return 'Annen returårsak';
     default:
       return grunn;
   }
@@ -372,8 +401,12 @@ export function mapTypeBehandlingTilTekst(typeBehandling: TypeBehandling | Postm
       return 'Aktivitetsplikt § 11-7';
     case 'Aktivitetsplikt11_9':
       return 'Aktivitetsplikt § 11-9';
+    case 'Utenlandsopphold':
+      return 'Opphold i utlandet';
     case 'DokumentHåndtering':
       return 'Dokumenthåndtering';
+    case 'Under18':
+      return 'Søknad fra person under 18 år';
     default:
       return typeBehandling;
   }
@@ -392,6 +425,7 @@ export function mapStatusTilTekst(
     | 'FORESPØRSEL_SENDT'
     | 'PÅMINNELSE_SENDT'
     | 'SVAR_MOTTATT'
+    | 'KLAR_TIL_BEHANDLING'
 ): string {
   switch (status) {
     case 'VENT':
@@ -416,5 +450,7 @@ export function mapStatusTilTekst(
       return 'Påminnelse sendt';
     case 'SVAR_MOTTATT':
       return 'Svar mottatt';
+    case 'KLAR_TIL_BEHANDLING':
+      return 'Klar til behandling';
   }
 }

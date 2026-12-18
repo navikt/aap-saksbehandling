@@ -1,5 +1,5 @@
 import { PostmottakBehandlingInfo } from 'lib/types/postmottakTypes';
-import { BehandlingInfo, ÅrsakTilOpprettelse } from 'lib/types/types';
+import { Behandlingsstatus, BehandlingInfo, StegType, ÅrsakTilOpprettelse } from 'lib/types/types';
 
 export function erFørstegangsbehandling(behandling: BehandlingInfo): boolean {
   return behandling.typeBehandling === 'Førstegangsbehandling';
@@ -57,6 +57,8 @@ export function formatterÅrsakTilOpprettelseTilTekst(årsakTilOpprettelse: Års
       return 'Aktivitetsplikt 11-7';
     case 'AKTIVITETSPLIKT_11_9':
       return 'Aktivitetsplikt 11-9';
+    case 'SØKNAD_UTENLANDSOPPHOLD':
+      return 'Søknad om å beholde AAP i utlandet';
     case 'TILBAKEKREVING_HENDELSE':
       return 'Mulig feilutbetaling';
     case 'UTVID_VEDTAKSLENGDE':
@@ -68,4 +70,22 @@ export function formatterÅrsakTilOpprettelseTilTekst(årsakTilOpprettelse: Års
     default:
       return 'Ukjent årsak';
   }
+}
+
+export function formaterBehandlingsstatusTilTekst(status: Behandlingsstatus): string {
+  switch (status) {
+    case 'OPPRETTET':
+      return 'Opprettet';
+    case 'UTREDES':
+      return 'Utredes';
+    case 'IVERKSETTES':
+      return 'Iverksettes';
+    case 'AVSLUTTET':
+      return 'Avsluttet';
+  }
+}
+
+export function formaterStegTilTekst(steg: StegType): string {
+  const tekst = steg.replaceAll('_', ' ').toLowerCase();
+  return tekst.charAt(0).toUpperCase() + tekst.slice(1);
 }

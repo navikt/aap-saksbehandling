@@ -76,37 +76,14 @@ describe('beregnForhåndsvisning', () => {
     expect(resultat.map((r) => r.periode)).toEqual([forventetFeriePeriode, forventetSykepengedelEtterFerie]);
   });
 
-  test('hopper over faste norske helligdager i tillegg til helg når resten av perioden skyves', () => {
+  test('teller faste norske helligdager som sykepengedager når resten av perioden skyves', () => {
     const sykepengeperiodeFom = '01.04.2025';
     const sykepengeperiodeTom = '30.04.2025';
     const feriePeriodeFom = '07.04.2025';
     const feriePeriodeTom = '11.04.2025';
-    const førsteMai2025ErTorsdagOgTellesIkkeSomVirkedag = { fom: '01.04.2025', tom: '06.04.2025' };
+    const forventetSykepengedelFørFerie = { fom: '01.04.2025', tom: '06.04.2025' };
     const forventetFeriePeriode = { fom: feriePeriodeFom, tom: feriePeriodeTom };
-    const forventetSykepengedelEtterFerie = { fom: '12.04.2025', tom: '08.05.2025' };
-
-    const rader = [
-      rad('SYKEPENGER', sykepengeperiodeFom, sykepengeperiodeTom),
-      rad('FERIE_I_SYKEPENGEPERIODE', feriePeriodeFom, feriePeriodeTom),
-    ];
-
-    const resultat = beregnSplittingAvSykepengeperiode(rader);
-
-    expect(resultat.map((r) => r.periode)).toEqual([
-      førsteMai2025ErTorsdagOgTellesIkkeSomVirkedag,
-      forventetFeriePeriode,
-      forventetSykepengedelEtterFerie,
-    ]);
-  });
-
-  test('hopper over bevegelige helligdager (Kristi himmelfartsdag) når resten av perioden skyves', () => {
-    const sykepengeperiodeFom = '01.05.2025';
-    const sykepengeperiodeTom = '23.05.2025';
-    const feriePeriodeFom = '05.05.2025';
-    const feriePeriodeTom = '09.05.2025';
-    const forventetSykepengedelFørFerie = { fom: '01.05.2025', tom: '04.05.2025' };
-    const forventetFeriePeriode = { fom: feriePeriodeFom, tom: feriePeriodeTom };
-    const kristiHimmelfartsdag2025ErTorsdag29MaiOgTellesIkkeSomVirkedag = { fom: '10.05.2025', tom: '02.06.2025' };
+    const forventetSykepengedelEtterFerie = { fom: '12.04.2025', tom: '07.05.2025' };
 
     const rader = [
       rad('SYKEPENGER', sykepengeperiodeFom, sykepengeperiodeTom),
@@ -118,8 +95,47 @@ describe('beregnForhåndsvisning', () => {
     expect(resultat.map((r) => r.periode)).toEqual([
       forventetSykepengedelFørFerie,
       forventetFeriePeriode,
-      kristiHimmelfartsdag2025ErTorsdag29MaiOgTellesIkkeSomVirkedag,
+      forventetSykepengedelEtterFerie,
     ]);
+  });
+
+  test('teller bevegelige helligdager som sykepengedager når resten av perioden skyves', () => {
+    const sykepengeperiodeFom = '01.05.2025';
+    const sykepengeperiodeTom = '23.05.2025';
+    const feriePeriodeFom = '05.05.2025';
+    const feriePeriodeTom = '09.05.2025';
+    const forventetSykepengedelFørFerie = { fom: '01.05.2025', tom: '04.05.2025' };
+    const forventetFeriePeriode = { fom: feriePeriodeFom, tom: feriePeriodeTom };
+    const forventetSykepengedelEtterFerie = { fom: '10.05.2025', tom: '30.05.2025' };
+
+    const rader = [
+      rad('SYKEPENGER', sykepengeperiodeFom, sykepengeperiodeTom),
+      rad('FERIE_I_SYKEPENGEPERIODE', feriePeriodeFom, feriePeriodeTom),
+    ];
+
+    const resultat = beregnSplittingAvSykepengeperiode(rader);
+
+    expect(resultat.map((r) => r.periode)).toEqual([
+      forventetSykepengedelFørFerie,
+      forventetFeriePeriode,
+      forventetSykepengedelEtterFerie,
+    ]);
+  });
+
+  test('flytter maksdato fra 08.12.2026 til 04.01.2027 ved ferie 17.10.2026 til 12.11.2026', () => {
+    const sykepengeperiode = rad('SYKEPENGER', '01.10.2026', '08.12.2026');
+    const ferie = rad('FERIE_I_SYKEPENGEPERIODE', '17.10.2026', '12.11.2026');
+
+    const resultat = beregnSplittingAvSykepengeperiode([sykepengeperiode, ferie]);
+
+    expect(resultat).toEqual([
+      rad('SYKEPENGER', '01.10.2026', '16.10.2026'),
+      ferie,
+      rad('SYKEPENGER', '13.11.2026', '04.01.2027'),
+    ]);
+    expect(antallVirkedager(resultat.filter((r) => r.ytelseType === 'SYKEPENGER'))).toBe(49);
+    expect(beregnSplittingAvSykepengeperiode(resultat)).toEqual(resultat);
+    expect(slåSammenSplittedeSykepengeperioder(resultat)).toEqual([sykepengeperiode, ferie]);
   });
 
   test('gir én rad når ferien starter før sykepengeperioden', () => {
@@ -147,7 +163,7 @@ describe('beregnForhåndsvisning', () => {
     const feriePeriodeTom = '10.04.2025';
     const forventetSykepengedelFørFerie = { fom: '01.03.2025', tom: '19.03.2025' };
     const forventetFeriePeriode = { fom: feriePeriodeFom, tom: feriePeriodeTom };
-    const forventetSykepengedelEtterFerie = { fom: '11.04.2025', tom: '25.04.2025' };
+    const forventetSykepengedelEtterFerie = { fom: '11.04.2025', tom: '22.04.2025' };
 
     const rader = [
       rad('SYKEPENGER', sykepengeperiodeFom, sykepengeperiodeTom),
@@ -299,7 +315,7 @@ describe('beregnForhåndsvisning', () => {
 
   test('skyver sykepengeperiodene tilbake når en ferie fjernes, uten å endre antall sykepengedager', () => {
     const førsteFeriePeriodeFom = '10.01.2026';
-    const forventetAntallVirkedager = 21;
+    const forventetAntallVirkedager = 22;
     const forventetPerioderEtterFjernetFerie = [
       { ytelseType: 'SYKEPENGER', periode: { fom: '01.01.2026', tom: '19.01.2026' } },
       { ytelseType: 'FERIE_I_SYKEPENGEPERIODE', periode: { fom: '20.01.2026', tom: '21.01.2026' } },

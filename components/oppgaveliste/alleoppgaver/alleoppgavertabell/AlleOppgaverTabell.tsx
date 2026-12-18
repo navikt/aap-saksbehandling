@@ -1,5 +1,4 @@
-import { Link as AkselLink, BodyShort, Checkbox, CopyButton, Table, Tooltip } from '@navikt/ds-react';
-import { useFeatureFlag } from 'context/UnleashContext';
+import { BodyShort, Checkbox, CopyButton, Link as AkselLink, Table, Tooltip } from '@navikt/ds-react';
 import { ScopedBackendSortState } from 'hooks/oppgave/BackendSorteringHook';
 import { AktivKø } from 'hooks/oppgave/aktivkøHook';
 import { OppgaveMedKontekst, SortBy } from 'lib/types/oppgaveTypes';
@@ -10,7 +9,7 @@ import {
   mapTilOppgaveBehandlingstypeTekst,
   mapTilÅrsakTilOpprettelseTilTekst,
 } from 'lib/utils/oversettelser';
-import { isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
+import { erArenaOppgave, isOppgavelisteOppgaveSorteringSortBy } from 'lib/utils/request';
 import { formaterTilNok } from 'lib/utils/string';
 import { formaterVurderingsbehov } from 'lib/utils/vurderingsbehov';
 import Link from 'next/link';
@@ -22,6 +21,7 @@ import { SynkroniserEnhetModal } from 'components/oppgaveliste/synkroniserenhetm
 import { TableStyled } from 'components/tablestyled/TableStyled';
 import { TildelOppgaveModal } from 'components/tildeloppgavemodal/TildelOppgaveModal';
 import { utledMaksdatoFraSykepenger } from 'lib/utils/sykepengermaksdato';
+import { utledKravdatoFraArena, utledMaksdatoFraArena } from 'lib/utils/nysaketteropphør';
 
 interface Props {
   oppgaver: OppgaveMedKontekst[];
@@ -32,6 +32,7 @@ interface Props {
   sort: ScopedBackendSortState<SortBy> | undefined;
   aktivKø: AktivKø | undefined;
   visBeløpKolonne: boolean;
+  erNySakEtterOpphørKø: boolean;
 }
 
 export const AlleOppgaverTabell = ({
@@ -43,8 +44,8 @@ export const AlleOppgaverTabell = ({
   sort,
   aktivKø,
   visBeløpKolonne,
+  erNySakEtterOpphørKø,
 }: Props) => {
-  const visMaksdatoSykepenger = useFeatureFlag('MaksdatoSykepenger');
   const [visSynkroniserEnhetModal, setVisSynkroniserEnhetModal] = useState<boolean>(false);
 
   const toggleValgtRad = (oppgaveId: number) => {
@@ -98,9 +99,20 @@ export const AlleOppgaverTabell = ({
             <Table.ColumnHeader sortKey={'OPPRETTET_TIDSPUNKT'} sortable={true}>
               Oppg. opprettet
             </Table.ColumnHeader>
-            {visMaksdatoSykepenger && (
+            {!erNySakEtterOpphørKø && (
               <Table.ColumnHeader sortKey={'MAKSDATO_SP'} sortable={true}>
                 Maksdato SP
+              </Table.ColumnHeader>
+            )}
+            {erNySakEtterOpphørKø && (
+              <Table.ColumnHeader sortKey={'MAKSDATO_ARENA'} sortable={true}>
+                Maksdato
+              </Table.ColumnHeader>
+            )}
+            {erNySakEtterOpphørKø && <Table.ColumnHeader>Kravdato</Table.ColumnHeader>}
+            {aktivKø?.type === 'HASTEMARKERING' && (
+              <Table.ColumnHeader sortKey={'HASTEMARKERT_DATO'} sortable={true}>
+                Hastemarkering opprettet
               </Table.ColumnHeader>
             )}
             <Table.ColumnHeader sortKey={'RESERVERT_AV'} sortable={true}>
@@ -116,105 +128,128 @@ export const AlleOppgaverTabell = ({
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {oppgaver.map((oppgave, i) => (
-            <Table.Row key={`oppgave-${i}`} selected={valgteRader.includes(oppgave.oppgaveMetadata.id)}>
-              <Table.DataCell>
-                <Checkbox
-                  hideLabel
-                  checked={valgteRader.includes(oppgave.oppgaveMetadata.id)}
-                  onChange={() => toggleValgtRad(oppgave.oppgaveMetadata.id)}
-                >
-                  {' '}
-                </Checkbox>
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {oppgave.behandlingskontekst.saksnummer ? (
-                  <AkselLink
-                    as={Link}
-                    prefetch={false}
-                    href={`/saksbehandling/sak/${oppgave.behandlingskontekst.saksnummer}`}
+          {oppgaver.map((oppgave, i) => {
+            const hastemarkertTidspunkt = oppgave.oppgavelisteTags.markeringer.find(
+              (markering) => markering.markeringType === 'HASTER'
+            )?.opprettetTidspunkt;
+
+            return (
+              <Table.Row key={`oppgave-${i}`} selected={valgteRader.includes(oppgave.oppgaveMetadata.id)}>
+                <Table.DataCell>
+                  <Checkbox
+                    hideLabel
+                    checked={valgteRader.includes(oppgave.oppgaveMetadata.id)}
+                    onChange={() => toggleValgtRad(oppgave.oppgaveMetadata.id)}
                   >
-                    {oppgave.behandlingskontekst.saksnummer}
-                  </AkselLink>
-                ) : (
-                  <span>{oppgave.behandlingskontekst.journalpostId}</span>
-                )}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                <CopyButton
-                  copyText={oppgave?.personOgEnhet.personIdent}
-                  size="xsmall"
-                  text={oppgave?.personOgEnhet.personIdent}
-                  iconPosition="right"
-                />
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {mapTilOppgaveBehandlingstypeTekst(oppgave.behandlingskontekst.behandlingstype)}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>{formaterDatoForFrontend(oppgave.behandlingOpprettet)}</Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {oppgave.årsakTilOpprettelse
-                  ? mapTilÅrsakTilOpprettelseTilTekst(oppgave.årsakTilOpprettelse as ÅrsakTilOpprettelse)
-                  : '-'}
-              </Table.DataCell>
-              <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
-                <Tooltip
-                  content={oppgave.vurderingsbehov
-                    .map((årsak) => formaterVurderingsbehov(årsak as VurderingsbehovIntern))
-                    .join(', ')}
-                >
-                  <BodyShort truncate size={'small'}>
-                    {oppgave.vurderingsbehov
+                    {' '}
+                  </Checkbox>
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  {oppgave.behandlingskontekst.saksnummer && !erArenaOppgave(oppgave.behandlingskontekst) ? (
+                    <AkselLink
+                      as={Link}
+                      prefetch={false}
+                      href={`/saksbehandling/sak/${oppgave.behandlingskontekst.saksnummer}`}
+                    >
+                      {oppgave.behandlingskontekst.saksnummer}
+                    </AkselLink>
+                  ) : (
+                    <span>{oppgave.behandlingskontekst.saksnummer ?? oppgave.behandlingskontekst.journalpostId}</span>
+                  )}
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  <CopyButton
+                    copyText={oppgave?.personOgEnhet.personIdent}
+                    size="xsmall"
+                    text={oppgave?.personOgEnhet.personIdent}
+                    iconPosition="right"
+                  />
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  {mapTilOppgaveBehandlingstypeTekst(oppgave.behandlingskontekst.behandlingstype)}
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  {formaterDatoForFrontend(oppgave.behandlingOpprettet)}
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  {oppgave.årsakTilOpprettelse
+                    ? mapTilÅrsakTilOpprettelseTilTekst(oppgave.årsakTilOpprettelse as ÅrsakTilOpprettelse)
+                    : '-'}
+                </Table.DataCell>
+                <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
+                  <Tooltip
+                    content={oppgave.vurderingsbehov
                       .map((årsak) => formaterVurderingsbehov(årsak as VurderingsbehovIntern))
                       .join(', ')}
-                  </BodyShort>
-                </Tooltip>
-              </Table.DataCell>
-              <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
-                {aktivKø?.type === 'KVALITETSSIKRING' ? (
-                  (oppgave.personOgEnhet.enhetForrigeOppgave?.navn ?? '-')
-                ) : (
-                  <Tooltip content={mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}>
+                  >
                     <BodyShort truncate size={'small'}>
-                      {mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}
+                      {oppgave.vurderingsbehov
+                        .map((årsak) => formaterVurderingsbehov(årsak as VurderingsbehovIntern))
+                        .join(', ')}
                     </BodyShort>
                   </Tooltip>
+                </Table.DataCell>
+                <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
+                  {aktivKø?.type === 'KVALITETSSIKRING' ? (
+                    (oppgave.personOgEnhet.enhetForrigeOppgave?.navn ?? '-')
+                  ) : (
+                    <Tooltip content={mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}>
+                      <BodyShort truncate size={'small'}>
+                        {mapBehovskodeTilBehovstype(oppgave.avklaringsbehovKode)}
+                      </BodyShort>
+                    </Tooltip>
+                  )}
+                </Table.DataCell>
+                <Table.DataCell textSize={'small'}>
+                  {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
+                </Table.DataCell>
+                {!erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                  </Table.DataCell>
                 )}
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'}>
-                {formaterDatoForFrontend(oppgave.oppgaveMetadata.opprettetTidspunkt)}
-              </Table.DataCell>
-              {visMaksdatoSykepenger && (
-                <Table.DataCell textSize={'small'}>
-                  {utledMaksdatoFraSykepenger(oppgave.gjenståendeSykedager)}
+                {erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledMaksdatoFraArena(oppgave.nySakEtterOpphørArena)}
+                  </Table.DataCell>
+                )}
+                {erNySakEtterOpphørKø && (
+                  <Table.DataCell textSize={'small'}>
+                    {utledKravdatoFraArena(oppgave.nySakEtterOpphørArena)}
+                  </Table.DataCell>
+                )}
+                {aktivKø?.type === 'HASTEMARKERING' && (
+                  <Table.DataCell textSize={'small'}>
+                    {hastemarkertTidspunkt && formaterDatoForFrontend(hastemarkertTidspunkt)}
+                  </Table.DataCell>
+                )}
+                <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
+                  <Tooltip content={(oppgave.reservertAvNavn ?? oppgave.reservertAv) || 'Ledig'}>
+                    <BodyShort truncate size={'small'}>
+                      {(oppgave.reservertAvNavn ?? oppgave.reservertAv) || 'Ledig'}
+                    </BodyShort>
+                  </Tooltip>
                 </Table.DataCell>
-              )}
-              <Table.DataCell style={{ maxWidth: '150px' }} textSize={'small'}>
-                <Tooltip content={(oppgave.reservertAvNavn ?? oppgave.reservertAv) || 'Ledig'}>
-                  <BodyShort truncate size={'small'}>
-                    {(oppgave.reservertAvNavn ?? oppgave.reservertAv) || 'Ledig'}
-                  </BodyShort>
-                </Tooltip>
-              </Table.DataCell>
-              {visBeløpKolonne && (
+                {visBeløpKolonne && (
+                  <Table.DataCell textSize={'small'}>
+                    {oppgave.behandlingskontekst.behandlingstype === 'TILBAKEKREVING'
+                      ? formaterTilNok(oppgave.tilbakekrevingsVars?.tilbakekrevings_beløp)
+                      : ''}
+                  </Table.DataCell>
+                )}
                 <Table.DataCell textSize={'small'}>
-                  {oppgave.behandlingskontekst.behandlingstype === 'TILBAKEKREVING'
-                    ? formaterTilNok(oppgave.tilbakekrevingsVars?.tilbakekrevings_beløp)
-                    : ''}
+                  <OppgaveInformasjon oppgave={oppgave} />
                 </Table.DataCell>
-              )}
-              <Table.DataCell textSize={'small'}>
-                <OppgaveInformasjon oppgave={oppgave} />
-              </Table.DataCell>
-              <Table.DataCell textSize={'small'} align={'right'}>
-                <AlleOppgaverActionMenu
-                  oppgave={oppgave}
-                  revalidateFunction={revalidateFunction}
-                  setVisSynkroniserEnhetModal={setVisSynkroniserEnhetModal}
-                />
-              </Table.DataCell>
-            </Table.Row>
-          ))}
+                <Table.DataCell textSize={'small'} align={'right'}>
+                  <AlleOppgaverActionMenu
+                    oppgave={oppgave}
+                    revalidateFunction={revalidateFunction}
+                    setVisSynkroniserEnhetModal={setVisSynkroniserEnhetModal}
+                  />
+                </Table.DataCell>
+              </Table.Row>
+            );
+          })}
         </Table.Body>
       </TableStyled>
     </>

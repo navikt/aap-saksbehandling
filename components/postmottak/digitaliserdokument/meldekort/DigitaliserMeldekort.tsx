@@ -167,7 +167,7 @@ export const DigitaliserMeldekort = ({ readOnly, submit, isLoading, saksnummer }
   }, [meldeperioder, saksnummer]);
 
   return (
-    <VilkårsKort heading={'Meldekort'}>
+    <VilkårsKort overskrift={'Meldekort'}>
       <form onSubmit={handleSubmit}>
         <FormField form={form} formField={formFields.gjelderForUker} />
 

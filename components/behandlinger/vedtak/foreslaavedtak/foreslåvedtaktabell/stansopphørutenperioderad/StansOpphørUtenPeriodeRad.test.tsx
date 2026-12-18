@@ -44,7 +44,7 @@ describe('StansOpphørUtenPeriodeRad', () => {
     expect(screen.getByText('§ 11-3')).toBeVisible();
   });
 
-  it('viser Ny og rød bakgrunn med markering når stansen er ny', () => {
+  it('viser Ny og markering når stansen er ny', () => {
     renderRad([vurdering({ erNy: true })]);
 
     expect(screen.getByText('Ny')).toBeVisible();
@@ -55,7 +55,6 @@ describe('StansOpphørUtenPeriodeRad', () => {
     renderRad([vurdering({ erNy: false })]);
 
     expect(screen.queryByText('Ny')).not.toBeInTheDocument();
-    expect(screen.getByRole('row').className).toMatch(/stansOpphør/);
-    expect(screen.getByRole('row').className).not.toMatch(/stansOpphørNy/);
+    expect(screen.getByRole('row').className).not.toMatch(/stansOpphør/);
   });
 });

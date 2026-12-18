@@ -8,7 +8,7 @@ import {
   BestillLegeerklæring,
   Brev,
   BrevdataDto,
-  FastlegeResponse,
+  ForenkletBehandling,
   ForhåndsvisDialogmelding,
   ForhåndsvisDialogmeldingResponse,
   GjenåpneAvklaringsbehovPåBehandling,
@@ -20,7 +20,6 @@ import {
   LøsAvklaringsbehovPåBehandling,
   LøsPeriodisertBehovPåBehandling,
   MeldePerioderMedMEldekortResponse,
-  MeldingerResponse,
   MellomlagretVurderingRequest,
   MellomlagretVurderingResponse,
   Mottaker,
@@ -29,12 +28,14 @@ import {
   OppdaterMeldekortRequest,
   OppdaterMeldekortResponse,
   OpprettAktivitetspliktBehandlingDto,
+  OpprettUtenlandsoppholdBehandlingDto,
   OpprettDummySakDto,
   OpprettTestcase,
   RegistrerMeldedatoRequest,
   SakPersoninfo,
   SaksinfoDTO,
   SettPåVent,
+  ForenkletBrevbestillingResponse,
 } from './types/types';
 import { getErrorMessage } from 'lib/utils/errorUtil';
 import { formaterDatoForBackend } from 'lib/utils/date';
@@ -47,6 +48,7 @@ import { isLocal } from 'lib/utils/environment';
 import { buildOAuthLoginUrl } from 'lib/services/azure/redirectUtils';
 import { KodeverkResponse } from 'lib/types/kodeverk';
 import { FinnGosysOppgaverQueryParams, FinnGosysOppgaverResponse } from 'lib/types/gosysTypes';
+import { FastlegeResponse, MeldingerResponse } from 'lib/types/behandlerdialog';
 
 const BASE_URL = '/saksbehandling';
 
@@ -114,6 +116,10 @@ export function clientHentAlleSaker() {
   return clientFetch<SaksinfoDTO[]>(`${BASE_URL}/api/sak/siste/20`, 'GET');
 }
 
+export function clientHentSisteBehandlinger(antall: number) {
+  return clientFetch<ForenkletBehandling[]>(`${BASE_URL}/api/behandling/siste/${antall}`, 'GET');
+}
+
 export function clientLøsPeriodisertBehov(avklaringsBehov: LøsPeriodisertBehovPåBehandling) {
   return clientFetch(`${BASE_URL}/api/behandling/los-periodisert-behov/`, 'POST', avklaringsBehov);
 }
@@ -130,12 +136,23 @@ export function clientKanDistribuereBrev(brevbestillingReferanse: string, reques
   );
 }
 
+export function clientHentBrevForSak(saksnummer: string) {
+  return clientFetch<ForenkletBrevbestillingResponse[]>(`${BASE_URL}/api/brev/sak/${saksnummer}`, 'GET');
+}
+
 export function clientKanDistribuereBrevV2(brevbestillingReferanse: string, request: KanDistribuereBrevV2Request) {
   return clientFetch<Boolean>(`${BASE_URL}/api/${brevbestillingReferanse}/v2/kan-distribuere-brev`, 'POST', request);
 }
 
 export function clientOpprettAktivitetsplikt(saksnummer: string, data: OpprettAktivitetspliktBehandlingDto) {
   return clientFetch(`${BASE_URL}/api/sak/${saksnummer}/opprettAktivitetspliktBehandling`, 'POST', data);
+}
+
+export function clientOpprettUtenlandsoppholdBehandling(
+  saksnummer: string,
+  data: OpprettUtenlandsoppholdBehandlingDto
+) {
+  return clientFetch(`${BASE_URL}/api/sak/${saksnummer}/opprettUtenlandsoppholdBehandling`, 'POST', data);
 }
 
 export function clientSøkPåBehandler(fritekst: string, saksnummer: string) {
@@ -271,6 +288,10 @@ export function clientConfig() {
 
 export function clientHentLandkoderIso2() {
   return clientFetch<KodeverkResponse>('/api/kodeverk/landkoderiso2', 'GET');
+}
+
+export function clientHentPostnummer() {
+  return clientFetch<KodeverkResponse>('/api/kodeverk/postnummer', 'GET');
 }
 
 export async function clientSjekkTilgang(behandlingsreferanse: string, behovsKode: BehandlingsFlytAvklaringsbehovKode) {

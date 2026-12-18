@@ -9,6 +9,7 @@ import { Behovstype } from 'lib/utils/form';
 import { ForutgåendeMedlemskapPeriodisert } from 'components/behandlinger/forutgåendemedlemskap/manuellvurderingperiodisert/ForutgåendeMedlemskapPeriodisert';
 
 const grunnlag: PeriodisertForutgåendeMedlemskapGrunnlag = {
+  delvurderinger: [],
   ikkeRelevantePerioder: [],
   nyeVurderinger: [],
   kanVurderes: [
@@ -28,6 +29,7 @@ const grunnlag: PeriodisertForutgåendeMedlemskapGrunnlag = {
   overstyrt: false,
 };
 const grunnlagMedBekreftetVurdering: PeriodisertForutgåendeMedlemskapGrunnlag = {
+  delvurderinger: [],
   ikkeRelevantePerioder: [],
   nyeVurderinger: [
     {

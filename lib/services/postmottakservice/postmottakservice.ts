@@ -7,11 +7,16 @@ import {
   DigitaliseringsGrunnlag,
   FinnSakGrunnlag,
   FlytProsessering,
+  ForeldreansvarDto,
   JournalpostInfo,
+  JournalposterRespons,
   LøsAvklaringsbehovPåBehandling,
   OverleveringGrunnlag,
+  PostmottakBehandlingsliste,
   SettPåVentRequest,
+  SimulerJournalpostHendelseRequest,
   UbehandletJournalpost,
+  Under18Grunnlag,
   Venteinformasjon,
 } from 'lib/types/postmottakTypes';
 import { logError, logInfo, logWarning } from 'lib/serverutlis/logger';
@@ -29,6 +34,15 @@ export const hentFlyt = async (behandlingsreferanse: string) => {
   const url = `${postmottakApiBaseUrl}/api/behandling/${behandlingsreferanse}/flyt`;
   return await apiFetch<BehandlingFlytOgTilstand>(url, postmottakApiScope, 'GET');
 };
+
+export const hentUnder18Grunnlag = (referanse: string) =>
+  apiFetch<Under18Grunnlag>(`${postmottakApiBaseUrl}/api/behandling/${referanse}/grunnlag/under18`, postmottakApiScope);
+
+export const hentUnder18Foreldreansvar = (referanse: string) =>
+  apiFetch<ForeldreansvarDto[]>(
+    `${postmottakApiBaseUrl}/api/behandling/${referanse}/grunnlag/under18/foreldreansvar`,
+    postmottakApiScope
+  );
 
 export const hentAvklarTemaGrunnlag = async (behandlingsreferanse: string) => {
   const url = `${postmottakApiBaseUrl}/api/behandling/${behandlingsreferanse}/grunnlag/avklarTemaVurdering`;
@@ -51,6 +65,13 @@ export const hentJournalpostInfo = async (behandlingsreferanse: string) => {
   return apiFetch<JournalpostInfo>(url, postmottakApiScope, 'GET');
 };
 
+export const hentJournalposter = async (behandlingsreferanse: string, etter?: string) => {
+  const query = new URLSearchParams();
+  if (etter) query.set('etter', etter);
+  const url = `${postmottakApiBaseUrl}/api/behandling/${behandlingsreferanse}/journalposter?${query}`;
+  return apiFetch<JournalposterRespons>(url, postmottakApiScope, 'GET');
+};
+
 export const hentUbehandledeJournalposter = async () => {
   const url = `${postmottakApiBaseUrl}/api/dokumenter/finn-ubehandlede`;
   return await apiFetch<UbehandletJournalpost[]>(url, postmottakApiScope, 'GET');
@@ -69,10 +90,13 @@ export const hentVenteInformasjon = async (behandlingsreferanse: string) => {
   return await apiFetch<Venteinformasjon>(url, postmottakApiScope, 'GET');
 };
 export const hentDokumentFraDokumentInfoId = async (
-  journalpostId: number,
+  journalpostId: string | number,
   dokumentInfoId: string
 ): Promise<Response> => {
-  return apiFetchPdf(`${postmottakApiBaseUrl}/api/dokumenter/${journalpostId}/${dokumentInfoId}`, postmottakApiScope);
+  return apiFetchPdf(
+    `${postmottakApiBaseUrl}/api/dokumenter/${encodeURIComponent(journalpostId)}/${encodeURIComponent(dokumentInfoId)}`,
+    postmottakApiScope
+  );
 };
 
 export const endreTema = async (behandlingsreferanse: string) => {
@@ -88,11 +112,7 @@ export const alleBehandlinger = async (ident: string) => {
 
 export const hentAlleBehandlinger = async () => {
   const url = `${postmottakApiBaseUrl}/test/hentAlleBehandlinger`;
-  return await apiFetch<[{ id: string; journalpostId: string; status: string; opprettet: string; steg: string }]>(
-    url,
-    postmottakApiScope,
-    'GET'
-  );
+  return await apiFetch<PostmottakBehandlingsliste>(url, postmottakApiScope, 'GET');
 };
 export const forberedBehandlingOgVentPåProsessering = async (
   referanse: string
@@ -111,6 +131,15 @@ export const auditlog = async (journalpostId: number) => {
 export const opprettBehandlingForJournalpost = async (body: { journalpostId: number }) => {
   const url = `${postmottakApiBaseUrl}/api/behandling`;
   return await apiFetch<{ referanse: number }>(url, postmottakApiScope, 'POST', body);
+};
+
+/**
+ * Kun for lokal testing: simulerer en journalføringshendelse fra Kafka mot postmottak sin
+ * TestApp, se aap-postmottak-backend sin SimulerJournalpostHendelseRoute.kt.
+ */
+export const simulerJournalpostHendelse = async (body: SimulerJournalpostHendelseRequest) => {
+  const url = `${postmottakApiBaseUrl}/test/simulerJournalpostHendelse`;
+  return await apiFetch<void>(url, postmottakApiScope, 'POST', body);
 };
 
 async function ventTilProsesseringErFerdig(

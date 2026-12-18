@@ -1,6 +1,6 @@
 'use client';
 
-import { VStack } from '@navikt/ds-react';
+import { BodyShort, Link, VStack } from '@navikt/ds-react';
 import { useAccordionsSignal } from 'hooks/AccordionSignalHook';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
@@ -20,9 +20,10 @@ import { useFieldArray } from 'react-hook-form';
 import { Avslag11_27Krav } from 'components/behandlinger/samordning/avslag11_27/avslag11_27Krav/Avslag11_27Krav';
 import { useConfigForm } from 'components/form/FormHook';
 import { VilkårskortMedFormOgMellomlagring } from 'components/vilkaarskort/vilkårskortmedformogmellomlagring/VilkårskortMedFormOgMellomlagring';
-import { formaterDatoForBackend, formaterDatoForFrontend } from 'lib/utils/date';
+import { formaterDatoForBackend, formaterDatoForFrontend, sorterEtterEldsteDato } from 'lib/utils/date';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
 import { Alert } from 'components/alert/Alert';
+import { formaterKravSomMåAvslås } from 'components/behandlinger/samordning/avslag11_27/avslag11_27Validering';
 
 interface Props {
   grunnlag: Avslag11_27Grunnlag;
@@ -53,7 +54,7 @@ export interface KravMedVurdering extends VurderingFormMeta {
 type DraftFormFields = Partial<Avslag11_27FormFields>;
 
 export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMellomlagretVurdering }: Props) => {
-  const { behandlingsreferanse } = useParamsMedType();
+  const { behandlingsreferanse, saksnummer } = useParamsMedType();
 
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('VURDER_AVSLAG_11_27');
@@ -67,9 +68,11 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
+  const sorterteKrav = [...grunnlag.krav].sort((a, b) => sorterEtterEldsteDato(a.søknadsdato, b.søknadsdato));
+
   const defaultValue: DraftFormFields = initialMellomlagretVurdering
     ? JSON.parse(initialMellomlagretVurdering.data)
-    : mapVurderingToDraftFormFields(grunnlag, grunnlag.krav);
+    : mapVurderingToDraftFormFields(grunnlag, sorterteKrav);
 
   const { form } = useConfigForm<Avslag11_27FormFields>({
     avslag11_27vurderinger: {
@@ -206,7 +209,7 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
       vilkårTilhørerNavKontor={false}
       mellomlagretVurdering={mellomlagretVurdering}
       onDeleteMellomlagringClick={() =>
-        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, grunnlag.krav)))
+        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, sorterteKrav)))
       }
       visningModus={visningModus}
       visningActions={visningActions}
@@ -223,6 +226,17 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
       }}
     >
       <VStack gap={'space-24'}>
+        {grunnlag.kravSomMåAvslås.length > 0 && (
+          <Alert variant="warning">
+            <BodyShort size={'small'}>
+              Krav med søknadsdato{' '}
+              {formaterKravSomMåAvslås(grunnlag.krav.filter((k) => grunnlag.kravSomMåAvslås.includes(k.referanse)))} må
+              få avslag etter § 11-27 før behandlingen kan gå videre. Hvis en av søknadene heller skulle vært en
+              tilleggsopplysning, kan du endre det i{' '}
+              <Link href={`/saksbehandling/sak/${saksnummer}/${behandlingsreferanse}/KRAV`}>kravsteget</Link>.
+            </BodyShort>
+          </Alert>
+        )}
         {kravFields.map((kravField, kravIndex) => {
           const faktiskKrav = grunnlag.krav.find((k) => k.referanse === kravField.vurdering.referanse);
           if (!faktiskKrav) return null;
@@ -232,9 +246,6 @@ export const Avslag11_27 = ({ grunnlag, readOnly, behandlingVersjon, initialMell
           );
           const nåværendeVurdering = (grunnlag.vurderinger ?? []).find((v) => v.referanse === faktiskKrav.referanse);
 
-          const sorterteKrav = [...grunnlag.krav].sort(
-            (a, b) => new Date(a.søknadsdato).getTime() - new Date(b.søknadsdato).getTime()
-          );
           const kravSortIndex = sorterteKrav.findIndex((k) => k.referanse === faktiskKrav.referanse);
           const nesteKravSøknadsdato = sorterteKrav[kravSortIndex + 1]?.søknadsdato;
 

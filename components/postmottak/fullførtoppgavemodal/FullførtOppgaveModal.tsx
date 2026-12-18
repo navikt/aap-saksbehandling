@@ -1,70 +1,88 @@
 'use client';
 
 import { CheckmarkCircleIcon } from '@navikt/aksel-icons';
-import { BodyShort, Button, Dialog } from '@navikt/ds-react';
-import { useState } from 'react';
+import { BodyLong, Button, Dialog, HStack } from '@navikt/ds-react';
+import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BehandlingFlytOgTilstand } from 'lib/types/postmottakTypes';
 
 interface Props {
   nesteBehandlingId: string | undefined | null;
+  nesteTypeBehandling?: BehandlingFlytOgTilstand['visning']['typeBehandling'];
   typeBehandling: BehandlingFlytOgTilstand['visning']['typeBehandling'];
+  samtykkeGodkjent?: boolean;
+  opprettedeDokumentbehandlinger?: string[];
 }
 
-export const FullførtOppgaveModal = ({ nesteBehandlingId, typeBehandling }: Props) => {
+export const FullførtOppgaveModal = ({
+  nesteBehandlingId,
+  nesteTypeBehandling,
+  typeBehandling,
+  samtykkeGodkjent,
+  opprettedeDokumentbehandlinger = [],
+}: Props) => {
   const [isModalOpen, setIsModalOpen] = useState(true);
+  const descriptionId = useId();
   const router = useRouter();
-  const heading =
-    typeBehandling === 'Journalføring' ? 'Dokumentet er journalført' : 'Dokumentet er kategorisert og sendt.';
-  // hvis nesteBehandlingId er satt vet vi at vi er i en avsluttet journalføring og at det har blitt opprettet en ny dokumenthåndtering
-  const message = nesteBehandlingId
-    ? 'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å digitalisere dokumentet. Start digitalisering for å fullføre hele dokumenthåndteringen. '
+  const nesteErUnder18 = nesteTypeBehandling === 'Under18';
+  const nesteOppgave = nesteErUnder18
+    ? {
+        melding:
+          'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å vurdere samtykke for barn under 18 år.',
+        knapp: 'Vurder samtykke',
+      }
+    : {
+        melding:
+          'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å digitalisere dokumentet. Start digitalisering for å fullføre hele dokumenthåndteringen.',
+        knapp: 'Start digitalisering av dokumentet',
+      };
+  const [eldsteDokumentbehandling] = opprettedeDokumentbehandlinger;
+  const visGodkjentSamtykke = typeBehandling === 'Under18' && samtykkeGodkjent && !!eldsteDokumentbehandling;
+  const énDokumentbehandling = opprettedeDokumentbehandlinger.length === 1;
+  let heading = typeBehandling === 'Journalføring' ? 'Dokumentet er journalført' : 'Du har fullført oppgaven';
+  let message = nesteBehandlingId
+    ? nesteOppgave.melding
     : 'Gå tilbake til oppgavelisten for å starte på neste oppgave.';
+  if (visGodkjentSamtykke) {
+    heading = 'Samtykke er godkjent';
+    message = énDokumentbehandling
+      ? 'Samtykke er godkjent og det har blitt opprettet en ny oppgave for å digitalisere søknaden. Start digitalisering for å fullføre hele dokumenthåndteringen.'
+      : 'Samtykke er godkjent og det har blitt opprettet nye oppgaver for å digitalisere søknadene. Start digitalisering for å fullføre hele dokumenthåndteringen.';
+  }
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-      <Dialog.Popup width="large" closeOnOutsideClick={false}>
+      <Dialog.Popup width="large" closeOnOutsideClick={false} aria-describedby={descriptionId}>
         <Dialog.Header>
           <Dialog.Title>
-            <CheckmarkCircleIcon aria-hidden fontSize="inherit" /> {heading}
+            <HStack as="span" gap="space-4" align="center" wrap={false}>
+              <CheckmarkCircleIcon aria-hidden fontSize="inherit" />
+              <span>{heading}</span>
+            </HStack>
           </Dialog.Title>
         </Dialog.Header>
         <Dialog.Body>
-          <BodyShort>{message}</BodyShort>
+          <BodyLong id={descriptionId}>{message}</BodyLong>
         </Dialog.Body>
         <Dialog.Footer>
-          {nesteBehandlingId ? (
-            <>
-              <Button
-                type={'button'}
-                onClick={async () => {
-                  setIsModalOpen(false);
-                  router.push(`/postmottak/${nesteBehandlingId}`);
-                }}
-              >
-                Start digitalisering av dokumentet
-              </Button>
-              <Button
-                variant={'secondary'}
-                type={'button'}
-                onClick={async () => {
-                  setIsModalOpen(false);
-                  router.push('/oppgave');
-                }}
-              >
-                Gå til oppgavelisten
-              </Button>
-            </>
-          ) : (
+          <HStack width="100%" gap="space-16" justify="end" paddingBlock="space-0 space-4">
             <Button
-              type={'button'}
-              onClick={async () => {
-                setIsModalOpen(false);
-                router.push('/oppgave');
-              }}
+              variant={nesteBehandlingId || eldsteDokumentbehandling ? 'secondary' : 'primary'}
+              type="button"
+              onClick={() => router.push('/oppgave')}
             >
               Gå til oppgavelisten
             </Button>
-          )}
+            {nesteBehandlingId && (
+              <Button type="button" onClick={() => router.push(`/postmottak/${nesteBehandlingId}`)}>
+                {nesteOppgave.knapp}
+              </Button>
+            )}
+            {eldsteDokumentbehandling && (
+              <Button type="button" onClick={() => router.push(`/postmottak/${eldsteDokumentbehandling}`)}>
+                {visGodkjentSamtykke ? 'Digitaliser søknaden' : 'Gå til behandlingen'}
+              </Button>
+            )}
+          </HStack>
         </Dialog.Footer>
       </Dialog.Popup>
     </Dialog>
