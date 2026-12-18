@@ -9920,6 +9920,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -10565,6 +10566,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -10651,6 +10653,7 @@ export interface components {
             | 'FRITAK_MELDEPLIKT'
             | 'G_REGULERING'
             | 'HELHETLIG_VURDERING'
+            | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
             | 'INSTITUSJONSOPPHOLD'
             | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
             | 'INSTITUSJONSOPPHOLD_SONING'
@@ -11561,16 +11564,6 @@ export interface components {
        */
       type: 'FritakMeldepliktInnhold';
     };
-    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
-      begrunnelse: string;
-      /** @enum {string} */
-      status: 'RIMELIG_GRUNN' | 'IKKE_MELDT_SEG' | 'HAR_MELDT_SEG';
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: 'MeldepliktOverstyringInnhold';
-    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
       /**
        * Format: date
@@ -11612,10 +11605,10 @@ export interface components {
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallGrunnlagInnhold': {
       /** Format: int32 */
       alder: number;
-      inntektSisteÅrGverdi: number;
-      inntektSisteÅrOver1G: boolean;
       inntektSiste3ÅrGverdi: number;
       inntektSiste3ÅrOver3G: boolean;
+      inntektSisteÅrGverdi: number;
+      inntektSisteÅrOver1G: boolean;
       under62ÅrVedSøknadstidspunkt: boolean;
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
@@ -11685,6 +11678,16 @@ export interface components {
        * @enum {string}
        */
       type: 'ManuellInntektInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      status: 'HAR_MELDT_SEG' | 'IKKE_MELDT_SEG' | 'RIMELIG_GRUNN';
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'MeldepliktOverstyringInnhold';
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold': {
       begrunnelse: string;
@@ -12431,6 +12434,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15481,6 +15485,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15584,6 +15589,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15924,6 +15930,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16062,6 +16069,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16156,6 +16164,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16239,6 +16248,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16623,6 +16633,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16789,6 +16800,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16890,6 +16902,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
