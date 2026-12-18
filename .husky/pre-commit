@@ -1,4 +1,4 @@
-export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:$PATH"
+export PATH="$PATH:$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin"
 
 if command -v mise >/dev/null 2>&1; then
   run="mise exec --"

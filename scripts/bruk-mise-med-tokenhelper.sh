@@ -60,12 +60,16 @@ chmod 600 "$AUTH_INI"
 if grep -qF "//$REGISTRY_HOST:tokenHelper=" "$AUTH_INI"; then
   echo "tokenHelper for $REGISTRY_HOST finnes allerede i $AUTH_INI, endrer ikke."
 else
+  # Sikrer linjeskift hvis eksisterende fil mangler det på slutten
+  if [ -s "$AUTH_INI" ] && [ -n "$(tail -c1 "$AUTH_INI")" ]; then
+    echo >> "$AUTH_INI"
+  fi
   echo "$HELPER_LINE" >> "$AUTH_INI"
 fi
 
 # Aktiver mise i shellen slik at pnpm og node følger mise.toml utenfor mise exec
 case "$(basename "${SHELL:-}")" in
-  zsh) SHELL_NAME=zsh; RC_FILE="$HOME/.zshrc" ;;
+  zsh) SHELL_NAME=zsh; RC_FILE="${ZDOTDIR:-$HOME}/.zshrc" ;;
   bash) SHELL_NAME=bash; RC_FILE="$HOME/.bashrc" ;;
   *) SHELL_NAME=""; RC_FILE="" ;;
 esac
