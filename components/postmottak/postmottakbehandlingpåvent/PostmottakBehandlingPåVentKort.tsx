@@ -1,19 +1,38 @@
 'use client';
 
-import { BodyShort, Label } from '@navikt/ds-react';
+import { BodyShort, Button, Label } from '@navikt/ds-react';
 import { HourglassBottomFilledIcon } from '@navikt/aksel-icons';
-import { PostmottakSettPåVentÅrsaker, Venteinformasjon } from 'lib/types/postmottakTypes';
+import { PostmottakSettPåVentÅrsaker, StegType, Venteinformasjon } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { exhaustiveCheck } from 'lib/utils/typescript';
-import { VilkårsKort } from 'components/postmottak/vilkårskort/VilkårsKort';
+import { SideProsessKort } from 'components/sideprosesskort/SideProsessKort';
+import { LøsBehovOgGåTilNesteStegStatusAlert } from 'components/løsbehovoggåtilnestestegstatusalert/LøsBehovOgGåTilNesteStegStatusAlert';
+import { usePostmottakLøsBehovOgGåTilNesteSteg } from 'hooks/postmottak/PostmottakLøsBehovOgGåTilNesteStegHook';
+import { Behovstype } from 'lib/postmottakForm';
 
 interface Props {
   informasjon?: Venteinformasjon;
+  behandlingsreferanse: string;
+  behandlingVersjon: number;
+  aktivtSteg: StegType;
+  readOnly: boolean;
 }
 
-export const PostmottakBehandlingPVentKort = ({ informasjon }: Props) => {
+export const PostmottakBehandlingPVentKort = ({
+  informasjon,
+  behandlingsreferanse,
+  behandlingVersjon,
+  aktivtSteg,
+  readOnly,
+}: Props) => {
+  const { løsBehovOgGåTilNesteSteg, isLoading, status, løsBehovOgGåTilNesteStegError } =
+    usePostmottakLøsBehovOgGåTilNesteSteg(aktivtSteg);
+  const behovstype = informasjon?.definisjon?.kode;
+  const kanÅpnes =
+    !readOnly && (behovstype === Behovstype.VENT_PA_UNDER18_SAMTYKKE || behovstype === Behovstype.MANUELT_SATT_PÅ_VENT);
+
   return (
-    <VilkårsKort overskrift={'Behandling på vent'} variant={'secondary'} ikon={<HourglassBottomFilledIcon />}>
+    <SideProsessKort heading="Behandling på vent" icon={<HourglassBottomFilledIcon aria-hidden />}>
       <div className={'flex-column'}>
         {informasjon && (
           <>
@@ -29,10 +48,31 @@ export const PostmottakBehandlingPVentKort = ({ informasjon }: Props) => {
               <Label>Årsak</Label>
               <BodyShort>{mapÅrsakerTilString(informasjon.grunn)}</BodyShort>
             </div>
+            {kanÅpnes && <BodyShort>Behandlingen er på vent. Vil du åpne den igjen?</BodyShort>}
+            <LøsBehovOgGåTilNesteStegStatusAlert
+              status={status}
+              løsBehovOgGåTilNesteStegError={løsBehovOgGåTilNesteStegError}
+            />
+            {kanÅpnes && (
+              <Button
+                type="button"
+                loading={isLoading}
+                className="fit-content"
+                onClick={() =>
+                  løsBehovOgGåTilNesteSteg({
+                    referanse: behandlingsreferanse,
+                    behandlingVersjon,
+                    behov: { behovstype },
+                  })
+                }
+              >
+                Åpne behandling
+              </Button>
+            )}
           </>
         )}
       </div>
-    </VilkårsKort>
+    </SideProsessKort>
   );
 };
 

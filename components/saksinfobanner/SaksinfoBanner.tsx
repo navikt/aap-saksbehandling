@@ -23,7 +23,7 @@ import { Behandlingsstatus } from 'components/behandlingsstatus/Behandlingsstatu
 import { MigrertFraArenaStatus } from 'components/migrertfraarenastatus/MigrertFraArenaStatus';
 import { KantIKantMedArenaStatus } from 'components/kantikantmedarenastatus/KantIKantMedArenaStatus';
 import { MarkeringInfoboks } from 'components/markeringinfoboks/MarkeringInfoboks';
-import { OppgaveStatus, OppgaveStatusType } from 'components/oppgavestatus/OppgaveStatus';
+import { OppgaveStatus, OppgaveStatusType, utledOppgaveTildeling } from 'components/oppgavestatus/OppgaveStatus';
 import { ReturStatus } from 'components/returstatus/ReturStatus';
 import { SaksmenyDropdown } from 'components/saksinfobanner/SaksmenyDropdown';
 import { SvarFraBehandler } from 'components/saksinfobanner/svarfrabehandler/SvarFraBehandler';
@@ -57,7 +57,6 @@ export const SaksinfoBanner = ({
   const { personInformasjon: personInformasjon } = useSakPersonInformasjon();
   const { oppgaver, antallTreff } = useGosysOppgaverForPerson();
   const [visHarUlesteDokumenter, settVisHarUlesteDokumenter] = useState(!!oppgaveVisningsinfo?.harUlesteDokumenter);
-  const erReservertAvInnloggetBruker = brukerInformasjon?.NAVident === oppgaveVisningsinfo?.reservertAvIdent;
   const [uføreTagSkjult, settUføreTagSkjult] = useState(false);
   const visUforeTag = !uføreTagSkjult && !!oppgaveVisningsinfo?.uførevedtakinfo;
 
@@ -75,24 +74,12 @@ export const SaksinfoBanner = ({
     }
   };
 
-  const hentOppgaveTildeling = (): OppgaveStatusType | undefined => {
-    if (!oppgaveVisningsinfo?.reservertAvIdent) {
-      return { status: 'LEDIG', label: `Ledig` };
-    } else if (erReservertAvInnloggetBruker) {
-      return {
-        status: 'TILDELT_INNLOGGET_BRUKER',
-        label: `Tildelt: ${oppgaveVisningsinfo.reservertAvNavn ?? oppgaveVisningsinfo.reservertAvIdent}`,
-      };
-    } else if (oppgaveVisningsinfo?.reservertAvIdent && !erReservertAvInnloggetBruker) {
-      return {
-        status: 'TILDELT',
-        label: `Tildelt: ${oppgaveVisningsinfo.reservertAvNavn ?? oppgaveVisningsinfo.reservertAvIdent}`,
-      };
-    }
-  };
-
   const oppgaveStatus = hentOppgaveStatus();
-  const oppgaveTildelingStatus = hentOppgaveTildeling();
+  const oppgaveTildelingStatus = utledOppgaveTildeling(
+    behandlingErAvsluttet,
+    brukerInformasjon?.NAVident,
+    oppgaveVisningsinfo
+  );
 
   return (
     <div className={styles.saksinfobanner}>

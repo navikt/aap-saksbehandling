@@ -1,11 +1,11 @@
 'use client';
 
-import { BodyShort, Box, HStack, Label, Link, List, Tag, Tooltip } from '@navikt/ds-react';
-import { isAfter, parseISO } from 'date-fns';
+import { BodyShort, Box, HStack, Label, Link, List, Tooltip } from '@navikt/ds-react';
 import { useJournalposter } from 'context/postmottak/JournalposterContext';
 import { JournalpostOversikt, Under18Grunnlag } from 'lib/types/postmottakTypes';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { mapBehovskodeTilBehovstype } from 'lib/utils/oversettelser';
+import { NyJournalpostTag } from './NyJournalpostTag';
 
 function fremdrift(behandling: Under18Grunnlag['behandling']) {
   if (behandling.prosesseringFeilet) return 'Prosesseringen har feilet';
@@ -39,7 +39,7 @@ function fremdrift(behandling: Under18Grunnlag['behandling']) {
 }
 
 export function Under18Journalposter({ grunnlag }: { grunnlag: Under18Grunnlag }) {
-  const { journalposter, behandlingOpprettet } = useJournalposter();
+  const { journalposter } = useJournalposter();
   const journalposterEtterId = new Map<string, Pick<JournalpostOversikt, 'journalpostId' | 'tittel' | 'dato'>>(
     journalposter.map((journalpost) => [journalpost.journalpostId, journalpost])
   );
@@ -83,11 +83,7 @@ export function Under18Journalposter({ grunnlag }: { grunnlag: Under18Grunnlag }
                     {dato && ` (${formaterDatoForFrontend(dato)})`}
                     {søknad?.tilknyttetJournalpostId && ` · Tilknyttet journalpost ${søknad.tilknyttetJournalpostId}`}
                   </BodyShort>
-                  {dato && isAfter(parseISO(dato), parseISO(behandlingOpprettet)) && (
-                    <Tag data-color="info" size="xsmall" variant="outline">
-                      Ny
-                    </Tag>
-                  )}
+                  <NyJournalpostTag dato={dato} />
                 </HStack>
                 {søknad?.dokumentbehandling && (
                   <>

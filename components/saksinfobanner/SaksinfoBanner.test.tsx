@@ -407,6 +407,17 @@ describe('Sak status', () => {
     expect(ledigTag).toBeVisible();
   });
 
+  it('skal ikke vise ledig-tag for en avsluttet behandling selv om oppgaven ikke har reservasjon', () => {
+    customRender(
+      <SaksinfoBanner
+        sak={avsluttetSak}
+        behandling={avsluttetBehandling}
+        oppgaveVisningsinfo={{ ...oppgaveVisningsinfo, reservertAvIdent: undefined }}
+      />
+    );
+    expect(screen.queryByText('Ledig')).not.toBeInTheDocument();
+  });
+
   it('skal vise retur-tag når behandling er sendt tilbake fra kvalitetssikrer', () => {
     customRender(
       <SaksinfoBanner

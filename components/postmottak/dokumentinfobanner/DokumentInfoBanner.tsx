@@ -10,7 +10,7 @@ import { formaterDatoForFrontend } from 'lib/utils/date';
 import { storForbokstavIHvertOrd } from 'lib/utils/string';
 import { useState } from 'react';
 
-import { OppgaveStatus, OppgaveStatusType } from 'components/oppgavestatus/OppgaveStatus';
+import { OppgaveStatus, OppgaveStatusType, utledOppgaveTildeling } from 'components/oppgavestatus/OppgaveStatus';
 import { PostmottakSettBehandllingPVentModal } from 'components/postmottak/postmottaksettbehandlingpåventmodal/PostmottakSettBehandllingPåVentModal';
 
 import styles from './DokumentInfoBanner.module.css';
@@ -21,6 +21,7 @@ interface Props {
   typeBehandling: PostmottakTypeBehandling;
   journalpostInfo: JournalpostInfo;
   påVent: boolean;
+  erAvsluttet: boolean;
   oppgaveVisningsinfo?: OppgaveVisningsinformasjon;
 }
 
@@ -30,28 +31,11 @@ export const DokumentInfoBanner = ({
   typeBehandling,
   journalpostInfo,
   påVent,
+  erAvsluttet,
   oppgaveVisningsinfo,
 }: Props) => {
   const [settBehandlingPåVentmodalIsOpen, setSettBehandlingPåVentmodalIsOpen] = useState(false);
   const bruker = useInnloggetBruker();
-
-  const erReservertAvInnloggetBruker = bruker.NAVident === oppgaveVisningsinfo?.reservertAvIdent;
-
-  const hentOppgaveTildeling = (): OppgaveStatusType | undefined => {
-    if (!oppgaveVisningsinfo?.reservertAvIdent) {
-      return { status: 'LEDIG', label: `Ledig` };
-    } else if (erReservertAvInnloggetBruker) {
-      return {
-        status: 'TILDELT_INNLOGGET_BRUKER',
-        label: `Tildelt: ${oppgaveVisningsinfo.reservertAvNavn ?? oppgaveVisningsinfo.reservertAvIdent}`,
-      };
-    } else if (oppgaveVisningsinfo.reservertAvIdent && !erReservertAvInnloggetBruker) {
-      return {
-        status: 'TILDELT',
-        label: `Tildelt: ${oppgaveVisningsinfo.reservertAvNavn ?? oppgaveVisningsinfo.reservertAvIdent}`,
-      };
-    }
-  };
 
   const hentOppgaveStatus = (): OppgaveStatusType | undefined => {
     if (påVent) {
@@ -64,7 +48,7 @@ export const DokumentInfoBanner = ({
     }
   };
 
-  const tildelingStatus = hentOppgaveTildeling();
+  const oppgaveTildelingStatus = utledOppgaveTildeling(erAvsluttet, bruker.NAVident, oppgaveVisningsinfo);
   const oppgaveStatus = hentOppgaveStatus();
   const søkerNavn = storForbokstavIHvertOrd(journalpostInfo.søker?.navn);
 
@@ -124,39 +108,41 @@ export const DokumentInfoBanner = ({
             <OppgaveStatus oppgaveStatus={oppgaveStatus} />
           </div>
         )}
-        {tildelingStatus && (
+        {oppgaveTildelingStatus && (
           <div className={styles.oppgavestatus}>
-            <OppgaveStatus oppgaveStatus={tildelingStatus} />
+            <OppgaveStatus oppgaveStatus={oppgaveTildelingStatus} />
           </div>
         )}
-        <div className={styles.meny}>
-          <Dropdown>
-            <Button
-              size={'small'}
-              as={Dropdown.Toggle}
-              variant={'secondary'}
-              icon={<ChevronDownIcon title="chevron-saksmeny" fontSize="1.5rem" aria-hidden />}
-              iconPosition={'right'}
-            >
-              Saksmeny
-            </Button>
-            <Dropdown.Menu>
-              <Dropdown.Menu.GroupedList>
-                <Dropdown.Menu.GroupedList.Heading>Saksmeny</Dropdown.Menu.GroupedList.Heading>
-                <Dropdown.Menu.GroupedList.Item onClick={() => setSettBehandlingPåVentmodalIsOpen(true)}>
-                  Sett behandling på vent
-                </Dropdown.Menu.GroupedList.Item>
-              </Dropdown.Menu.GroupedList>
-            </Dropdown.Menu>
-          </Dropdown>
+        {!erAvsluttet && (
+          <div className={styles.meny}>
+            <Dropdown>
+              <Button
+                size={'small'}
+                as={Dropdown.Toggle}
+                variant={'secondary'}
+                icon={<ChevronDownIcon title="chevron-saksmeny" fontSize="1.5rem" aria-hidden />}
+                iconPosition={'right'}
+              >
+                Saksmeny
+              </Button>
+              <Dropdown.Menu>
+                <Dropdown.Menu.GroupedList>
+                  <Dropdown.Menu.GroupedList.Heading>Saksmeny</Dropdown.Menu.GroupedList.Heading>
+                  <Dropdown.Menu.GroupedList.Item onClick={() => setSettBehandlingPåVentmodalIsOpen(true)}>
+                    Sett behandling på vent
+                  </Dropdown.Menu.GroupedList.Item>
+                </Dropdown.Menu.GroupedList>
+              </Dropdown.Menu>
+            </Dropdown>
 
-          <PostmottakSettBehandllingPVentModal
-            behandlingsreferanse={behandlingsreferanse}
-            behandlingVersjon={behandlingsVersjon}
-            isOpen={settBehandlingPåVentmodalIsOpen}
-            onClose={() => setSettBehandlingPåVentmodalIsOpen(false)}
-          />
-        </div>
+            <PostmottakSettBehandllingPVentModal
+              behandlingsreferanse={behandlingsreferanse}
+              behandlingVersjon={behandlingsVersjon}
+              isOpen={settBehandlingPåVentmodalIsOpen}
+              onClose={() => setSettBehandlingPåVentmodalIsOpen(false)}
+            />
+          </div>
+        )}
       </HStack>
     </div>
   );
