@@ -31,10 +31,7 @@ export const VurderSøknadUtenlandsoppholdMedDataFetching = async ({ behandlings
   );
 
   return (
-    <UtenlandsoppholdSplitVindu
-      journalpostId={grunnlag.data.journalpostId ?? null}
-      behandledeJournalpostIder={grunnlag.data.behandledeSøknaderOmUtenlandsoppholdJournalpostIder}
-    >
+    <UtenlandsoppholdSplitVindu journalpostId={grunnlag.data.journalpostId ?? null}>
       <VurderSøknadUtenlandsopphold
         grunnlag={grunnlag.data}
         initialMellomlagretVurdering={initialMellomlagretVurdering}
