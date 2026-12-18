@@ -17,7 +17,7 @@ import {
 } from 'lib/types/types';
 import { PlusCircleIcon, TrashIcon } from '@navikt/aksel-icons';
 import { useEffect } from 'react';
-import { nyVurderingErOppfylt } from 'components/behandlinger/sykdom/etableringegenvirksomhet/etablering-av-egen-virksomhet-utils';
+import { vurderingV0ErOppfylt } from './etablering-av-egen-virksomhet-utils';
 import { Alert } from 'components/alert/Alert';
 
 const EierBrukerVirsomheten = lagEnumObjektFraUnionType<NonNullable<EtableringEierBrukerVirksomheten>>({
@@ -117,7 +117,7 @@ export const EtableringAvEgenVirksomhetFormInput = ({ index, form, readOnly, gru
           readOnly={readOnly}
         />
       )}
-      {nyVurderingErOppfylt(form.watch(`vurderinger.${index}`)) && (
+      {vurderingV0ErOppfylt(form.watch(`vurderinger.${index}`)) && (
         <VStack gap={'space-16'} paddingBlock={'space-16 space-0'}>
           <Heading level={'2'} size={'small'}>
             Etableringsplan
