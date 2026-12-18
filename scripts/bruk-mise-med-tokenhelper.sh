@@ -70,7 +70,18 @@ fi
 # Aktiver mise i shellen slik at pnpm og node følger mise.toml utenfor mise exec
 case "$(basename "${SHELL:-}")" in
   zsh) SHELL_NAME=zsh; RC_FILE="${ZDOTDIR:-$HOME}/.zshrc" ;;
-  bash) SHELL_NAME=bash; RC_FILE="$HOME/.bashrc" ;;
+  bash)
+    SHELL_NAME=bash
+    # macOS Terminal starter login-shell, som leser .bash_profile og ikke .bashrc
+    if [ "$(uname -s)" = "Darwin" ]; then
+      if [ -f "$HOME/.bash_profile" ] || [ ! -f "$HOME/.profile" ]; then
+        RC_FILE="$HOME/.bash_profile"
+      else
+        RC_FILE="$HOME/.profile"
+      fi
+    else
+      RC_FILE="$HOME/.bashrc"
+    fi ;;
   *) SHELL_NAME=""; RC_FILE="" ;;
 esac
 if [ -z "$SHELL_NAME" ]; then
