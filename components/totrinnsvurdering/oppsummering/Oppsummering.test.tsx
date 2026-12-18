@@ -11,7 +11,7 @@ const vurderingIkkeGodkjent: ToTrinnsVurdering = {
 };
 
 const vurderingGodkjent: ToTrinnsVurdering = {
-  definisjon: Behovstype.AVKLAR_SYKDOM_KODE,
+  definisjon: Behovstype.AVKLAR_BISTANDSBEHOV_KODE,
   godkjent: true,
 };
 
@@ -50,14 +50,12 @@ describe('Oppsummering', () => {
     expect(verdi).toBeVisible();
   });
 
-  it('skal vise korrekt verdi på om vilkåret er vurdert godkjent', () => {
-    render(<Oppsummering vurderinger={[vurderingGodkjent]} erKvalitetssikrer={false} />);
+  it('viser bare underkjente vilkår når noen vurderinger er godkjent', () => {
+    render(<Oppsummering vurderinger={[vurderingGodkjent, vurderingIkkeGodkjent]} erKvalitetssikrer={false} />);
 
-    const label = screen.getByText('Godkjent?');
-    expect(label).toBeVisible();
-
-    const verdi = screen.getByText('Ja');
-    expect(verdi).toBeVisible();
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: '§ 11-5 Nedsatt arbeidsevne og krav til årsakssammenheng' })).toBeVisible();
+    expect(screen.queryByText('Ja')).not.toBeInTheDocument();
   });
 
   it('skal vise begrunnelse', () => {
