@@ -18,6 +18,7 @@ export const JournalpostDokumentvisning = ({ journalpostId, erUtvidet, settErUtv
     journalpost.dokumenter.map((dokument) => ({
       ...dokument,
       journalpostId: journalpost.journalpostId,
+      journalpostDato: journalpost.dato,
       beskrivelse: `${journalpost.tittel || 'Journalpost'} ${journalpost.journalpostId}${journalpost.dato ? ` (${formaterDatoForFrontend(journalpost.dato)})` : ''}`,
     }))
   );

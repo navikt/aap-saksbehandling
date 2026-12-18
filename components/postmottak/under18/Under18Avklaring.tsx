@@ -42,43 +42,43 @@ export function Under18Avklaring({
 }: Props) {
   const samtykke = steg === 'AVKLAR_UNDER18_SAMTYKKE';
   const forUng = aldersgruppe === 'FOR_UNG';
+  const fylt18 = aldersgruppe === 'FYLT_18';
+  const vilIkkeFortsette = fylt18 && grunnlag.søknadsavklaring?.søkerVilFortsette === false;
   const [henleggelse, setHenleggelse] = useState<Under18Løsning>();
   const avbrytRef = useRef<HTMLButtonElement>(null);
   const henleggelseDescriptionId = useId();
-  const { visningModus, formReadOnly, visningActions } = usePostmottakVilkårskortVisning(readOnly, steg);
+  const { visningModus, formReadOnly, visningActions } = usePostmottakVilkårskortVisning(
+    readOnly || vilIkkeFortsette,
+    steg
+  );
   const { formFields, form } = useConfigForm<FormFields>(
     {
       svar: {
         type: 'radio',
-        label: samtykke
-          ? 'Er samtykket vedlagt og signert av foreldre med foreldreansvar?'
-          : 'Søkeren har fylt 18 år. Vil søkeren fortsette med søknaden?',
+        label: 'Er samtykket vedlagt og signert av foreldre med foreldreansvar?',
         options: JaEllerNeiOptions,
-        defaultValue: getJaNeiEllerUndefined(
-          samtykke ? grunnlag.samtykkevurdering?.beggeForeldreSamtykket : grunnlag.søknadsavklaring?.søkerVilFortsette
-        ),
+        defaultValue: getJaNeiEllerUndefined(grunnlag.samtykkevurdering?.beggeForeldreSamtykket),
         rules: {
-          validate: (value) => (!samtykke && forUng) || !!value || 'Velg ja eller nei.',
+          validate: (value) => !samtykke || !!value || 'Velg ja eller nei.',
         },
       },
     },
     { readOnly: formReadOnly }
   );
   const svar = form.watch('svar');
-  const knappTekst = samtykke
-    ? svar === JaEllerNei.Nei
+  const knappTekst = forUng
+    ? 'Henlegg søknaden'
+    : samtykke && svar === JaEllerNei.Nei
       ? 'Sett behandlingen på vent'
-      : 'Opprett ny sak'
-    : forUng || svar === JaEllerNei.Nei
-      ? 'Henlegg søknaden'
-      : 'Opprett sak';
+      : 'Opprett ny sak';
   const { løsBehovOgGåTilNesteSteg, isLoading, status, løsBehovOgGåTilNesteStegError } =
     usePostmottakLøsBehovOgGåTilNesteSteg<Under18Løsning>(steg);
-  if (!samtykke && aldersgruppe === 'SAMTYKKE') return null;
+  if (samtykke !== (aldersgruppe === 'SAMTYKKE')) return null;
 
-  const alder = grunnlag.aldersgrunnlag
-    ? intervalToDuration({ start: parseISO(grunnlag.aldersgrunnlag.fødselsdato), end: new Date() })
-    : undefined;
+  const alder =
+    !fylt18 && grunnlag.aldersgrunnlag
+      ? intervalToDuration({ start: parseISO(grunnlag.aldersgrunnlag.fødselsdato), end: new Date() })
+      : undefined;
 
   const sendLøsning = (behov: Under18Løsning) => {
     if (isLoading || formReadOnly) return;
@@ -92,7 +92,7 @@ export function Under18Avklaring({
   return (
     <>
       <PostmottakVilkårskort
-        heading={'Vurder samtykke'}
+        heading={fylt18 ? 'Søkeren har fylt 18 år' : 'Vurder samtykke'}
         steg={steg}
         isLoading={isLoading}
         status={status}
@@ -111,9 +111,9 @@ export function Under18Avklaring({
             : {
                 behovstype: Behovstype.AVKLAR_UNDER18_SØKNAD,
                 situasjon: forUng ? 'SØKER_FOR_UNG' : 'SØKER_FYLT_18',
-                søkerVilFortsette: !forUng && data.svar === JaEllerNei.Ja,
+                søkerVilFortsette: fylt18,
               };
-          if (!samtykke && (forUng || data.svar === JaEllerNei.Nei)) {
+          if (forUng) {
             setHenleggelse(behov);
           } else {
             sendLøsning(behov);
@@ -121,8 +121,8 @@ export function Under18Avklaring({
         })}
       >
         <VStack gap="space-16">
-          <EksterneLenkerIVilkårskort steg="AVKLAR_UNDER18" />
-          {grunnlag.aldersgrunnlag && (
+          {!fylt18 && <EksterneLenkerIVilkårskort steg="AVKLAR_UNDER18" />}
+          {grunnlag.aldersgrunnlag && alder && (
             <Box
               maxWidth="30rem"
               background="info-moderateA"
@@ -132,15 +132,11 @@ export function Under18Avklaring({
               padding="space-16"
             >
               <VStack gap="space-4">
-                {alder && (
-                  <>
-                    <Label size={'medium'}>Barnets alder</Label>
-                    <BodyShort size="small">
-                      {alder.years ?? 0} år og {alder.months ?? 0} {alder.months === 1 ? 'måned' : 'måneder'} (
-                      {formaterDatoForFrontend(grunnlag.aldersgrunnlag.fødselsdato)})
-                    </BodyShort>
-                  </>
-                )}
+                <Label size={'medium'}>Barnets alder</Label>
+                <BodyShort size="small">
+                  {alder.years ?? 0} år og {alder.months ?? 0} {alder.months === 1 ? 'måned' : 'måneder'} (
+                  {formaterDatoForFrontend(grunnlag.aldersgrunnlag.fødselsdato)})
+                </BodyShort>
               </VStack>
             </Box>
           )}
@@ -156,7 +152,7 @@ export function Under18Avklaring({
               </InfoCard.Content>
             </InfoCard>
           )}
-          {(samtykke || !forUng) && <FormField form={form} formField={formFields.svar} />}
+          {samtykke && <FormField form={form} formField={formFields.svar} />}
           {samtykke && foreldreansvar}
           {samtykke && svar === JaEllerNei.Ja && (
             <InfoCard data-color="info" size="small" className={styles.faktaboks}>
@@ -184,7 +180,7 @@ export function Under18Avklaring({
               </InfoCard.Content>
             </InfoCard>
           )}
-          {!samtykke && !forUng && svar === JaEllerNei.Nei && <BodyShort size="small">Søknaden henlegges.</BodyShort>}
+          {vilIkkeFortsette && <BodyShort size="small">Søkeren ønsket ikke å fortsette med søknaden.</BodyShort>}
           {journalposter}
         </VStack>
       </PostmottakVilkårskort>

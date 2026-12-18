@@ -51,7 +51,7 @@ export type AvklarOverleveringLøsning =
 export type SettPåVentRequest = components['schemas']['no.nav.aap.postmottak.api.flyt.SettP\u00E5VentRequest'];
 export type PostmottakSettPåVentÅrsaker =
   components['schemas']['no.nav.aap.postmottak.api.flyt.SettP\u00E5VentRequest']['grunn'];
-export type Venteinformasjon = components['schemas']['no.nav.aap.postmottak.api.flyt.Venteinformasjon'];
+export type Venteinformasjon = ResponseOfGet<'/api/behandling/{referanse}/vente-informasjon'>;
 export type DigitaliseringsGrunnlag =
   components['schemas']['no.nav.aap.postmottak.api.faktagrunnlag.strukturering.DigitaliseringGrunnlagDto'];
 export type KategoriserDokumentKategori =

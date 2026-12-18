@@ -5,10 +5,25 @@ import {
   PadlockLockedFillIcon,
   XMarkOctagonIcon,
 } from '@navikt/aksel-icons';
+import type { OppgaveVisningsinformasjon } from 'lib/types/oppgaveTypes';
 
 export interface OppgaveStatusType {
   status: 'PÅ_VENT' | 'TILDELT' | 'TRUKKET' | 'AVBRUTT' | 'LEDIG' | 'TILDELT_INNLOGGET_BRUKER' | 'VENTEFRIST_UTLØPT';
   label: string;
+}
+
+export function utledOppgaveTildeling(
+  erAvsluttet: boolean,
+  innloggetIdent: string | undefined,
+  oppgave?: OppgaveVisningsinformasjon
+): OppgaveStatusType | undefined {
+  if (erAvsluttet) return undefined;
+  if (!oppgave?.reservertAvIdent) return { status: 'LEDIG', label: 'Ledig' };
+
+  return {
+    status: oppgave.reservertAvIdent === innloggetIdent ? 'TILDELT_INNLOGGET_BRUKER' : 'TILDELT',
+    label: `Tildelt: ${oppgave.reservertAvNavn ?? oppgave.reservertAvIdent}`,
+  };
 }
 
 interface Props {
