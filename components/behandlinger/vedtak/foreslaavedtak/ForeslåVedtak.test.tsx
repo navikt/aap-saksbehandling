@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import { FeatureFlagProvider } from 'context/UnleashContext';
-import { mockedFlags } from 'lib/services/unleash/unleashToggles';
 import { ForeslåVedtakGrunnlag } from 'lib/types/types';
 import { customRender } from 'lib/test/CustomRender';
 import { ForeslåVedtak } from 'components/behandlinger/vedtak/foreslaavedtak/ForeslåVedtak';
@@ -33,28 +31,18 @@ const endretRettighetsperiode = {
   til: { fom: '2025-01-01', tom: '2025-06-30' },
 };
 
-const renderMedFlagg = (på: boolean, g: ForeslåVedtakGrunnlag = grunnlag) =>
-  customRender(
-    <FeatureFlagProvider flags={{ ...mockedFlags, VedtaksperiodeBeslutter: på }}>
-      <ForeslåVedtak behandlingVersjon={1} readOnly={false} grunnlag={g} />
-    </FeatureFlagProvider>
-  );
+const render = (g: ForeslåVedtakGrunnlag = grunnlag) =>
+  customRender(<ForeslåVedtak behandlingVersjon={1} readOnly={false} grunnlag={g} />);
 
-describe('ForeslåVedtak toggle', () => {
-  it('viser rettighetsperiodetittel uten gammel innledning når toggelen er på', () => {
-    renderMedFlagg(true);
+describe('ForeslåVedtak', () => {
+  it('viser rettighetsperiodetittel', () => {
+    render();
     expect(screen.getByRole('heading', { name: 'Behandlingen medfører følgende rettighetsperiode' })).toBeVisible();
     expect(screen.queryByText('Vedtaket medfører følgende konsekvens for brukeren:')).not.toBeInTheDocument();
   });
 
-  it('viser gammel visning når toggelen er av', () => {
-    renderMedFlagg(false);
-    expect(screen.getByRole('heading', { name: 'Behandlingen medfører følgende rettighetsperiode' })).toBeVisible();
-    expect(screen.getByText('Vedtaket medfører følgende konsekvens for brukeren:')).toBeVisible();
-  });
-
-  it('viser endret rettighetsperiode når toggelen er på', () => {
-    renderMedFlagg(true, {
+  it('viser endret rettighetsperiode', () => {
+    render({
       ...grunnlag,
       endretRettighetsperiode,
     });
@@ -66,19 +54,14 @@ describe('ForeslåVedtak toggle', () => {
   });
 
   it('viser gammel rettighetsperiode som gjennomstreket', () => {
-    renderMedFlagg(true, { ...grunnlag, endretRettighetsperiode });
+    render({ ...grunnlag, endretRettighetsperiode });
     expect(
       screen.getByText(`${formatDatoMedMånedsnavn('2025-01-01')} – ${formatDatoMedMånedsnavn('2025-12-31')}`).tagName
     ).toBe('S');
   });
 
   it('viser ikke alert når endretRettighetsperiode er null', () => {
-    renderMedFlagg(true);
-    expect(screen.queryByText(/Rettighetsperioden er endret/)).not.toBeInTheDocument();
-  });
-
-  it('viser ikke alert når toggelen er av', () => {
-    renderMedFlagg(false, { ...grunnlag, endretRettighetsperiode });
+    render();
     expect(screen.queryByText(/Rettighetsperioden er endret/)).not.toBeInTheDocument();
   });
 });
@@ -113,17 +96,11 @@ describe('ForeslåVedtak tabellrader', () => {
     ],
   };
 
-  it('viser rad for periode og rad for stans utenfor periodene når toggelen er på', () => {
-    renderMedFlagg(true, medRader);
+  it('viser rad for periode og rad for stans utenfor periodene', () => {
+    render(medRader);
     expect(screen.getByText('AAP innvilget')).toBeVisible();
     expect(screen.getByText('Ny')).toBeVisible();
     expect(screen.getByText('Stans')).toBeVisible();
     expect(screen.getByText('§ 11-7')).toBeVisible();
-  });
-
-  it('viser ikke ny tabell når toggelen er av', () => {
-    renderMedFlagg(false, medRader);
-    expect(screen.queryByText('Ny')).not.toBeInTheDocument();
-    expect(screen.queryByText('Endret')).not.toBeInTheDocument();
   });
 });

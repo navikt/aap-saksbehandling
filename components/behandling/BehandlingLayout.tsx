@@ -37,7 +37,6 @@ interface Props {
 
 export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, children }: Props) => {
   const behandling = await hentBehandling(behandlingsreferanse);
-  const vedtaksperiodeBeslutterEnabled = unleashService.isEnabled('VedtaksperiodeBeslutter');
 
   if (isError(behandling)) {
     return (
@@ -65,7 +64,7 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
     hentKabalKlageresultat(behandlingsreferanse),
     hentKlageresultat(behandlingsreferanse),
     hentBehandlingEgenskaper(behandlingsreferanse),
-    vedtaksperiodeBeslutterEnabled ? hentRettighetsinfo(saksnummer) : Promise.resolve(null),
+    hentRettighetsinfo(saksnummer),
   ]);
 
   if (isError(flytResponse) || isError(klageresultat) || isError(oppgaveVisningsinfo)) {
