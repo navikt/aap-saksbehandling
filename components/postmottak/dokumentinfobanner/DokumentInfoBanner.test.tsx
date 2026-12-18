@@ -41,6 +41,7 @@ describe('Dokumentinfobanner', () => {
         typeBehandling="DokumentHåndtering"
         journalpostInfo={journalpostInfo}
         påVent={false}
+        erAvsluttet={false}
         oppgaveVisningsinfo={oppgaveVisningsinfo}
       />
     );
@@ -92,6 +93,7 @@ test('skal vise en tag dersom behandlingen er på vent', () => {
       typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={true}
+      erAvsluttet={false}
       oppgaveVisningsinfo={oppgaveVisningsinfo}
     />
   );
@@ -108,6 +110,7 @@ test('skal vise en tag dersom behandlingen har utløpt ventefrist', () => {
       typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
+      erAvsluttet={false}
       oppgaveVisningsinfo={{
         ...oppgaveVisningsinfo,
         utløptVenteInfo: { påVentTil: '2026-01-01', påVentÅrsak: 'VENTER_PÅ_OPPLYSNINGER' },
@@ -127,6 +130,7 @@ test('skal vise en tag dersom oppgaven er reservert', () => {
       typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
+      erAvsluttet={false}
       oppgaveVisningsinfo={{ ...oppgaveVisningsinfo, reservertAvIdent: 'z123' }}
     />
   );
@@ -146,6 +150,7 @@ test('skal vise tag dersom oppgaven er ledig', () => {
       typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
+      erAvsluttet={false}
       oppgaveVisningsinfo={oppgaveVisningsinfo}
     />
   );
@@ -157,6 +162,32 @@ test('skal vise tag dersom oppgaven er ledig', () => {
   expect(tildeltTag).not.toBeInTheDocument();
 });
 
+test('skjuler oppgavestatus og saksmeny når Under18-behandlingen avsluttes', () => {
+  const banner = (erAvsluttet: boolean) => (
+    <InnloggetBrukerContextProvider bruker={{ NAVident: 'Z000000', navn: 'Test Testesen', roller: [] }}>
+      <DokumentInfoBanner
+        behandlingsreferanse="uuid"
+        behandlingsVersjon={1}
+        typeBehandling="Under18"
+        journalpostInfo={journalpostInfo}
+        påVent={!erAvsluttet}
+        erAvsluttet={erAvsluttet}
+        oppgaveVisningsinfo={oppgaveVisningsinfo}
+      />
+    </InnloggetBrukerContextProvider>
+  );
+  const { rerender } = render(banner(false));
+  expect(screen.getByText('Ledig')).toBeVisible();
+  expect(screen.getByText('På vent')).toBeVisible();
+
+  rerender(banner(true));
+
+  expect(screen.queryByText('Ledig')).not.toBeInTheDocument();
+  expect(screen.queryByText('På vent')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Saksmeny' })).not.toBeInTheDocument();
+  expect(screen.getByText('Samtykke for barn under 18 år')).toBeVisible();
+});
+
 test('skal vise søker som tekst når saksnummer mangler', () => {
   renderMedInnloggetBruker(
     <DokumentInfoBanner
@@ -165,6 +196,7 @@ test('skal vise søker som tekst når saksnummer mangler', () => {
       typeBehandling="DokumentHåndtering"
       journalpostInfo={journalpostInfo}
       påVent={false}
+      erAvsluttet={false}
       oppgaveVisningsinfo={{ ...oppgaveVisningsinfo, saksnummer: undefined }}
     />
   );
@@ -187,6 +219,7 @@ test.each([
       typeBehandling={typeBehandling}
       journalpostInfo={journalpostInfo}
       påVent={false}
+      erAvsluttet={false}
     />
   );
 
