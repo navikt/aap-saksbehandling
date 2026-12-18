@@ -5,6 +5,7 @@ import { EtableringEgenVirksomhetVurderingResponse } from 'lib/types/types';
 import { formaterDatoForFrontend } from 'lib/utils/date';
 import { getJaNeiEllerUndefined } from 'lib/utils/form';
 
+import { EtableringEgenVirksomhetVurderingV0 } from './EtableringAvEgenVirksomhetVurderingV0';
 import { SpørsmålOgSvar } from 'components/sporsmaalogsvar/SpørsmålOgSvar';
 
 interface Props {
@@ -12,6 +13,9 @@ interface Props {
 }
 
 export const EtableringEgenVirksomhetTidligereVurderingNy = ({ vurdering }: Props) => {
+  if (vurdering.versjon === 'V0') {
+    return <EtableringEgenVirksomhetVurderingV0 vurdering={vurdering} />;
+  }
   return (
     <VStack gap="space-20">
       <SpørsmålOgSvar spørsmål="Navn på virksomhet" svar={vurdering.virksomhetNavn} />

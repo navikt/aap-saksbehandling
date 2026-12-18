@@ -15,6 +15,7 @@ import {
   EtableringEgenVirksomhetVurderingResponse,
   EtableringEierBrukerVirksomheten,
   MellomlagretVurdering,
+  Periode,
   VurderingFormMeta,
 } from 'lib/types/types';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -35,6 +36,7 @@ import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { getErOppfyltEllerIkkeStatus } from 'components/periodisering/VurderingStatusTag';
 import { EtableringEgenVirksomhetTidligereVurderingNy } from 'components/behandlinger/sykdom/etableringegenvirksomhet/EtableringAvEgenVirksomhetTidligereVurderingNy';
 import { TidligereVurderingExpandableCard } from 'components/periodisering/tidligerevurderingexpandablecard/TidligereVurderingExpandableCard';
+import { Dato } from 'lib/types/Dato';
 import { addDays, parseISO } from 'date-fns';
 import { formaterDatoForFrontend, parseDatoFraDatePicker } from 'lib/utils/date';
 import { IkkeVurderbarPeriode } from 'components/periodisering/IkkeVurderbarPeriode';
@@ -46,6 +48,7 @@ import { Buildings3Icon } from '@navikt/aksel-icons';
 import { EtableringAvEgenVirksomhetFormInputNy } from './EtableringAvEgenVirksomhetFormNy';
 import styles from './EtableringAvEgenVirksomhet.module.css';
 import { VirksomhetFaseTag } from './VirksomhetFaseTag';
+import { EtableringEgenVirksomhetVurderingV0 } from './EtableringAvEgenVirksomhetVurderingV0';
 
 export type EtableringFase = EtableringEgenVirksomhetVurderingResponse['fase'];
 
@@ -66,6 +69,8 @@ export interface EtableringAvEgenVirksomhetVurderingForm extends VurderingFormMe
   erRegistrertINødvendigeOffentligeRegister: JaEllerNei | undefined;
   jobberBrukerAktivMedVirksomheten: JaEllerNei | undefined;
   versjon?: Versjon;
+  utviklingsPerioder?: Periode[] | null;
+  oppstartsPerioder?: Periode[] | null;
 }
 
 type Versjon = EtableringEgenVirksomhetLøsningDto['versjon'];
@@ -207,6 +212,13 @@ export const EtableringAvEgenVirksomhetNy = ({
     return sisteDato ? addDays(sisteDato, 1) : null;
   }
 
+  function v0Vurdering(index: number) {
+    const fraDato = form.watch(`vurderinger.${index}.fraDato`);
+    if (!gyldigDatoEllerNull(fraDato)) return undefined;
+    const fom = new Dato(fraDato).formaterForBackend();
+    return grunnlag.nyeVurderinger.find((v) => v.fom === fom);
+  }
+
   const vedtatteVurderinger = grunnlag.sisteVedtatteVurderinger;
   const foersteNyePeriode = nyeVurderinger.length > 0 ? form.watch('vurderinger.0.fraDato') : null;
   const errorList = hentFeilmeldingerForForm(form.formState.errors);
@@ -308,7 +320,11 @@ export const EtableringAvEgenVirksomhetNy = ({
                     index={index}
                     initiellEkspandert={skalVæreInitiellEkspandert(vurdering.erNyVurdering, erAktivUtenAvbryt)}
                   >
-                    <EtableringAvEgenVirksomhetFormInputNy form={form} readOnly={formReadOnly} index={index} />
+                    {form.watch(`vurderinger.${index}.versjon`) === 'V0' && v0Vurdering(index) ? (
+                      <EtableringEgenVirksomhetVurderingV0 vurdering={v0Vurdering(index)!} />
+                    ) : (
+                      <EtableringAvEgenVirksomhetFormInputNy form={form} readOnly={formReadOnly} index={index} />
+                    )}
                   </NyVurderingExpandableCard>
                 ))}
               </VStack>
