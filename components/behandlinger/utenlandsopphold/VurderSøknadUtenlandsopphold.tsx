@@ -137,8 +137,16 @@ export const VurderSøknadUtenlandsopphold = ({
     <TextAreaWrapper
       name="begrunnelse"
       control={form.control}
-      label={utfall === 'SKAL_IKKE_VURDERES' ? 'Skriv en begrunnelse' : 'Individuell begrunnelse'}
-      description={utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
+      label={
+        utfall === 'SKAL_IKKE_VURDERES' || endringer.every((endring) => endring.slett)
+          ? 'Skriv en begrunnelse'
+          : 'Individuell begrunnelse'
+      }
+      description={
+        utfall === 'SKAL_IKKE_VURDERES' || endringer.every((endring) => endring.slett)
+          ? undefined
+          : 'Skriv en begrunnelse til brevet'
+      }
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
     />
@@ -303,8 +311,8 @@ const utledKnappTekst = (
   endringer: SøknadUtenlandsoppholdForm['endringer'],
   utfall: SøknadUtenlandsoppholdForm['utfall']
 ): string => {
-  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
-  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT' && !endring.slett);
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT' && !endring.slett);
   const harDelvisGodkjent = harGodkjent && harUnderkjent;
 
   if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
@@ -324,8 +332,9 @@ const utledDialogtekst = (
   utfall: SøknadUtenlandsoppholdForm['utfall']
 ): string => {
   const trykker = `Når du trykker «${knappTekst}»`;
-  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
-  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT' && !endring.slett);
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT' && !endring.slett);
   const harDelvisGodkjent = harGodkjent && harUnderkjent;
 
   if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
