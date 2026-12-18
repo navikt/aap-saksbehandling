@@ -8,10 +8,27 @@ Dette oppsettet forutsetter at du har følgende programvare installert:
 
 - Node.js
 - `pnpm`
-- Docker med colima og docker-compose
+- Docker med colima og docker-compose (evt. podman og podman-compose i Ubuntu)
 
 Det anbefales å bruke [mise](https://mise.jdx.dev/getting-started.html) for å håndtere `pnpm` og `node`.
 Alternativt kan du installere pnpm manuelt: https://pnpm.io/installation
+
+### Førstegangsoppsett med oppsettskript
+
+Alternativt kan du kjøre oppsettskriptet. Det installerer `mise` med brew, kjører `mise install` og setter opp en `tokenHelper` for pnpm, slik at tokenet hentes fra en sikker kilde (for eksempel `security` eller `pass`) og aldri lagres i fil.
+
+**OBS:** Oppsettskript forutsetter at github token er satt opp, se **Sett opp GitHub token**
+
+```bash
+./scripts/bruk-mise-med-tokenhelper.sh
+```
+
+Oppsettskript oppretter
+
+- `~/.local/bin/gh-npm-token`
+- `~/Library/Preferences/pnpm` på macOS eller `~/.config/pnpm/auth.ini` på linux
+
+`gh-npm-token` sender tokenet til stdout, og kan endres hvis annen token kilde enn keychain ønskes (eks. environment variabel direkte). pnpm 12 leser ikke `NODE_AUTH_TOKEN` direkte. Verdien må gå via `gh-npm-token` (eller `${NODE_AUTH_TOKEN}` i `auth.ini`).
 
 ### Sett opp GitHub token
 
