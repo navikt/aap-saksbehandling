@@ -10,6 +10,7 @@ import {
   TypeBehandling,
 } from 'lib/types/types';
 import { Behovstype } from 'lib/utils/form';
+import { saniterTekstForPdf } from 'lib/utils/saniterTekstForPdf';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
 import { SubmitEventHandler } from 'react';
 import { useConfigForm } from 'components/form/FormHook';
@@ -81,13 +82,15 @@ export const SykdomsvurderingBrev = ({
   );
   const handleSubmit: SubmitEventHandler = (event) => {
     form.handleSubmit((data) => {
+      const vurdering = saniterTekstForPdf(data.vurdering);
+
       løsAvklaringsbehov(
         {
           behandlingVersjon: behandlingVersjon,
           referanse: behandlingsreferanse,
           behov: {
             behovstype: Behovstype.SYKDOMSVURDERING_BREV_KODE,
-            vurdering: data.vurdering,
+            vurdering,
           },
         },
         () => {
