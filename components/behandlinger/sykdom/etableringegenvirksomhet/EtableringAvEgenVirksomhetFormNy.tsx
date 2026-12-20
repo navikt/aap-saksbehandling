@@ -5,13 +5,13 @@ import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrap
 import { validerDato } from 'lib/validation/dateValidation';
 import { TextAreaWrapper } from 'components/form/textareawrapper/TextAreaWrapper';
 import { RadioGroupJaNei } from 'components/form/radiogroupjanei/RadioGroupJaNei';
-import { UseFormReturn } from 'react-hook-form';
+import { UseFormReturn, useWatch } from 'react-hook-form';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
-import { EtableringAvEgenVirksomhetForm } from 'components/behandlinger/sykdom/etableringegenvirksomhet/EtableringAvEgenVirksomhetNy';
+import { EtableringAvEgenVirksomhetForm } from './EtableringAvEgenVirksomhet';
 import { JaEllerNei } from 'lib/utils/form';
 import { EtableringEierBrukerVirksomheten, lagEnumObjektFraUnionType } from 'lib/types/types';
 import { useEffect } from 'react';
-import { nyVurderingErOppfylt } from './etablering-av-egen-virksomhet-utils-ny';
+import { getRelevanteSvar, nyVurderingErOppfylt } from './etablering-av-egen-virksomhet-utils';
 import styles from './EtableringAvEgenVirksomhet.module.css';
 import { Alert } from '../../../alert/Alert';
 
@@ -31,7 +31,12 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
     form.clearErrors(`vurderinger`);
   }, [form]);
 
-  const valgtFase = form.watch(`vurderinger.${index}.fase`);
+  const vurdering = useWatch({ control: form.control, name: `vurderinger.${index}` });
+  const svar = getRelevanteSvar(vurdering);
+  const erV0 = vurdering?.opprinneligVersjon === 'V0';
+  const visLagredeSvar = erV0 && svar.jobberBrukerAktivMedVirksomheten == null;
+  const valgtFase = visLagredeSvar ? vurdering.fase : svar.fase;
+  const lagredeSvarErSkrivebeskyttet = readOnly || visLagredeSvar;
   return (
     <VStack gap={'space-16'}>
       <DateInputWrapper
@@ -57,37 +62,44 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
         name={`vurderinger.${index}.jobberBrukerAktivMedVirksomheten`}
         control={form.control}
         label={'Jobber bruker aktivt med å etablere virksomheten?'}
+        description={
+          visLagredeSvar
+            ? 'Dette spørsmålet mangler svar i den lagrede vurderingen. Svarer du ja, kan du endre de lagrede svarene.'
+            : undefined
+        }
         horisontal={true}
         rules={{ required: 'Du må svare på om bruker jobber aktivt med å etablere virksomheten' }}
         readOnly={readOnly}
       />
-      {form.watch(`vurderinger.${index}.jobberBrukerAktivMedVirksomheten`) === JaEllerNei.Ja && (
+      {(svar.jobberBrukerAktivMedVirksomheten === JaEllerNei.Ja ||
+        (visLagredeSvar && vurdering.foreliggerEnNæringsfagligVurdering != null)) && (
         <RadioGroupJaNei
           name={`vurderinger.${index}.foreliggerEnNæringsfagligVurdering`}
           control={form.control}
           label={'Foreligger det en næringsfaglig vurdering?'}
           horisontal={true}
           rules={{ required: 'Du må svare på om det foreligger en næringsfaglig vurdering' }}
-          readOnly={readOnly}
+          readOnly={lagredeSvarErSkrivebeskyttet}
         />
       )}
-      {form.watch(`vurderinger.${index}.foreliggerEnNæringsfagligVurdering`) === JaEllerNei.Ja && (
+      {(svar.foreliggerEnNæringsfagligVurdering === JaEllerNei.Ja ||
+        (visLagredeSvar && vurdering.erVirksomhetenNy != null)) && (
         <RadioGroupJaNei
           name={`vurderinger.${index}.erVirksomhetenNy`}
           control={form.control}
           label={'Er virksomheten ny?'}
           horisontal={true}
           rules={{ required: 'Du må svare på om virksomheten er ny' }}
-          readOnly={readOnly}
+          readOnly={lagredeSvarErSkrivebeskyttet}
         />
       )}
-      {form.watch(`vurderinger.${index}.erVirksomhetenNy`) === JaEllerNei.Ja && (
+      {(svar.erVirksomhetenNy === JaEllerNei.Ja || (visLagredeSvar && vurdering.eierBrukerVirksomheten != null)) && (
         <RadioGroupWrapper
           name={`vurderinger.${index}.eierBrukerVirksomheten`}
           control={form.control}
           label={'Eier bruker virksomheten?'}
           rules={{ required: 'Du må svare på om bruker eier virksomheten' }}
-          readOnly={readOnly}
+          readOnly={lagredeSvarErSkrivebeskyttet}
         >
           <Radio value={EierBrukerVirsomheten.EIER_MINST_50_PROSENT}>Ja, bruker eier minst 50% av virksomheten</Radio>
           <Radio value={EierBrukerVirsomheten.EIER_MINST_50_PROSENT_MED_FLER}>
@@ -96,26 +108,26 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
           <Radio value={EierBrukerVirsomheten.NEI}>Nei</Radio>
         </RadioGroupWrapper>
       )}
-      {(form.watch(`vurderinger.${index}.eierBrukerVirksomheten`) === EierBrukerVirsomheten.EIER_MINST_50_PROSENT ||
-        form.watch(`vurderinger.${index}.eierBrukerVirksomheten`) ===
-          EierBrukerVirsomheten.EIER_MINST_50_PROSENT_MED_FLER) && (
+      {(svar.eierVirksomheten ||
+        (visLagredeSvar && vurdering.antasDetAtEtableringenFørerTilSelvforsørgelse != null)) && (
         <RadioGroupJaNei
           name={`vurderinger.${index}.antasDetAtEtableringenFørerTilSelvforsørgelse`}
           control={form.control}
           label={'Antas det at etablering av virksomheten vil føre til at bruker blir selvforsørget?'}
           horisontal={true}
           rules={{ required: 'Du må svare på om det antas at etablering vil føre til at bruker blir selvforsørget' }}
-          readOnly={readOnly}
+          readOnly={lagredeSvarErSkrivebeskyttet}
         />
       )}
 
-      {form.watch(`vurderinger.${index}.antasDetAtEtableringenFørerTilSelvforsørgelse`) === JaEllerNei.Ja && (
+      {(svar.antasDetAtEtableringenFørerTilSelvforsørgelse === JaEllerNei.Ja ||
+        (visLagredeSvar && valgtFase != null)) && (
         <RadioGroupWrapper
           name={`vurderinger.${index}.fase`}
           control={form.control}
           label={'Hvilken fase er virksomheten i?'}
           rules={{ required: 'Virksomheten må enten være i utviklings- eller oppstartsfase' }}
-          readOnly={readOnly}
+          readOnly={lagredeSvarErSkrivebeskyttet}
         >
           <Radio description={'Maks varighet: 6 måneder'} value={'UTVIKLING'}>
             Utviklingsfase
@@ -131,14 +143,20 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
           name={`vurderinger.${index}.erRegistrertINødvendigeOffentligeRegister`}
           control={form.control}
           label={'Er det dokumentert at virksomheten er registrert i de nødvendige offentlige registrene?'}
-          description={'Enhetsregisteret og merverdiavgiftsregisteret'}
+          description={
+            erV0 && vurdering.erRegistrertINødvendigeOffentligeRegister == null
+              ? 'Dette spørsmålet mangler svar. Det gjelder Enhetsregisteret og Merverdiavgiftsregisteret.'
+              : 'Enhetsregisteret og merverdiavgiftsregisteret'
+          }
           horisontal={true}
-          rules={{ required: 'Du må svare på om virksomheten er registrert i offentlige registre' }}
+          rules={{
+            required: !visLagredeSvar && 'Du må svare på om virksomheten er registrert i offentlige registre',
+          }}
           readOnly={readOnly}
         />
       )}
 
-      {valgtFase !== undefined && (
+      {svar.fase != null && (
         <Alert variant={'warning'} className={styles.maksBredde}>
           {
             'Sluttdatoen settes automatisk basert på maksimal varighet for fasen bedriften er i, minus tiden som allerede er brukt. Ønsker du å sette en tidligere sluttdato, må du velge «Legg til ny vurdering».'
@@ -146,7 +164,7 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
         </Alert>
       )}
 
-      {nyVurderingErOppfylt(form.watch(`vurderinger.${index}`)) && (
+      {nyVurderingErOppfylt(vurdering) && (
         <Alert variant={'info'} className={styles.maksBredde}>
           {
             'Husk å opprette aktivitetskort for den aktuelle etableringsfasen i aktivitetsplanen og fastsett oppfølgingspunkter i dialogen/samtalereferat. Når brukeren går over på ordinær AAP skal du revurdere §§ 11-5 og 11-6'
@@ -156,4 +174,3 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
     </VStack>
   );
 };
-
