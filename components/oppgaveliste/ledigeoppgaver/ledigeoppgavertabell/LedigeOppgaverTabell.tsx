@@ -112,7 +112,7 @@ export const LedigeOppgaverTabell = ({
             )}
             {erNySakEtterOpphørKø && (
               <Table.ColumnHeader sortKey={'MAKSDATO_ARENA'} sortable={true}>
-                Maksdato
+                Maksdato AAP
               </Table.ColumnHeader>
             )}
             {erNySakEtterOpphørKø && <Table.ColumnHeader>Kravdato</Table.ColumnHeader>}
