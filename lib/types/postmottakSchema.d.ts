@@ -1742,6 +1742,11 @@ export interface components {
       /** Format: int64 */
       journalpostId: number;
       journalpostStatus: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      registreringsdato?: string | null;
       /** @enum {string} */
       scenario:
         | 'ANNET_RELEVANT_DOKUMENT'
@@ -2480,6 +2485,7 @@ export interface components {
     };
     'no.nav.aap.postmottak.api.flyt.Venteinformasjon': {
       begrunnelse: string;
+      definisjon: components['schemas']['no.nav.aap.postmottak.kontrakt.avklaringsbehov.Definisjon'];
       /**
        * Format: date
        * @example 2025-04-01
@@ -2600,7 +2606,8 @@ export interface components {
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SamtykkeLøsning']
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.AvklarUnder18SøknadLøsning']
       | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning']
-      | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning'];
+      | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.SattPåVentLøsning']
+      | components['schemas']['no.nav.aap.postmottak.avklaringsbehov.løsning.TaAvUnder18SamtykkeventLøsning'];
     'no.nav.aap.postmottak.avklaringsbehov.løsning.DigitaliserDokumentLøsning': {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -2651,6 +2658,13 @@ export interface components {
        * @enum {string}
        */
       behovstype: '9001';
+    };
+    'no.nav.aap.postmottak.avklaringsbehov.løsning.TaAvUnder18SamtykkeventLøsning': {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      behovstype: '1347';
     };
     'no.nav.aap.postmottak.flyt.flate.visning.Visning': {
       readOnly: boolean;

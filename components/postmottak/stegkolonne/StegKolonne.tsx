@@ -32,9 +32,8 @@ export const StegKolonne = async ({ aktivGruppe, behandlingsreferanse }: Props) 
       if (under18Grunnlag && isError(under18Grunnlag)) {
         return <ApiException apiResponses={[under18Grunnlag]} />;
       }
-      const opprettedeDokumentbehandlinger = under18Grunnlag?.data.søknader.flatMap(
-        ({ journalpostId, dokumentbehandling }) =>
-          dokumentbehandling ? [{ journalpostId, referanse: dokumentbehandling.referanse }] : []
+      const opprettedeDokumentbehandlinger = under18Grunnlag?.data.søknader.flatMap(({ dokumentbehandling }) =>
+        dokumentbehandling ? [dokumentbehandling.referanse] : []
       );
 
       return (

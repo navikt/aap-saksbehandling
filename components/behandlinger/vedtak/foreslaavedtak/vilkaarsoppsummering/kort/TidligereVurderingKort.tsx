@@ -37,8 +37,12 @@ export const TidligereVurderingKort = ({
 
   const fom = vurdering.fom ? parseISO(vurdering.fom) : null;
   const tom = vurdering.tom ? parseISO(vurdering.tom) : null;
+  // En avsluttet periode som slutter før den nye starter er ikke overskrevet, bare avløst.
+  const erAvsluttetFørNyPeriode =
+    tom != null && førsteNyePeriodeFraDato != null && isBefore(tom, førsteNyePeriodeFraDato);
+  const harNyeDatoer =
+    !erSammePeriodeSomNy && !erAvsluttetFørNyPeriode && fom != null && førsteNyePeriodeFraDato != null;
   // Er starten endret eller fjernet, er hele vurderingen erstattet. Ellers strykes bare slutten.
-  const harNyeDatoer = !erSammePeriodeSomNy && fom != null && førsteNyePeriodeFraDato != null;
   const erHeltOverskrevet = harNyeDatoer && (!startErUendret || !isBefore(fom, førsteNyePeriodeFraDato));
   const erSluttOverskrevet = harNyeDatoer && !erHeltOverskrevet;
   const nyTom = erSluttOverskrevet ? subDays(førsteNyePeriodeFraDato, 1) : null;

@@ -25,7 +25,7 @@ describe('UtviklerverktoyTabs', () => {
     expect(screen.queryByText('Postmottak må kjøre')).not.toBeInTheDocument();
   });
 
-  describe('Fødselsdato ved simulering av journalpost', () => {
+  describe('Simulering av journalpost', () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['Date'] });
       vi.setSystemTime(new Date(2026, 10, 26, 12));
@@ -41,13 +41,26 @@ describe('UtviklerverktoyTabs', () => {
       vi.useRealTimers();
     });
 
-    it('krever en eksplisitt journalpostID før innsending', async () => {
+    it('sender en tilfeldig journalpostID når feltet står tomt', async () => {
       render(<SimulerJournalpostHendelse />);
 
       expect(screen.getByRole('textbox', { name: 'JournalpostID' })).toHaveValue('');
       await user.click(screen.getByRole('button', { name: 'Simuler journalpost-hendelse' }));
 
-      expect(await screen.findByText('Du må skrive inn en journalpostID')).toBeInTheDocument();
+      const [[request]] = vi.mocked(postmottakSimulerJournalpostHendelseClient).mock.calls;
+      expect(String(request.journalpostId)).toMatch(/^[1-9]\d{9}$/);
+      expect(
+        await screen.findByText(`Journalpost ${request.journalpostId} sendt som Kafka-hendelse til postmottak`)
+      ).toBeInTheDocument();
+    });
+
+    it('avviser journalpostID som ikke er numerisk', async () => {
+      render(<SimulerJournalpostHendelse />);
+
+      await user.type(screen.getByRole('textbox', { name: 'JournalpostID' }), 'abc');
+      await user.click(screen.getByRole('button', { name: 'Simuler journalpost-hendelse' }));
+
+      expect(await screen.findByText('JournalpostID må være et tall')).toBeInTheDocument();
       expect(postmottakSimulerJournalpostHendelseClient).not.toHaveBeenCalled();
     });
 
@@ -83,6 +96,30 @@ describe('UtviklerverktoyTabs', () => {
       ).toBeInTheDocument();
       expect(postmottakSimulerJournalpostHendelseClient).toHaveBeenCalledWith(
         expect.objectContaining({ journalpostId: 1234567890, fødselsdato: '2012-02-29' })
+      );
+    });
+
+    it('sender valgt registreringsdato uavhengig av fødselsdato', async () => {
+      render(<SimulerJournalpostHendelse />);
+
+      await user.type(screen.getByRole('textbox', { name: 'JournalpostID' }), '1234567890');
+      await user.type(screen.getByRole('textbox', { name: 'Registreringsdato (valgfritt)' }), '29.02.2024');
+      await user.click(screen.getByRole('button', { name: 'Simuler journalpost-hendelse' }));
+
+      expect(postmottakSimulerJournalpostHendelseClient).toHaveBeenCalledWith(
+        expect.objectContaining({ registreringsdato: '2024-02-29', fødselsdato: '2000-01-01' })
+      );
+    });
+
+    it('lar postmottak sette tidspunktet når registreringsdato står tom', async () => {
+      render(<SimulerJournalpostHendelse />);
+
+      expect(screen.getByRole('textbox', { name: 'Registreringsdato (valgfritt)' })).toHaveValue('');
+      await user.type(screen.getByRole('textbox', { name: 'JournalpostID' }), '1234567890');
+      await user.click(screen.getByRole('button', { name: 'Simuler journalpost-hendelse' }));
+
+      expect(postmottakSimulerJournalpostHendelseClient).toHaveBeenCalledWith(
+        expect.objectContaining({ registreringsdato: undefined })
       );
     });
 

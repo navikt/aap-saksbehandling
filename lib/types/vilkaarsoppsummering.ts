@@ -31,6 +31,7 @@ export type OvergangArbeidInnhold = components['schemas'][`${Pakke}.OvergangArbe
 export type OvergangUføreInnhold = components['schemas'][`${Pakke}.OvergangUføreInnhold`];
 export type YrkesskadeInnhold = components['schemas'][`${Pakke}.YrkesskadeInnhold`];
 export type FritakMeldepliktInnhold = components['schemas'][`${Pakke}.FritakMeldepliktInnhold`];
+export type MeldepliktOverstyringInnhold = components['schemas'][`${Pakke}.MeldepliktOverstyringInnhold`];
 export type ArbeidsopptrappingInnhold = components['schemas'][`${Pakke}.ArbeidsopptrappingInnhold`];
 export type EtableringEgenVirksomhetInnhold = components['schemas'][`${Pakke}.EtableringEgenVirksomhetInnhold`];
 export type VedtakslengdeInnhold = components['schemas'][`${Pakke}.VedtakslengdeInnhold`];

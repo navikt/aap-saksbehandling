@@ -914,6 +914,44 @@ describe('Vilkårsoppsummering', () => {
     expect(screen.getByRole('cell', { name: '31.03.2025' })).toBeVisible();
   });
 
+  it('stryker ikke datoene til en tidligere vedtakslengde som er avsluttet før den nye starter', async () => {
+    const user = userEvent.setup();
+    const vedtakslengde = (fom: string, tom: string, vurdertIDenneBehandlingen: boolean) => ({
+      fom,
+      tom,
+      status: null,
+      vurdertIDenneBehandlingen,
+      tidligereVurderinger: [],
+      innhold: {
+        type: 'VedtakslengdeInnhold' as const,
+        begrunnelse: 'Begrunnelse',
+        sluttdato: tom,
+        vurdertManuelt: false,
+        årsaker: [],
+      },
+    });
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          avklaringsbehov: [
+            {
+              avklaringsbehovKode: '5059',
+              vurderinger: [
+                vedtakslengde('2025-01-01', '2025-12-31', false),
+                vedtakslengde('2026-01-01', '2026-12-31', true),
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    const tidligere = screen.getByRole('button', { name: /Tidligere vurdering/ });
+    expect(tidligere.querySelector('.streketUtTekst, [class*="streketUtTekst"]')).toBeNull();
+  });
+
   it('viser tjenestepensjonstabell og valg for refusjonskrav', async () => {
     const user = userEvent.setup();
     customRender(

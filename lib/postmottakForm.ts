@@ -84,6 +84,8 @@ export enum Behovstype {
   AVKLAR_OVERLEVERING = '1341',
   AVKLAR_UNDER18_SØKNAD = '1344',
   AVKLAR_UNDER18_SAMTYKKE = '1345',
+  VENT_PA_UNDER18_SAMTYKKE = '1347',
+  MANUELT_SATT_PÅ_VENT = '9001',
 }
 
 export const getJaNeiEllerUndefined = (value?: boolean | null): JaEllerNei | undefined => {

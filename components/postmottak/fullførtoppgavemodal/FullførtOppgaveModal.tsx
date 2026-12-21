@@ -11,7 +11,7 @@ interface Props {
   nesteTypeBehandling?: BehandlingFlytOgTilstand['visning']['typeBehandling'];
   typeBehandling: BehandlingFlytOgTilstand['visning']['typeBehandling'];
   samtykkeGodkjent?: boolean;
-  opprettedeDokumentbehandlinger?: { referanse: string; journalpostId: number }[];
+  opprettedeDokumentbehandlinger?: string[];
 }
 
 export const FullførtOppgaveModal = ({
@@ -36,8 +36,8 @@ export const FullførtOppgaveModal = ({
           'Dokumentet er journalført og det har blitt opprettet en ny oppgave for å digitalisere dokumentet. Start digitalisering for å fullføre hele dokumenthåndteringen.',
         knapp: 'Start digitalisering av dokumentet',
       };
-  const visGodkjentSamtykke =
-    typeBehandling === 'Under18' && samtykkeGodkjent && opprettedeDokumentbehandlinger.length > 0;
+  const [eldsteDokumentbehandling] = opprettedeDokumentbehandlinger;
+  const visGodkjentSamtykke = typeBehandling === 'Under18' && samtykkeGodkjent && !!eldsteDokumentbehandling;
   const énDokumentbehandling = opprettedeDokumentbehandlinger.length === 1;
   let heading = typeBehandling === 'Journalføring' ? 'Dokumentet er journalført' : 'Du har fullført oppgaven';
   let message = nesteBehandlingId
@@ -66,7 +66,7 @@ export const FullførtOppgaveModal = ({
         <Dialog.Footer>
           <HStack width="100%" gap="space-16" justify="end" paddingBlock="space-0 space-4">
             <Button
-              variant={nesteBehandlingId || opprettedeDokumentbehandlinger.length > 0 ? 'secondary' : 'primary'}
+              variant={nesteBehandlingId || eldsteDokumentbehandling ? 'secondary' : 'primary'}
               type="button"
               onClick={() => router.push('/oppgave')}
             >
@@ -77,15 +77,11 @@ export const FullførtOppgaveModal = ({
                 {nesteOppgave.knapp}
               </Button>
             )}
-            {opprettedeDokumentbehandlinger.map(({ referanse, journalpostId }) => (
-              <Button key={referanse} type="button" onClick={() => router.push(`/postmottak/${referanse}`)}>
-                {énDokumentbehandling
-                  ? visGodkjentSamtykke
-                    ? 'Digitaliser søknaden'
-                    : 'Gå til behandlingen'
-                  : `Gå til behandling for journalpost ${journalpostId}`}
+            {eldsteDokumentbehandling && (
+              <Button type="button" onClick={() => router.push(`/postmottak/${eldsteDokumentbehandling}`)}>
+                {visGodkjentSamtykke ? 'Digitaliser søknaden' : 'Gå til behandlingen'}
               </Button>
-            ))}
+            )}
           </HStack>
         </Dialog.Footer>
       </Dialog.Popup>

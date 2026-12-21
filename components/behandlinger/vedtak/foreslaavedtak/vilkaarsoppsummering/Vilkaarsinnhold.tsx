@@ -13,6 +13,7 @@ import { BistandOppsummering } from 'components/behandlinger/vedtak/foreslaavedt
 import { EtableringEgenVirksomhetOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/EtableringEgenVirksomhetOppsummering';
 import { FormkravOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/FormkravOppsummering';
 import { ForutgåendeMedlemskapOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/ForutgaaendeMedlemskapOppsummering';
+import { MeldepliktOverstyringOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/MeldepliktOverstyringOppsummering';
 import { FritakMeldepliktOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/FritakMeldepliktOppsummering';
 import { HelseinstitusjonOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/HelseinstitusjonOppsummering';
 import { IndividuellBegrunnelseOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/IndividuellBegrunnelseOppsummering';
@@ -71,6 +72,8 @@ export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
       return <YrkesskadeOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.FRITAK_MELDEPLIKT_KODE:
       return <FritakMeldepliktOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
+    case Behovstype.OVERSTYR_IKKE_OPPFYLT_MELDEPLIKT_KODE:
+      return <MeldepliktOverstyringOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.ARBEIDSOPPTRAPPING_KODE:
       return <ArbeidsopptrappingOppsummering avklaringsbehovVurdering={avklaringsbehov} />;
     case Behovstype.ETABLERING_EGEN_VIRKSOMHET_KODE:
@@ -125,7 +128,6 @@ export const Vilkårsinnhold = ({ avklaringsbehov }: Props) => {
     case Behovstype.VENTE_PÅ_FRIST_FORHÅNDSVARSEL_BRUDD_AKTIVITETSPLIKT:
     case Behovstype.VURDER_SØKNAD_UTENLANDSOPPHOLD_KODE:
     case Behovstype.AVBRYT_AKTIVITETSPLIKTBEHANDLING:
-    case Behovstype.OVERSTYR_IKKE_OPPFYLT_MELDEPLIKT_KODE:
     case Behovstype.FORHÅNDSVARSEL_AKTIVITETSPLIKT_KODE:
     case Behovstype.VENTE_PÅ_FIRST_EFFEKTUER_11_7_KODE:
     case Behovstype.AVKLAR_UTENLANDSK_MEDLEMSKAP_KODE:

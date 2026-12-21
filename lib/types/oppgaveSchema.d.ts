@@ -2271,7 +2271,7 @@ export interface components {
         | 'MANGLENDE_UTREDNING'
         | 'SKRIVEFEIL';
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': Record<string, never>;
+    'no.nav.aap.behandlingsflyt.kontrakt.sak.Saksnummer': string;
     'no.nav.aap.motor.JobbTilleggsinfo': {
       kommentarer: components['schemas']['no.nav.aap.motor.Kommentar'][];
     };
@@ -2878,6 +2878,7 @@ export interface components {
        * @example 2025-04-01
        */
       fom?: string | null;
+      klarTilBehandling?: boolean | null;
       markertHaster?: boolean | null;
       påVent?: boolean | null;
       returStatuser: (

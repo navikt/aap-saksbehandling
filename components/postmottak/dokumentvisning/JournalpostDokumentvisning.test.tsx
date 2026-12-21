@@ -96,12 +96,12 @@ it('starter med behandlingens dokument og bruker riktig journalpost ved bytte, o
   visDokumenter();
   await screen.findByTitle('Dokumentvisning');
   expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('11', 'felles-id', expect.any(AbortSignal));
-  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke Ny' }));
 
   await waitFor(() =>
     expect(postmottakHentUnder18DokumentClient).toHaveBeenLastCalledWith('22', 'felles-id', expect.any(AbortSignal))
   );
-  const fane = screen.getByRole('tab', { name: 'Signert samtykke' });
+  const fane = screen.getByRole('tab', { name: 'Signert samtykke Ny' });
   expect(fane).toHaveAttribute('aria-selected', 'true');
   expect(fane).not.toHaveTextContent('22');
   await user.hover(fane);
@@ -113,10 +113,10 @@ it('starter med behandlingens dokument og bruker riktig journalpost ved bytte, o
 it('henter ikke dokumenter som backend sier ikke kan forhåndsvises', async () => {
   const user = userEvent.setup();
   visDokumenter();
-  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke Ny' }));
   await screen.findByTitle('Dokumentvisning');
   const kallFørBytte = vi.mocked(postmottakHentUnder18DokumentClient).mock.calls.length;
-  await user.click(screen.getByRole('tab', { name: 'Vedlegg uten arkivvariant' }));
+  await user.click(screen.getByRole('tab', { name: 'Vedlegg uten arkivvariant Ny' }));
 
   expect(screen.getByText('Dette dokumentet kan ikke forhåndsvises.')).toBeVisible();
   expect(screen.queryByTitle('Dokumentvisning')).not.toBeInTheDocument();
@@ -131,7 +131,7 @@ it('følger sluttpeker også etter en tom side og unngår duplikater', async () 
   visDokumenter();
   await user.click(await screen.findByRole('button', { name: 'Last flere journalposter' }));
 
-  await screen.findByRole('tab', { name: 'Signert samtykke' });
+  await screen.findByRole('tab', { name: 'Signert samtykke Ny' });
   expect(postmottakHentJournalposterClient).toHaveBeenLastCalledWith('behandling', 'side+2/=');
   expect(screen.getAllByRole('tab')).toHaveLength(3);
   expect(screen.queryByRole('button', { name: 'Last flere journalposter' })).not.toBeInTheDocument();
@@ -166,13 +166,16 @@ it('viser de samme journalpostene i oversikten og forhåndsvisningen når flere 
   const oversikt = within(screen.getByRole('region', { name: 'Journalførte dokumenter' }));
   expect(await oversikt.findByText('Samtykke (Journalpost 22) (27.11.2026)')).toBeVisible();
   expect(oversikt.getByText('Søknad fra arkivet (Journalpost 11) (26.11.2026)')).toBeVisible();
+  expect(screen.getByRole('tab', { name: 'Søknad' })).not.toHaveTextContent('Ny');
+  expect(within(screen.getByRole('tab', { name: 'Signert samtykke Ny' })).getByText('Ny')).toBeVisible();
   expect(oversikt.getAllByRole('listitem')).toHaveLength(2);
   expect(screen.getAllByRole('tab')).toHaveLength(3);
 
   await user.click(screen.getByRole('button', { name: 'Last flere journalposter' }));
 
   expect(await oversikt.findByText('Ettersending (Journalpost 33) (27.11.2026)')).toBeVisible();
-  expect(await screen.findByRole('tab', { name: 'Vedlegg' })).toBeVisible();
+  const nyFane = await screen.findByRole('tab', { name: 'Vedlegg Ny' });
+  expect(within(nyFane).getByText('Ny')).toBeVisible();
   expect(oversikt.getAllByRole('listitem')).toHaveLength(3);
   expect(screen.getAllByRole('tab')).toHaveLength(4);
   expect(postmottakHentJournalposterClient).toHaveBeenCalledTimes(2);
@@ -190,10 +193,11 @@ it('viser listefeil og lar saksbehandler prøve igjen uten å miste behandlingen
   const oversikt = within(screen.getByRole('region', { name: 'Journalførte dokumenter' }));
   expect(oversikt.getByText('Journalpost 11')).toBeVisible();
   expect(oversikt.queryByText('Ny')).not.toBeInTheDocument();
+  expect(screen.getByRole('tab', { name: 'Søknad' })).not.toHaveTextContent('Ny');
   expect(await screen.findByTitle('Dokumentvisning')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Prøv igjen' }));
 
-  expect(await screen.findByRole('tab', { name: 'Signert samtykke' })).toBeVisible();
+  expect(await screen.findByRole('tab', { name: 'Signert samtykke Ny' })).toBeVisible();
   expect(oversikt.getByText('Samtykke (Journalpost 22) (27.11.2026)')).toBeVisible();
   expect(screen.queryByText('Kunne ikke hente journalpostlisten.')).not.toBeInTheDocument();
 });
@@ -221,7 +225,7 @@ it('ignorerer et sent dokumentsvar etter at saksbehandler har byttet journalpost
       })
   );
   visDokumenter();
-  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke' }));
+  await user.click(await screen.findByRole('tab', { name: 'Signert samtykke Ny' }));
   await screen.findByTitle('Dokumentvisning');
   expect(createObjectURL).toHaveBeenCalledTimes(1);
   await act(async () => fullfør(new Blob(['gammelt dokument'])));

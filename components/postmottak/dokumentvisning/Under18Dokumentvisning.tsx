@@ -5,6 +5,7 @@ import { BodyShort, Button, HStack, Tabs, Tooltip } from '@navikt/ds-react';
 import { Dokument } from 'lib/types/postmottakTypes';
 import { ExpandIcon, ShrinkIcon } from '@navikt/aksel-icons';
 import { Alert } from 'components/alert/Alert';
+import { NyJournalpostTag } from 'components/postmottak/under18/NyJournalpostTag';
 
 import styles from './Dokumentvisning.module.css';
 import under18Styles from './Under18Dokumentvisning.module.css';
@@ -12,6 +13,7 @@ import { postmottakHentUnder18DokumentClient } from 'lib/postmottakClientApi';
 
 interface DokumentMedVisningsinfo extends Dokument {
   journalpostId?: string;
+  journalpostDato?: string;
   kanForhåndsvises?: boolean;
   beskrivelse?: string;
 }
@@ -64,9 +66,12 @@ export const Under18Dokumentvisning = ({ journalpostId, dokumenter, settErUtvide
                   <Tabs.Tab
                     value={dokument.nøkkel}
                     label={
-                      <div style={{ maxWidth: '200px' }}>
-                        <BodyShort truncate>{dokument.tittel || `Dokument ${dokument.dokumentInfoId}`}</BodyShort>
-                      </div>
+                      <HStack as="span" gap="space-4" align="center" wrap={false}>
+                        <BodyShort as="span" truncate className={under18Styles.fanetittel}>
+                          {dokument.tittel || `Dokument ${dokument.dokumentInfoId}`}
+                        </BodyShort>
+                        <NyJournalpostTag dato={dokument.journalpostDato} />
+                      </HStack>
                     }
                   />
                 </Tooltip>

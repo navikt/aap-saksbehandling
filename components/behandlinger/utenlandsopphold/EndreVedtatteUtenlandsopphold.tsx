@@ -2,7 +2,6 @@
 
 import { BodyShort, Box, Checkbox, ErrorMessage, Heading, HStack, Label, Radio, VStack } from '@navikt/ds-react';
 import { ComboboxWrapper } from 'components/form/comboboxwrapper/ComboboxWrapper';
-import { DateInputWrapper } from 'components/form/dateinputwrapper/DateInputWrapper';
 import { RadioGroupWrapper } from 'components/form/radiogroupwrapper/RadioGroupWrapper';
 import { alleLandUtenNorge } from 'lib/utils/countries';
 import { validerDato } from 'lib/validation/dateValidation';
@@ -21,6 +20,8 @@ import {
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 import { landnavn, VedtatteUtenlandsopphold } from 'components/behandlinger/utenlandsopphold/VedtatteUtenlandsopphold';
+import { OppholdPeriode } from './OppholdPeriode';
+import { PencilFillIcon } from '@navikt/aksel-icons';
 
 type Props = {
   form: UseFormReturn<SøknadUtenlandsoppholdForm>;
@@ -87,23 +88,76 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
           <Box
             key={field.id}
             as="section"
-            aria-label={`Endre tidligere utenlandsopphold ${index + 1}`}
-            background="neutral-soft"
+            aria-label={`Endre tidligere opphold ${index + 1}`}
+            background={endringer[index].resultat === 'GODKJENT' && beholdes() ? 'success-soft' : 'danger-soft'}
             borderRadius="12"
             padding="space-16"
           >
             <VStack gap="space-16">
-              <VStack gap="space-4">
-                <Heading level="3" size="xsmall">
-                  Endre tidligere utenlandsopphold
-                </Heading>
-                {opprinnelig && (
-                  <BodyShort size="small">
-                    Vedtatt: {landnavn(opprinnelig.opphold.land)},{' '}
-                    {visPeriode(tilPeriodeFraBackend(opprinnelig.opphold))}
-                  </BodyShort>
-                )}
-              </VStack>
+              <HStack gap="space-8">
+                <PencilFillIcon fontSize={'1.5rem'} aria-hidden />
+                <VStack gap="space-4">
+                  <Heading level="3" size="xsmall">
+                    Endre tidligere opphold
+                  </Heading>
+                  {opprinnelig && (
+                    <BodyShort size="small">
+                      Tidligere vedtak: {landnavn(opprinnelig.opphold.land)}{' '}
+                      {visPeriode(tilPeriodeFraBackend(opprinnelig.opphold))},{' '}
+                      {opprinnelig.godkjent ? 'innvilget' : 'avslag'}
+                    </BodyShort>
+                  )}
+                </VStack>
+              </HStack>
+              {!slettes && (
+                <>
+                  <ComboboxWrapper
+                    name={`endringer.${index}.land`}
+                    control={control}
+                    label="I hvilket land søker bruker om opphold?"
+                    options={alleLandUtenNorge}
+                    rules={{ validate: (value) => (beholdes() && !value ? 'Du må velge et land' : undefined) }}
+                    readOnly={readOnly}
+                  />
+                  <OppholdPeriode
+                    control={control}
+                    rad={`endringer.${index}`}
+                    readOnly={readOnly}
+                    validerFom={(value) => (beholdes() ? validerDato(value) : undefined)}
+                    validerTom={(value) => {
+                      if (!beholdes()) return undefined;
+                      const feil = validerDato(value);
+                      if (feil) return feil;
+
+                      if (!tilPeriode({ fom: getValues(`endringer.${index}.fom`), tom: value })) {
+                        return 'Til og med-dato kan ikke være før fra og med-dato';
+                      }
+
+                      const overlapp = finnOverlapp(index);
+                      if (overlapp) {
+                        return `Oppholdet overlapper med et annet opphold (${visPeriode(overlapp)})`;
+                      }
+                    }}
+                  />
+                  {periode && (
+                    <BodyShort size="small" weight={'semibold'}>
+                      Oppholdets lengde: {antallDager(periode)} dager
+                    </BodyShort>
+                  )}
+                  <RadioGroupWrapper
+                    name={`endringer.${index}.resultat`}
+                    control={control}
+                    label="Får brukeren AAP under oppholdet i utlandet?"
+                    size="small"
+                    horisontal
+                    readOnly={readOnly}
+                  >
+                    <Radio value="GODKJENT">Ja</Radio>
+                    <Radio value="UNDERKJENT">Nei</Radio>
+                  </RadioGroupWrapper>
+                </>
+              )}
+              <Box borderWidth="0 0 1 0" borderColor="neutral-subtleA" />
               <Controller
                 name={`endringer.${index}.slett`}
                 control={control}
@@ -118,59 +172,6 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
                   </Checkbox>
                 )}
               />
-              {!slettes && (
-                <>
-                  <ComboboxWrapper
-                    name={`endringer.${index}.land`}
-                    control={control}
-                    label="Land"
-                    options={alleLandUtenNorge}
-                    rules={{ validate: (value) => (beholdes() && !value ? 'Du må velge et land' : undefined) }}
-                    readOnly={readOnly}
-                  />
-                  <HStack gap="space-16" align="start">
-                    <DateInputWrapper
-                      name={`endringer.${index}.fom`}
-                      control={control}
-                      label="Fra og med"
-                      rules={{ validate: (value) => (beholdes() ? validerDato(value as string) : undefined) }}
-                      readOnly={readOnly}
-                    />
-                    <DateInputWrapper
-                      name={`endringer.${index}.tom`}
-                      control={control}
-                      label="Til og med"
-                      rules={{
-                        validate: (value) => {
-                          if (!beholdes()) return undefined;
-                          const feil = validerDato(value as string);
-                          if (feil) return feil;
-                          if (!tilPeriode({ fom: getValues(`endringer.${index}.fom`), tom: value as string })) {
-                            return 'Til og med-dato kan ikke være før fra og med-dato';
-                          }
-                          const overlapp = finnOverlapp(index);
-                          if (overlapp) {
-                            return `Oppholdet overlapper med et annet opphold (${visPeriode(overlapp)})`;
-                          }
-                        },
-                      }}
-                      readOnly={readOnly}
-                    />
-                  </HStack>
-                  {periode && <BodyShort size="small">Oppholdets lengde: {antallDager(periode)} dager</BodyShort>}
-                  <RadioGroupWrapper
-                    name={`endringer.${index}.resultat`}
-                    control={control}
-                    label="Er oppholdet godkjent?"
-                    size="small"
-                    horisontal
-                    readOnly={readOnly}
-                  >
-                    <Radio value="GODKJENT">Godkjent</Radio>
-                    <Radio value="UNDERKJENT">Ikke godkjent</Radio>
-                  </RadioGroupWrapper>
-                </>
-              )}
             </VStack>
           </Box>
         );
