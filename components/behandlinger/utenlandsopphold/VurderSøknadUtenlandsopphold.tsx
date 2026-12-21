@@ -105,7 +105,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const [skjemaTilBekreftelse, setSkjemaTilBekreftelse] = useState<SøknadUtenlandsoppholdForm>();
 
-  const knappTekst = utledKnappTekst(endringer, utfall);
+  const knappTekst = utledKnappTekst(endringer, endre ? undefined : utfall);
 
   const handleSubmit = (event: SubmitEvent) => {
     form.handleSubmit((data) => setSkjemaTilBekreftelse(data))(event);
@@ -133,19 +133,17 @@ export const VurderSøknadUtenlandsopphold = ({
     );
   };
 
+  const alleEndringerSlettet = endringer.length > 0 && beholdteEndringer.length === 0;
+
   const begrunnelse = (
     <TextAreaWrapper
       name="begrunnelse"
       control={form.control}
       label={
-        utfall === 'SKAL_IKKE_VURDERES' || endringer.every((endring) => endring.slett)
-          ? 'Skriv en begrunnelse'
-          : 'Individuell begrunnelse'
+        utfall === 'SKAL_IKKE_VURDERES' || alleEndringerSlettet ? 'Skriv en begrunnelse' : 'Individuell begrunnelse'
       }
       description={
-        utfall === 'SKAL_IKKE_VURDERES' || endringer.every((endring) => endring.slett)
-          ? undefined
-          : 'Skriv en begrunnelse til brevet'
+        utfall === 'SKAL_IKKE_VURDERES' || alleEndringerSlettet ? undefined : 'Skriv en begrunnelse til brevet'
       }
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
@@ -254,7 +252,7 @@ export const VurderSøknadUtenlandsopphold = ({
                   <UtenlandsoppholdListe
                     form={form}
                     liste="godkjente"
-                    vedtattePerioder={vedtattePerioder}
+                    vedtattePerioder={vedtatteGodkjentePerioder}
                     readOnly={formReadOnly}
                   />
                 )}
@@ -290,7 +288,7 @@ export const VurderSøknadUtenlandsopphold = ({
               <Dialog.Title>{knappTekst}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
-              <BodyShort>{utledDialogtekst(knappTekst, endringer, utfall)}</BodyShort>
+              <BodyShort>{utledDialogtekst(knappTekst, endringer, endre ? undefined : utfall)}</BodyShort>
             </Dialog.Body>
             <Dialog.Footer>
               <Button type="button" variant="secondary" onClick={() => setSkjemaTilBekreftelse(undefined)}>

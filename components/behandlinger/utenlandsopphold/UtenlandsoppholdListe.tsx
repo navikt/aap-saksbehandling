@@ -46,12 +46,14 @@ export const UtenlandsoppholdListe = ({ form, liste, vedtattePerioder, readOnly 
   const { fields, append, remove } = useFieldArray({ control, name: liste });
   const { tittel, tomListe, leggTil } = tekster[liste];
 
+  /** Et godkjent opphold kan overlappe med et tidligere ikke godkjent opphold og visa versa. To godkjent opphold kan ikke overlappe. */
   const finnOverlapp = (index: number): Periode | undefined => {
+    if (liste === 'underkjente') return undefined;
     const denne = tilPeriode(getValues(`${liste}.${index}`));
     if (!denne) return undefined;
     const aktive = aktiveOpphold(getValues());
-    const andreNye = (Object.keys(aktive) as Oppholdsliste[])
-      .flatMap((navn) => aktive[navn].filter((_, i) => !(navn === liste && i === index)))
+    const andreNye = aktive[liste]
+      .filter((_, i) => i !== index)
       .map(tilPeriode)
       .filter((periode) => periode !== undefined);
     return [...vedtattePerioder, ...andreNye].find((annen) => overlapper(denne, annen));

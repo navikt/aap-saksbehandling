@@ -54,18 +54,21 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
         : []
     );
   };
-
   /** Sjekker mot vedtatte opphold som ikke endres, og mot de andre endringene som ikke slettes. */
+  /** Et godkjent opphold kan overlappe med et tidligere ikke godkjent opphold og visa versa. To godkjent opphold kan ikke overlappe. */
   const finnOverlapp = (index: number): Periode | undefined => {
     const denne = tilPeriode(getValues(`endringer.${index}`));
     if (!denne) return undefined;
     const alle = getValues('endringer');
     const valgteFom = alle.map((endring) => endring.opprinneligFom);
+
+    if (getValues(`endringer.${index}.resultat`) !== 'GODKJENT') return undefined;
+
     const uendrede = vedtatte
-      .filter(({ opphold }) => !valgteFom.includes(opphold.fom))
+      .filter(({ opphold, godkjent }) => godkjent && !valgteFom.includes(opphold.fom))
       .map(({ opphold }) => tilPeriodeFraBackend(opphold));
     const andreEndringer = alle
-      .filter((endring, i) => i !== index && !endring.slett)
+      .filter((endring, i) => i !== index && !endring.slett && endring.resultat === 'GODKJENT')
       .map(tilPeriode)
       .filter((periode) => periode !== undefined);
     return [...uendrede, ...andreEndringer].find((annen) => overlapper(denne, annen));
@@ -125,21 +128,21 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
                     <DateInputWrapper
                       name={`endringer.${index}.fom`}
                       control={control}
-                      label="Fra og med"
+                      label="Fra og med dato"
                       rules={{ validate: (value) => (beholdes() ? validerDato(value as string) : undefined) }}
                       readOnly={readOnly}
                     />
                     <DateInputWrapper
                       name={`endringer.${index}.tom`}
                       control={control}
-                      label="Til og med"
+                      label="Til og med dato"
                       rules={{
                         validate: (value) => {
                           if (!beholdes()) return undefined;
                           const feil = validerDato(value as string);
                           if (feil) return feil;
                           if (!tilPeriode({ fom: getValues(`endringer.${index}.fom`), tom: value as string })) {
-                            return 'Til og med-dato kan ikke være før fra og med-dato';
+                            return 'Til og med dato kan ikke være før fra og med dato';
                           }
                           const overlapp = finnOverlapp(index);
                           if (overlapp) {
