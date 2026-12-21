@@ -53,7 +53,7 @@ export const Oppsummering = ({ vurderinger, erKvalitetssikrer }: Props) => {
               <Label size={'small'}>Grunner</Label>
               {vurdering.grunner.map((grunn, index) => (
                 <BodyShort key={index} size={'small'}>
-                  {grunn.årsak !== 'ANNET' ? mapGrunnTilString(grunn.årsak) : grunn.årsakFritekst}
+                  {mapGrunnTilString(grunn.årsak)}
                 </BodyShort>
               ))}
             </div>

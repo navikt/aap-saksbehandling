@@ -77,6 +77,7 @@ const Layout = async (props: LayoutProps) => {
             typeBehandling={flytResponse.data.visning.typeBehandling}
             journalpostInfo={journalpostInfo.data}
             påVent={flytResponse.data.visning.visVentekort}
+            erAvsluttet={behandling.data.status === 'AVSLUTTET'}
             oppgaveVisningsinfo={oppgaveVisningsinfo.data}
           />
           <StegGruppeIndikatorAksel
@@ -97,7 +98,10 @@ const Layout = async (props: LayoutProps) => {
                 <FlytProsesseringAlert flytProsessering={flytResponse.data.prosessering} />
               )}
               {flytResponse.data.visning.visVentekort && (
-                <BehandlingPVentMedDataFetching behandlingsreferanse={params.behandlingsreferanse} />
+                <BehandlingPVentMedDataFetching
+                  behandlingsreferanse={params.behandlingsreferanse}
+                  flyt={flytResponse.data}
+                />
               )}
               {children}
             </VStack>

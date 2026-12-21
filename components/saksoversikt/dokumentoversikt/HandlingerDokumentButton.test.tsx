@@ -1,7 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { FeatureFlagProvider } from 'context/UnleashContext';
-import { mockedFlags } from 'lib/services/unleash/unleashToggles';
 import { DokumentInfo, Journalpost, Journalposttype, Journalstatus, Variantformat } from 'lib/types/journalpost';
 import { SaksInfo } from 'lib/types/types';
 import { describe, expect, it } from 'vitest';
@@ -26,13 +24,7 @@ const dokument: DokumentInfo = {
   ],
 };
 
-const vedlegg: DokumentInfo = {
-  ...dokument,
-  dokumentInfoId: 'dokument-2',
-  tittel: 'Vedlegg',
-};
-
-function renderHandlinger(dokumenter: DokumentInfo[], seOriginalDokumentVariant = true) {
+function renderHandlinger(dokumenter: DokumentInfo[]) {
   const journalpost: Journalpost = {
     journalpostId: 'journalpost-1',
     journalposttype: Journalposttype.I,
@@ -41,21 +33,29 @@ function renderHandlinger(dokumenter: DokumentInfo[], seOriginalDokumentVariant 
     dokumenter,
   };
 
-  render(
-    <FeatureFlagProvider flags={{ ...mockedFlags, SeOriginalDokumentVariant: seOriginalDokumentVariant }}>
-      <HandlingerDokumentButton sak={sak} journalpost={journalpost} />
-    </FeatureFlagProvider>
-  );
+  render(<HandlingerDokumentButton sak={sak} journalpost={journalpost} />);
 
   return userEvent.setup();
 }
 
 describe('Original dokumentvariant', () => {
-  it.each([
-    { navn: 'ett dokument', dokumenter: [dokument] },
-    { navn: 'flere dokumenter', dokumenter: [dokument, vedlegg] },
-  ])('skjuler originalvalget når featureflagget er av og journalposten har $navn', async ({ dokumenter }) => {
-    const user = renderHandlinger(dokumenter, false);
+  it('lenker til originalvarianten når saksbehandler har tilgang', async () => {
+    const user = renderHandlinger([dokument]);
+
+    await user.click(screen.getByRole('button', { name: 'Saksmeny' }));
+
+    const originalvalg = screen.getByRole('menuitem', { name: 'Original' });
+    expect(originalvalg).toHaveAttribute('href', '/saksbehandling/api/dokumenter/journalpost-1/dokument-1/ORIGINAL');
+    expect(originalvalg).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('skjuler originalvalget når journalposten ikke har en originalvariant', async () => {
+    const user = renderHandlinger([
+      {
+        ...dokument,
+        dokumentvarianter: [{ variantformat: Variantformat.ARKIV, saksbehandlerHarTilgang: true }],
+      },
+    ]);
 
     await user.click(screen.getByRole('button', { name: 'Saksmeny' }));
 

@@ -2,7 +2,6 @@
 
 import { MenuElipsisVerticalIcon } from '@navikt/aksel-icons';
 import { ActionMenu, Button } from '@navikt/ds-react';
-import { useFeatureFlag } from 'context/UnleashContext';
 import { Journalpost } from 'lib/types/journalpost';
 import { SaksInfo } from 'lib/types/types';
 import { erFerdigstilt } from 'lib/utils/journalpost';
@@ -12,7 +11,6 @@ import { FeilregistrerJournalpostModal } from 'components/saksoversikt/dokumento
 import { KnyttTilSakModal } from 'components/saksoversikt/dokumentoversikt/KnyttTilSakModal';
 
 export const HandlingerDokumentButton = ({ sak, journalpost }: { sak: SaksInfo; journalpost: Journalpost }) => {
-  const visOriginalDokumentVariant = useFeatureFlag('SeOriginalDokumentVariant');
   const [knyttTilSakOpen, setKnyttTilSakOpen] = useState(false);
   const [feilregistrerOpen, setFeilregistrerOpen] = useState(false);
 
@@ -56,7 +54,7 @@ export const HandlingerDokumentButton = ({ sak, journalpost }: { sak: SaksInfo; 
                 )}
               </>
             )}
-            {visOriginalDokumentVariant && originalDokument && (
+            {originalDokument && (
               <ActionMenu.Item
                 key={originalDokument.dokumentInfoId}
                 as="a"
