@@ -9,10 +9,13 @@ import { Controller, useFieldArray, UseFormReturn } from 'react-hook-form';
 
 import {
   antallDager,
+  erSammeOpphold,
+  erValgt,
   overlapper,
   Periode,
   SøknadUtenlandsoppholdForm,
   tilEndring,
+  tilOppholdId,
   tilPeriode,
   tilPeriodeFraBackend,
   validerEndringer,
@@ -37,20 +40,22 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
     rules: { validate: (_, verdier) => validerEndringer(verdier) },
   });
   const endringer = watch('endringer') ?? [];
-  const valgte = endringer.map((endring) => endring.opprinneligFom);
+  const valgte = endringer.map((endring) => endring.opprinnelig);
 
   const velg = (rad: VedtattOpphold, valgt: boolean) => {
     if (valgt) {
       append(tilEndring(rad));
     } else {
-      remove(valgte.indexOf(rad.opphold.fom));
+      remove(valgte.findIndex((valgt) => erSammeOpphold(valgt, tilOppholdId(rad))));
     }
   };
   const velgAlle = (valgt: boolean) => {
     const eksisterende = getValues('endringer') ?? [];
     replace(
       valgt
-        ? vedtatte.map((rad) => eksisterende.find((e) => e.opprinneligFom === rad.opphold.fom) ?? tilEndring(rad))
+        ? vedtatte.map(
+            (rad) => eksisterende.find((e) => erSammeOpphold(e.opprinnelig, tilOppholdId(rad))) ?? tilEndring(rad)
+          )
         : []
     );
   };
@@ -60,12 +65,12 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
     const denne = tilPeriode(getValues(`endringer.${index}`));
     if (!denne) return undefined;
     const alle = getValues('endringer');
-    const valgteFom = alle.map((endring) => endring.opprinneligFom);
+    const valgte = alle.map((endring) => endring.opprinnelig);
 
     if (getValues(`endringer.${index}.resultat`) !== 'GODKJENT') return undefined;
 
     const uendrede = vedtatte
-      .filter(({ opphold, godkjent }) => godkjent && !valgteFom.includes(opphold.fom))
+      .filter((rad) => rad.godkjent && !erValgt(rad, valgte))
       .map(({ opphold }) => tilPeriodeFraBackend(opphold));
     const andreEndringer = alle
       .filter((endring, i) => i !== index && !endring.slett && endring.resultat === 'GODKJENT')
@@ -83,7 +88,7 @@ export const EndreVedtatteUtenlandsopphold = ({ form, vedtatte, readOnly }: Prop
       </VStack>
 
       {fields.map((field, index) => {
-        const opprinnelig = vedtatte.find(({ opphold }) => opphold.fom === field.opprinneligFom);
+        const opprinnelig = vedtatte.find((rad) => erSammeOpphold(tilOppholdId(rad), field.opprinnelig));
         const slettes = endringer[index]?.slett ?? false;
         const periode = tilPeriode({ fom: watch(`endringer.${index}.fom`), tom: watch(`endringer.${index}.tom`) });
         const beholdes = () => !getValues(`endringer.${index}.slett`);

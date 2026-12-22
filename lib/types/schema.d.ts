@@ -7975,6 +7975,20 @@ export interface components {
       handling: 'AVBRYT' | 'FERDIGSTILL';
       mottakere: components['schemas']['no.nav.aap.brev.kontrakt.MottakerDto'][];
     };
+    'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SlettetUtenlandsoppholdDto': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      godkjent: boolean;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
+    };
     'no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SykdomsvurderingForBrevLøsning': {
       /**
        * @description discriminator enum property added by openapi-typescript
@@ -7992,7 +8006,7 @@ export interface components {
       behovstype: '4401';
       nyeGodkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
       nyeUnderkjente: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.UtenlandsoppholdDto'][];
-      slettede: string[];
+      slettede: components['schemas']['no.nav.aap.behandlingsflyt.behandling.avklaringsbehov.løsning.SlettetUtenlandsoppholdDto'][];
       /** @enum {string} */
       utfall: 'DELVIS_GODKJENT' | 'ENDRET' | 'GODKJENT' | 'SKAL_IKKE_VURDERES' | 'UNDERKJENT';
     };
@@ -11606,16 +11620,6 @@ export interface components {
        */
       type: 'FritakMeldepliktInnhold';
     };
-    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
-      begrunnelse: string;
-      /** @enum {string} */
-      status: 'RIMELIG_GRUNN' | 'IKKE_MELDT_SEG' | 'HAR_MELDT_SEG';
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: 'MeldepliktOverstyringInnhold';
-    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
       /**
        * Format: date
@@ -11657,10 +11661,10 @@ export interface components {
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallGrunnlagInnhold': {
       /** Format: int32 */
       alder: number;
-      inntektSisteÅrGverdi: number;
-      inntektSisteÅrOver1G: boolean;
       inntektSiste3ÅrGverdi: number;
       inntektSiste3ÅrOver3G: boolean;
+      inntektSisteÅrGverdi: number;
+      inntektSisteÅrOver1G: boolean;
       under62ÅrVedSøknadstidspunkt: boolean;
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
@@ -11928,6 +11932,16 @@ export interface components {
        * @enum {string}
        */
       type: 'ManuellInntektInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      status: 'HAR_MELDT_SEG' | 'IKKE_MELDT_SEG' | 'RIMELIG_GRUNN';
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'MeldepliktOverstyringInnhold';
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold': {
       begrunnelse: string;
