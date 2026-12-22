@@ -9,6 +9,7 @@ import {
   VedtattOpphold,
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
+import { TableStyled } from 'components/tablestyled/TableStyled';
 
 export const landnavn = (land: string) => getLandNavn(land)?.label ?? land;
 
@@ -27,7 +28,7 @@ export const VedtatteUtenlandsopphold = ({ rader, valg }: Props) => {
   const antallValgte = valg ? rader.filter((rad) => valg.valgte.includes(rad.opphold.fom)).length : 0;
 
   return (
-    <Table size="small">
+    <TableStyled size="small">
       <Table.Header>
         <Table.Row>
           {valg && (
@@ -75,14 +76,14 @@ export const VedtatteUtenlandsopphold = ({ rader, valg }: Props) => {
               <Table.DataCell>{visPeriode(periode)}</Table.DataCell>
               <Table.DataCell>{antallDager(periode)} dager</Table.DataCell>
               <Table.DataCell>
-                <Tag size="xsmall" variant="moderate" data-color={godkjent ? 'success' : 'danger'}>
-                  {godkjent ? 'Godkjent' : 'Ikke godkjent'}
+                <Tag size="small" variant="outline" data-color={godkjent ? 'success' : 'danger'}>
+                  {godkjent ? 'Innvilget' : 'Avslag'}
                 </Tag>
               </Table.DataCell>
             </Table.Row>
           );
         })}
       </Table.Body>
-    </Table>
+    </TableStyled>
   );
 };
