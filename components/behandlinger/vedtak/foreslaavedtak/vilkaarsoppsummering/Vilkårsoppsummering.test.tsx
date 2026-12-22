@@ -1198,6 +1198,114 @@ describe('Vilkårsoppsummering', () => {
     }
   );
 
+  it('viser spørsmål og svar for formkrav og klagevurdering', async () => {
+    const user = userEvent.setup();
+    const vurdering = { vurdertIDenneBehandlingen: true, tidligereVurderinger: [] };
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          avklaringsbehov: [
+            {
+              avklaringsbehovKode: '6000',
+              vurderinger: [
+                {
+                  ...vurdering,
+                  innhold: {
+                    type: 'FormkravInnhold',
+                    begrunnelse: 'Formkravene er oppfylt.',
+                    erBrukerPart: true,
+                    erKonkret: true,
+                    erFristOverholdt: false,
+                    likevelBehandles: true,
+                    erSignert: true,
+                  },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '6002',
+              vurderinger: [
+                {
+                  ...vurdering,
+                  innhold: {
+                    type: 'KlagevurderingKontorInnhold',
+                    begrunnelse: 'Klagen tas til følge.',
+                    notat: 'Se vedlagt notat.',
+                    innstilling: 'DELVIS_OMGJØR',
+                    vilkårSomOmgjøres: ['FOLKETRYGDLOVEN_11_5'],
+                    vilkårSomOpprettholdes: ['FOLKETRYGDLOVEN_11_6'],
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Er klagefristen overholdt?')).toBeVisible();
+    expect(screen.getByText('Skal klagen likevel behandles?')).toBeVisible();
+    expect(screen.getByText('Formkravene er oppfylt.')).toBeVisible();
+    expect(screen.getByText('Delvis omgjøring')).toBeVisible();
+    expect(screen.getByText('Vilkår som omgjøres')).toBeVisible();
+    expect(screen.getByText('Vilkår som opprettholdes')).toBeVisible();
+    expect(screen.getByText('Se vedlagt notat.')).toBeVisible();
+  });
+
+  it('viser spørsmål og svar for aktivitetsplikt § 11-7 og § 11-9', async () => {
+    const user = userEvent.setup();
+    const periode = { fom: '2025-01-01', vurdertIDenneBehandlingen: true, tidligereVurderinger: [] };
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          avklaringsbehov: [
+            {
+              avklaringsbehovKode: '4101',
+              vurderinger: [
+                {
+                  ...periode,
+                  innhold: {
+                    type: 'Aktivitetsplikt11_7Innhold',
+                    begrunnelse: 'Brukeren har ikke levert dokumentasjon.',
+                    erOppfylt: false,
+                    skalIgnorereVarselFrist: false,
+                    utfall: 'STANS',
+                  },
+                },
+              ],
+            },
+            {
+              avklaringsbehovKode: '4201',
+              vurderinger: [
+                {
+                  ...periode,
+                  innhold: {
+                    type: 'Aktivitetsplikt11_9Innhold',
+                    begrunnelse: 'Ikke møtt uten grunn.',
+                    brudd: 'IKKE_MØTT_TIL_MØTE',
+                    dato: '2025-02-03',
+                    grunn: 'IKKE_RIMELIG_GRUNN',
+                  },
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    await åpnePerioder(user);
+
+    expect(screen.getByText('Oppfyller brukeren aktivitetsplikten sin etter § 11-7?')).toBeVisible();
+    expect(screen.getByText('Stans')).toBeVisible();
+    expect(screen.getByText('Brukeren har ikke levert dokumentasjon.')).toBeVisible();
+    expect(screen.getByText('Ikke møtt til møte med Nav')).toBeVisible();
+    expect(screen.getByText('03.02.2025')).toBeVisible();
+    expect(screen.getByText('Uten rimelig grunn')).toBeVisible();
+  });
+
   it('kaster feil dersom en ukjent behovskode mottas', () => {
     const ukjentKode = '88888' as VilkårsoppsummeringType['avklaringsbehov'][number]['avklaringsbehovKode'];
 
