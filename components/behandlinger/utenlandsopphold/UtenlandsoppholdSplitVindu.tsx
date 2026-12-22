@@ -72,7 +72,7 @@ const UtenlandsoppholdDokumenter = ({ journalpostIder, erUtvidet, settErUtvidet 
     <VStack gap="space-8">
       {journalpostIder.length > 1 && (
         <Select
-          label="Søknad om utenlandsopphold"
+          label="Søknad om opphold i utlandet"
           size="small"
           value={aktivId}
           onChange={(e) => settValgtJournalpostId(e.target.value)}

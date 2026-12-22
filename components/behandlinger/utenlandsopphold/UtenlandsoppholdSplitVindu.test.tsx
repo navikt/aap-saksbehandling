@@ -53,7 +53,7 @@ describe('UtenlandsoppholdSplitVindu', () => {
     expect(screen.getByText('Vurdering')).toBeVisible();
     expect(await screen.findByRole('tab', { name: 'Andre søknad (dokument)' })).toBeVisible();
     expect(screen.queryByRole('tab', { name: 'Første søknad (dokument)' })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Søknad om utenlandsopphold')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Søknad om opphold i utlandet')).not.toBeInTheDocument();
     await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(22, 'd22'));
   });
 
@@ -62,7 +62,7 @@ describe('UtenlandsoppholdSplitVindu', () => {
     visning(null, ['11', '22']);
 
     await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(11, 'd11'));
-    await userEvent.selectOptions(screen.getByLabelText('Søknad om utenlandsopphold'), '22');
+    await userEvent.selectOptions(screen.getByLabelText('Søknad om opphold i utlandet'), '22');
 
     await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(22, 'd22'));
     expect(await screen.findByRole('tab', { name: 'Andre søknad (dokument)' })).toBeVisible();

@@ -239,7 +239,7 @@ export const SaksinfoBanner = ({
 function mapTypeTilTekst(type: DetaljertBehandling['type']): string {
   switch (type) {
     case 'Utenlandsopphold':
-      return 'Søknad om utenlandsopphold';
+      return 'Søknad om opphold i utlandet';
     default:
       return type;
   }
