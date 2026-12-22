@@ -177,7 +177,7 @@ export const VurderSøknadUtenlandsopphold = ({
         <EksterneLenkerIVilkårskort steg={'VURDER_SØKNAD_UTENLANDSOPPHOLD'} />
 
         {vedtatte.length > 0 && (
-          <ExpansionCard size="small" aria-label="Tidligere opphold">
+          <ExpansionCard size="small" data-color={'brand-blue'} aria-label="Tidligere opphold">
             <ExpansionCard.Header>
               <ExpansionCard.Title size="small">Tidligere opphold</ExpansionCard.Title>
             </ExpansionCard.Header>
