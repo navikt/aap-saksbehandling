@@ -45,6 +45,8 @@ export function behovstypeTilVilkårskortLink(behovstype: VilkårskortBehovstype
       return 'ET_ANNET_STED';
     case Behovstype.AVKLAR_HELSEINSTITUSJON:
       return 'ET_ANNET_STED';
+    case Behovstype.VURDER_FORMKRAV:
+      return 'FORMKRAV';
     case Behovstype.VURDER_KLAGE_KONTOR:
       return 'KLAGEBEHANDLING_KONTOR';
     case Behovstype.VURDER_KLAGE_NAY:
@@ -75,6 +77,8 @@ export function behovstypeTilVilkårskortLink(behovstype: VilkårskortBehovstype
       return 'UNDERVEIS';
     case Behovstype.VURDER_BRUDD_11_7_KODE:
       return 'AKTIVITETSPLIKT_11_7';
+    case Behovstype.VURDER_BRUDD_11_9_KODE:
+      return 'AKTIVITETSPLIKT_11_9';
     case Behovstype.OPPHOLDSKRAV_KODE:
       return 'OPPHOLDSKRAV';
     case Behovstype.AVKLAR_STUDENT_KODE:

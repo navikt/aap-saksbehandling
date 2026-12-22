@@ -51,7 +51,8 @@ interface Props {
 export const OppgaveKolonne = async ({ behandlingsreferanse, aktivGruppe, className, flyt }: Props) => {
   const skalViseBeslutterIVedtak =
     skalBrukeNyBeslutter(unleashService.isEnabled('NyBeslutterKomponent'), flyt.visning.typeBehandling) &&
-    aktivGruppe === 'FATTE_VEDTAK';
+    aktivGruppe === 'FATTE_VEDTAK' &&
+    flyt.aktivtSteg === 'FATTE_VEDTAK';
 
   return (
     <section className={className}>

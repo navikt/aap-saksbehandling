@@ -225,9 +225,9 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     render(<VurderSøknadUtenlandsopphold grunnlag={manuellMedVedtattOpphold} behandlingVersjon={0} readOnly={false} />);
 
     await endreVedtattOpphold();
-    await user.click(screen.getByRole('checkbox', { name: 'Slett oppholdet' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Slett oppholdet (bruker får ikke brev)' }));
     expect(screen.queryByRole('textbox', { name: 'Til og med dato' })).not.toBeInTheDocument();
-    await user.type(screen.getByRole('textbox', { name: 'Individuell begrunnelse' }), 'Reiste ikke');
+    await user.type(screen.getByRole('textbox', { name: 'Skriv en begrunnelse' }), 'Reiste ikke');
     await send();
 
     expect(capturedRequest).toMatchObject({

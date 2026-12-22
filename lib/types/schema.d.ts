@@ -9920,6 +9920,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -10565,6 +10566,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -10651,6 +10653,7 @@ export interface components {
             | 'FRITAK_MELDEPLIKT'
             | 'G_REGULERING'
             | 'HELHETLIG_VURDERING'
+            | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
             | 'INSTITUSJONSOPPHOLD'
             | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
             | 'INSTITUSJONSOPPHOLD_SONING'
@@ -11230,6 +11233,35 @@ export interface components {
         | 'ORDINÆRKVOTE_BRUKT_OPP'
       )[];
     };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Aktivitetsplikt11_7Innhold': {
+      begrunnelse: string;
+      erOppfylt: boolean;
+      skalIgnorereVarselFrist: boolean;
+      /** @enum {string|null} */
+      utfall?: 'OPPHØR' | 'STANS' | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'Aktivitetsplikt11_7Innhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Aktivitetsplikt11_9Innhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      brudd: 'IKKE_MØTT_TIL_BEHANDLING' | 'IKKE_MØTT_TIL_MØTE' | 'IKKE_MØTT_TIL_TILTAK' | 'IKKE_SENDT_DOKUMENTASJON';
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      dato: string;
+      /** @enum {string} */
+      grunn: 'IKKE_RIMELIG_GRUNN' | 'RIMELIG_GRUNN';
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'Aktivitetsplikt11_9Innhold';
+    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserInnhold': {
       begrunnelse: string;
       perioder: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserPeriodeInnhold'][];
@@ -11541,6 +11573,19 @@ export interface components {
        */
       type: 'EtableringEgenVirksomhetInnhold';
     };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.FormkravInnhold': {
+      begrunnelse: string;
+      erBrukerPart: boolean;
+      erFristOverholdt: boolean;
+      erKonkret: boolean;
+      erSignert: boolean;
+      likevelBehandles?: boolean | null;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'FormkravInnhold';
+    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ForutgåendeMedlemskapInnhold': {
       begrunnelse: string;
       harForutgåendeMedlemskap: boolean;
@@ -11627,6 +11672,204 @@ export interface components {
        * @enum {string}
        */
       type: 'InntektsbortfallInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.KlagevurderingKontorInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      innstilling: 'DELVIS_OMGJØR' | 'OMGJØR' | 'OPPRETTHOLD';
+      notat?: string | null;
+      vilkårSomOmgjøres: (
+        | 'ANDRE_TRYGDEAVTALER'
+        | 'EOES_883_2004'
+        | 'FOLKETRYGDLOVEN_11_10_FRITAK'
+        | 'FOLKETRYGDLOVEN_11_10_MELDEPLIKT'
+        | 'FOLKETRYGDLOVEN_11_12'
+        | 'FOLKETRYGDLOVEN_11_13'
+        | 'FOLKETRYGDLOVEN_11_14'
+        | 'FOLKETRYGDLOVEN_11_15'
+        | 'FOLKETRYGDLOVEN_11_17'
+        | 'FOLKETRYGDLOVEN_11_18'
+        | 'FOLKETRYGDLOVEN_11_19'
+        | 'FOLKETRYGDLOVEN_11_2'
+        | 'FOLKETRYGDLOVEN_11_20'
+        | 'FOLKETRYGDLOVEN_11_22'
+        | 'FOLKETRYGDLOVEN_11_23_OVERGNG_ARB'
+        | 'FOLKETRYGDLOVEN_11_23_UUTNYTTET_ARB_EVNE'
+        | 'FOLKETRYGDLOVEN_11_24'
+        | 'FOLKETRYGDLOVEN_11_25'
+        | 'FOLKETRYGDLOVEN_11_26'
+        | 'FOLKETRYGDLOVEN_11_27'
+        | 'FOLKETRYGDLOVEN_11_28'
+        | 'FOLKETRYGDLOVEN_11_29_SYKESTIPEND'
+        | 'FOLKETRYGDLOVEN_11_3'
+        | 'FOLKETRYGDLOVEN_11_31'
+        | 'FOLKETRYGDLOVEN_11_4'
+        | 'FOLKETRYGDLOVEN_11_4_INNTEKTSBORTFALL'
+        | 'FOLKETRYGDLOVEN_11_5'
+        | 'FOLKETRYGDLOVEN_11_6'
+        | 'FOLKETRYGDLOVEN_11_7'
+        | 'FOLKETRYGDLOVEN_11_8'
+        | 'FOLKETRYGDLOVEN_11_9'
+        | 'FOLKETRYGDLOVEN_21_12'
+        | 'FOLKETRYGDLOVEN_21_3'
+        | 'FOLKETRYGDLOVEN_21_7'
+        | 'FOLKETRYGDLOVEN_22_13'
+        | 'FOLKETRYGDLOVEN_22_14_FJERDE_LEDD'
+        | 'FOLKETRYGDLOVEN_22_15'
+        | 'FOLKETRYGDLOVEN_22_17'
+        | 'FOLKETRYGDLOVEN_22_7'
+        | 'FOLKETRYGDLOVEN_22_8'
+        | 'FOLKETRYGDLOVEN_KAPITTEL_2'
+        | 'FVL_31'
+      )[];
+      vilkårSomOpprettholdes: (
+        | 'ANDRE_TRYGDEAVTALER'
+        | 'EOES_883_2004'
+        | 'FOLKETRYGDLOVEN_11_10_FRITAK'
+        | 'FOLKETRYGDLOVEN_11_10_MELDEPLIKT'
+        | 'FOLKETRYGDLOVEN_11_12'
+        | 'FOLKETRYGDLOVEN_11_13'
+        | 'FOLKETRYGDLOVEN_11_14'
+        | 'FOLKETRYGDLOVEN_11_15'
+        | 'FOLKETRYGDLOVEN_11_17'
+        | 'FOLKETRYGDLOVEN_11_18'
+        | 'FOLKETRYGDLOVEN_11_19'
+        | 'FOLKETRYGDLOVEN_11_2'
+        | 'FOLKETRYGDLOVEN_11_20'
+        | 'FOLKETRYGDLOVEN_11_22'
+        | 'FOLKETRYGDLOVEN_11_23_OVERGNG_ARB'
+        | 'FOLKETRYGDLOVEN_11_23_UUTNYTTET_ARB_EVNE'
+        | 'FOLKETRYGDLOVEN_11_24'
+        | 'FOLKETRYGDLOVEN_11_25'
+        | 'FOLKETRYGDLOVEN_11_26'
+        | 'FOLKETRYGDLOVEN_11_27'
+        | 'FOLKETRYGDLOVEN_11_28'
+        | 'FOLKETRYGDLOVEN_11_29_SYKESTIPEND'
+        | 'FOLKETRYGDLOVEN_11_3'
+        | 'FOLKETRYGDLOVEN_11_31'
+        | 'FOLKETRYGDLOVEN_11_4'
+        | 'FOLKETRYGDLOVEN_11_4_INNTEKTSBORTFALL'
+        | 'FOLKETRYGDLOVEN_11_5'
+        | 'FOLKETRYGDLOVEN_11_6'
+        | 'FOLKETRYGDLOVEN_11_7'
+        | 'FOLKETRYGDLOVEN_11_8'
+        | 'FOLKETRYGDLOVEN_11_9'
+        | 'FOLKETRYGDLOVEN_21_12'
+        | 'FOLKETRYGDLOVEN_21_3'
+        | 'FOLKETRYGDLOVEN_21_7'
+        | 'FOLKETRYGDLOVEN_22_13'
+        | 'FOLKETRYGDLOVEN_22_14_FJERDE_LEDD'
+        | 'FOLKETRYGDLOVEN_22_15'
+        | 'FOLKETRYGDLOVEN_22_17'
+        | 'FOLKETRYGDLOVEN_22_7'
+        | 'FOLKETRYGDLOVEN_22_8'
+        | 'FOLKETRYGDLOVEN_KAPITTEL_2'
+        | 'FVL_31'
+      )[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'KlagevurderingKontorInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.KlagevurderingNayInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      innstilling: 'DELVIS_OMGJØR' | 'OMGJØR' | 'OPPRETTHOLD';
+      notat?: string | null;
+      vilkårSomOmgjøres: (
+        | 'ANDRE_TRYGDEAVTALER'
+        | 'EOES_883_2004'
+        | 'FOLKETRYGDLOVEN_11_10_FRITAK'
+        | 'FOLKETRYGDLOVEN_11_10_MELDEPLIKT'
+        | 'FOLKETRYGDLOVEN_11_12'
+        | 'FOLKETRYGDLOVEN_11_13'
+        | 'FOLKETRYGDLOVEN_11_14'
+        | 'FOLKETRYGDLOVEN_11_15'
+        | 'FOLKETRYGDLOVEN_11_17'
+        | 'FOLKETRYGDLOVEN_11_18'
+        | 'FOLKETRYGDLOVEN_11_19'
+        | 'FOLKETRYGDLOVEN_11_2'
+        | 'FOLKETRYGDLOVEN_11_20'
+        | 'FOLKETRYGDLOVEN_11_22'
+        | 'FOLKETRYGDLOVEN_11_23_OVERGNG_ARB'
+        | 'FOLKETRYGDLOVEN_11_23_UUTNYTTET_ARB_EVNE'
+        | 'FOLKETRYGDLOVEN_11_24'
+        | 'FOLKETRYGDLOVEN_11_25'
+        | 'FOLKETRYGDLOVEN_11_26'
+        | 'FOLKETRYGDLOVEN_11_27'
+        | 'FOLKETRYGDLOVEN_11_28'
+        | 'FOLKETRYGDLOVEN_11_29_SYKESTIPEND'
+        | 'FOLKETRYGDLOVEN_11_3'
+        | 'FOLKETRYGDLOVEN_11_31'
+        | 'FOLKETRYGDLOVEN_11_4'
+        | 'FOLKETRYGDLOVEN_11_4_INNTEKTSBORTFALL'
+        | 'FOLKETRYGDLOVEN_11_5'
+        | 'FOLKETRYGDLOVEN_11_6'
+        | 'FOLKETRYGDLOVEN_11_7'
+        | 'FOLKETRYGDLOVEN_11_8'
+        | 'FOLKETRYGDLOVEN_11_9'
+        | 'FOLKETRYGDLOVEN_21_12'
+        | 'FOLKETRYGDLOVEN_21_3'
+        | 'FOLKETRYGDLOVEN_21_7'
+        | 'FOLKETRYGDLOVEN_22_13'
+        | 'FOLKETRYGDLOVEN_22_14_FJERDE_LEDD'
+        | 'FOLKETRYGDLOVEN_22_15'
+        | 'FOLKETRYGDLOVEN_22_17'
+        | 'FOLKETRYGDLOVEN_22_7'
+        | 'FOLKETRYGDLOVEN_22_8'
+        | 'FOLKETRYGDLOVEN_KAPITTEL_2'
+        | 'FVL_31'
+      )[];
+      vilkårSomOpprettholdes: (
+        | 'ANDRE_TRYGDEAVTALER'
+        | 'EOES_883_2004'
+        | 'FOLKETRYGDLOVEN_11_10_FRITAK'
+        | 'FOLKETRYGDLOVEN_11_10_MELDEPLIKT'
+        | 'FOLKETRYGDLOVEN_11_12'
+        | 'FOLKETRYGDLOVEN_11_13'
+        | 'FOLKETRYGDLOVEN_11_14'
+        | 'FOLKETRYGDLOVEN_11_15'
+        | 'FOLKETRYGDLOVEN_11_17'
+        | 'FOLKETRYGDLOVEN_11_18'
+        | 'FOLKETRYGDLOVEN_11_19'
+        | 'FOLKETRYGDLOVEN_11_2'
+        | 'FOLKETRYGDLOVEN_11_20'
+        | 'FOLKETRYGDLOVEN_11_22'
+        | 'FOLKETRYGDLOVEN_11_23_OVERGNG_ARB'
+        | 'FOLKETRYGDLOVEN_11_23_UUTNYTTET_ARB_EVNE'
+        | 'FOLKETRYGDLOVEN_11_24'
+        | 'FOLKETRYGDLOVEN_11_25'
+        | 'FOLKETRYGDLOVEN_11_26'
+        | 'FOLKETRYGDLOVEN_11_27'
+        | 'FOLKETRYGDLOVEN_11_28'
+        | 'FOLKETRYGDLOVEN_11_29_SYKESTIPEND'
+        | 'FOLKETRYGDLOVEN_11_3'
+        | 'FOLKETRYGDLOVEN_11_31'
+        | 'FOLKETRYGDLOVEN_11_4'
+        | 'FOLKETRYGDLOVEN_11_4_INNTEKTSBORTFALL'
+        | 'FOLKETRYGDLOVEN_11_5'
+        | 'FOLKETRYGDLOVEN_11_6'
+        | 'FOLKETRYGDLOVEN_11_7'
+        | 'FOLKETRYGDLOVEN_11_8'
+        | 'FOLKETRYGDLOVEN_11_9'
+        | 'FOLKETRYGDLOVEN_21_12'
+        | 'FOLKETRYGDLOVEN_21_3'
+        | 'FOLKETRYGDLOVEN_21_7'
+        | 'FOLKETRYGDLOVEN_22_13'
+        | 'FOLKETRYGDLOVEN_22_14_FJERDE_LEDD'
+        | 'FOLKETRYGDLOVEN_22_15'
+        | 'FOLKETRYGDLOVEN_22_17'
+        | 'FOLKETRYGDLOVEN_22_7'
+        | 'FOLKETRYGDLOVEN_22_8'
+        | 'FOLKETRYGDLOVEN_KAPITTEL_2'
+        | 'FVL_31'
+      )[];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'KlagevurderingNayInnhold';
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.LovvalgMedlemskapInnhold': {
       lovvalgBegrunnelse: string;
@@ -12005,6 +12248,8 @@ export interface components {
       avklaringsbehov: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AvklaringsbehovVurderingerDto'][];
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VurderingInnhold':
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Aktivitetsplikt11_7Innhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.Aktivitetsplikt11_9Innhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.AndreStatligeYtelserInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsevneInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ArbeidsopptrappingInnhold']
@@ -12014,10 +12259,13 @@ export interface components {
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BeregningstidspunktInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.BistandInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.EtableringEgenVirksomhetInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.FormkravInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ForutgåendeMedlemskapInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.FritakMeldepliktInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.KlagevurderingKontorInnhold']
+      | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.KlagevurderingNayInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.LovvalgMedlemskapInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.ManuellInntektInnhold']
       | components['schemas']['no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold']
@@ -12431,6 +12679,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15481,6 +15730,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15584,6 +15834,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -15924,6 +16175,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16062,6 +16314,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16156,6 +16409,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16239,6 +16493,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16623,6 +16878,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16789,6 +17045,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
@@ -16890,6 +17147,7 @@ export interface components {
         | 'FRITAK_MELDEPLIKT'
         | 'G_REGULERING'
         | 'HELHETLIG_VURDERING'
+        | 'INNHENT_NYTT_INNTEKTSGRUNNLAG'
         | 'INSTITUSJONSOPPHOLD'
         | 'INSTITUSJONSOPPHOLD_HELSEINSTITUSJON'
         | 'INSTITUSJONSOPPHOLD_SONING'
