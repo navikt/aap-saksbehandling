@@ -23,17 +23,20 @@ export type Årsak = 'NYTT' | 'ENDRE';
 export type Resultat = 'GODKJENT' | 'UNDERKJENT';
 
 /**
- * Endring av ett vedtatt opphold. Sendes som sletting av `opprinneligFom` og, med mindre oppholdet slettes,
+ * Endring av ett vedtatt opphold. Sendes som sletting av `opprinnelig` og, med mindre oppholdet slettes,
  * et nytt opphold med feltene under.
  */
 export type EndringFelt = OppholdFelt & {
-  /** `fom` på backendformat for det vedtatte oppholdet som endres. */
-  opprinneligFom: string;
+  /** Identifiserer det vedtatte oppholdet som endres. */
+  opprinnelig: VedtattOppholdId;
   resultat: Resultat;
   slett: boolean;
 };
 
 export type VedtattOpphold = { opphold: UtenlandsoppholdResponse; godkjent: boolean };
+
+/** Et vedtatt opphold identifiseres av alle feltene, med datoer på backendformat. Flere opphold kan ha samme `fom`. */
+export type VedtattOppholdId = { godkjent: boolean; land: string; fom: string; tom: string };
 
 /**
  * `godkjente` og `underkjente` er nye opphold fra søknaden eller i en manuell behandling for nytt opphold.
@@ -52,7 +55,7 @@ export type Innsending = {
   utfall: SøknadOmUtenlandsoppholdUtfall;
   nyeGodkjente: UtenlandsoppholdDto[];
   nyeUnderkjente: UtenlandsoppholdDto[];
-  slettede: string[];
+  slettede: VedtattOppholdId[];
 };
 
 export type Periode = { fom: Date; tom: Date };
@@ -98,10 +101,23 @@ export function vedtatteOppholdSortert(
   ].sort((a, b) => a.opphold.fom.localeCompare(b.opphold.fom));
 }
 
-export function tilEndring({ opphold, godkjent }: VedtattOpphold): EndringFelt {
+export function tilOppholdId({ opphold, godkjent }: VedtattOpphold): VedtattOppholdId {
+  return { godkjent, land: opphold.land, fom: opphold.fom, tom: opphold.tom };
+}
+
+export function erSammeOpphold(a: VedtattOppholdId, b: VedtattOppholdId): boolean {
+  return a.godkjent === b.godkjent && a.land === b.land && a.fom === b.fom && a.tom === b.tom;
+}
+
+export function erValgt(rad: VedtattOpphold, valgte: VedtattOppholdId[]): boolean {
+  return valgte.some((valgt) => erSammeOpphold(valgt, tilOppholdId(rad)));
+}
+
+export function tilEndring(rad: VedtattOpphold): EndringFelt {
+  const { opphold, godkjent } = rad;
   return {
     ...tilFeltFraBackend(opphold),
-    opprinneligFom: opphold.fom,
+    opprinnelig: tilOppholdId(rad),
     resultat: godkjent ? 'GODKJENT' : 'UNDERKJENT',
     slett: false,
   };
@@ -138,7 +154,7 @@ export function tilInnsending(form: SøknadUtenlandsoppholdForm): Innsending {
       utfall: 'ENDRET',
       nyeGodkjente: beholdte.filter((endring) => endring.resultat === 'GODKJENT').map(mapFeltTilDto),
       nyeUnderkjente: beholdte.filter((endring) => endring.resultat === 'UNDERKJENT').map(mapFeltTilDto),
-      slettede: form.endringer.map((endring) => endring.opprinneligFom),
+      slettede: form.endringer.map((endring) => endring.opprinnelig),
     };
   }
   const { godkjente, underkjente } = aktiveOpphold(form);
@@ -157,7 +173,7 @@ export function medStandardverdier(form: Partial<SøknadUtenlandsoppholdForm>): 
     utfall: form.utfall === 'ENDRET' ? undefined : form.utfall,
     godkjente: form.godkjente && form.godkjente.length > 0 ? form.godkjente : [{ land: '', fom: '', tom: '' }],
     underkjente: form.underkjente && form.underkjente.length > 0 ? form.underkjente : [{ land: '', fom: '', tom: '' }],
-    endringer: form.endringer ?? [],
+    endringer: (form.endringer ?? []).filter((endring) => endring.opprinnelig),
     begrunnelse: form.begrunnelse ?? '',
   };
 }

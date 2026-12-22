@@ -215,7 +215,7 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
         utfall: 'ENDRET',
         nyeGodkjente: [],
         nyeUnderkjente: [{ land: 'ESP', fom: '2026-03-01', tom: '2026-03-15' }],
-        slettede: ['2026-03-01'],
+        slettede: [{ godkjent: true, land: 'ESP', fom: '2026-03-01', tom: '2026-03-20' }],
         begrunnelse: 'Feil dato',
       },
     });
@@ -231,7 +231,12 @@ describe('Vurder søknad om AAP under opphold i utlandet', () => {
     await send();
 
     expect(capturedRequest).toMatchObject({
-      behov: { utfall: 'ENDRET', nyeGodkjente: [], nyeUnderkjente: [], slettede: ['2026-03-01'] },
+      behov: {
+        utfall: 'ENDRET',
+        nyeGodkjente: [],
+        nyeUnderkjente: [],
+        slettede: [{ godkjent: true, land: 'ESP', fom: '2026-03-01', tom: '2026-03-20' }],
+      },
     });
   });
 
