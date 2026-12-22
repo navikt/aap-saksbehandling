@@ -16,10 +16,12 @@ interface Props {
 export const Oppsummering = ({ vurderinger, erKvalitetssikrer }: Props) => {
   const { saksnummer, behandlingsreferanse } = useParamsMedType();
 
+  const ikkeGodkjenteVurderinger = vurderinger.filter((vurdering) => vurdering.godkjent != true);
+
   return (
     <div className={styles.oppsummering}>
       <Label size={'small'}>{`Siste vurderinger fra ${erKvalitetssikrer ? 'kvalitetssikrer' : 'beslutter'}`}</Label>
-      {vurderinger.map((vurdering) => (
+      {ikkeGodkjenteVurderinger.map((vurdering) => (
         <div key={vurdering.definisjon} className={styles.beslutteroppsummering}>
           <VStack>
             <Label size={'small'}>Vilkår</Label>
