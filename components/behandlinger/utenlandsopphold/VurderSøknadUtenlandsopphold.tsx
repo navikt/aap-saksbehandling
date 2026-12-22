@@ -105,7 +105,7 @@ export const VurderSøknadUtenlandsopphold = ({
 
   const [skjemaTilBekreftelse, setSkjemaTilBekreftelse] = useState<SøknadUtenlandsoppholdForm>();
 
-  const knappTekst = utledKnappTekst(endringer, utfall);
+  const knappTekst = utledKnappTekst(endringer, endre ? undefined : utfall);
 
   const handleSubmit = (event: SubmitEvent) => {
     form.handleSubmit((data) => setSkjemaTilBekreftelse(data))(event);
@@ -133,12 +133,18 @@ export const VurderSøknadUtenlandsopphold = ({
     );
   };
 
+  const alleEndringerSlettet = endringer.length > 0 && beholdteEndringer.length === 0;
+
   const begrunnelse = (
     <TextAreaWrapper
       name="begrunnelse"
       control={form.control}
-      label={utfall === 'SKAL_IKKE_VURDERES' ? 'Skriv en begrunnelse' : 'Individuell begrunnelse'}
-      description={utfall === 'SKAL_IKKE_VURDERES' ? undefined : 'Skriv en begrunnelse til brevet'}
+      label={
+        utfall === 'SKAL_IKKE_VURDERES' || alleEndringerSlettet ? 'Skriv en begrunnelse' : 'Individuell begrunnelse'
+      }
+      description={
+        utfall === 'SKAL_IKKE_VURDERES' || alleEndringerSlettet ? undefined : 'Skriv en begrunnelse til brevet'
+      }
       rules={{ required: 'Du må skrive en begrunnelse' }}
       readOnly={formReadOnly}
     />
@@ -246,7 +252,7 @@ export const VurderSøknadUtenlandsopphold = ({
                   <UtenlandsoppholdListe
                     form={form}
                     liste="godkjente"
-                    vedtattePerioder={vedtattePerioder}
+                    vedtattePerioder={vedtatteGodkjentePerioder}
                     readOnly={formReadOnly}
                   />
                 )}
@@ -282,7 +288,7 @@ export const VurderSøknadUtenlandsopphold = ({
               <Dialog.Title>{knappTekst}</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
-              <BodyShort>{utledDialogtekst(knappTekst, endringer, utfall)}</BodyShort>
+              <BodyShort>{utledDialogtekst(knappTekst, endringer, endre ? undefined : utfall)}</BodyShort>
             </Dialog.Body>
             <Dialog.Footer>
               <Button type="button" variant="secondary" onClick={() => setSkjemaTilBekreftelse(undefined)}>
@@ -303,8 +309,8 @@ const utledKnappTekst = (
   endringer: SøknadUtenlandsoppholdForm['endringer'],
   utfall: SøknadUtenlandsoppholdForm['utfall']
 ): string => {
-  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
-  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT' && !endring.slett);
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT' && !endring.slett);
   const harDelvisGodkjent = harGodkjent && harUnderkjent;
 
   if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
@@ -324,8 +330,9 @@ const utledDialogtekst = (
   utfall: SøknadUtenlandsoppholdForm['utfall']
 ): string => {
   const trykker = `Når du trykker «${knappTekst}»`;
-  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT');
-  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT');
+
+  const harUnderkjent = endringer.some((endring) => endring.resultat === 'UNDERKJENT' && !endring.slett);
+  const harGodkjent = endringer.some((endring) => endring.resultat === 'GODKJENT' && !endring.slett);
   const harDelvisGodkjent = harGodkjent && harUnderkjent;
 
   if (utfall === 'DELVIS_GODKJENT' || harDelvisGodkjent) {
