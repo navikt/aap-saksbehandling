@@ -1,7 +1,6 @@
 // @vitest-environment-options {"settings":{"enableIframePageLoading":true}}
 
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import useSWR from 'swr';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -27,9 +26,9 @@ function mockSak(respons: unknown) {
   vi.mocked(useSWR).mockReturnValue({ data: respons, error: undefined, mutate: vi.fn() } as never);
 }
 
-function visning(journalpostId: string | null, behandledeJournalpostIder: string[]) {
+function visning(journalpostId: string | null) {
   return render(
-    <UtenlandsoppholdSplitVindu journalpostId={journalpostId} behandledeJournalpostIder={behandledeJournalpostIder}>
+    <UtenlandsoppholdSplitVindu journalpostId={journalpostId}>
       <div>Vurdering</div>
     </UtenlandsoppholdSplitVindu>
   );
@@ -48,7 +47,7 @@ describe('UtenlandsoppholdSplitVindu', () => {
 
   it('viser journalposten som opprettet behandlingen', async () => {
     mockSak({ type: 'SUCCESS', status: 200, data: journalposter });
-    visning('22', ['11', '22']);
+    visning('22');
 
     expect(screen.getByText('Vurdering')).toBeVisible();
     expect(await screen.findByRole('tab', { name: 'Andre søknad (dokument)' })).toBeVisible();
@@ -57,28 +56,20 @@ describe('UtenlandsoppholdSplitVindu', () => {
     await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(22, 'd22'));
   });
 
-  it('lar saksbehandler velge blant behandlede søknader når behandlingen er opprettet manuelt', async () => {
+  it('viser bare vurderingen uten å hente dokumenter når behandlingen er opprettet manuelt', () => {
     mockSak({ type: 'SUCCESS', status: 200, data: journalposter });
-    visning(null, ['11', '22']);
+    visning(null);
 
-    await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(11, 'd11'));
-    await userEvent.selectOptions(screen.getByLabelText('Søknad om opphold i utlandet'), '22');
-
-    await waitFor(() => expect(clientHentDokument).toHaveBeenCalledWith(22, 'd22'));
-    expect(await screen.findByRole('tab', { name: 'Andre søknad (dokument)' })).toBeVisible();
-  });
-
-  it('forklarer at det ikke finnes behandlede søknader', () => {
-    mockSak({ type: 'SUCCESS', status: 200, data: journalposter });
-    visning(null, []);
-
-    expect(screen.getByText('Ingen behandlede søknader om utenlandsopphold i saken.')).toBeVisible();
+    expect(screen.getByText('Vurdering')).toBeVisible();
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(useSWR).not.toHaveBeenCalled();
     expect(clientHentDokument).not.toHaveBeenCalled();
   });
 
   it('viser feilmelding når dokumentlisten ikke kan hentes', () => {
     mockSak({ type: 'ERROR', status: 500, apiException: { message: 'feil' } });
-    visning('22', ['22']);
+    visning('22');
 
     expect(screen.getByText('Kunne ikke hente dokumentene i saken.')).toBeVisible();
   });
@@ -86,14 +77,14 @@ describe('UtenlandsoppholdSplitVindu', () => {
   it('viser feilmelding når selve dokumentet ikke kan hentes', async () => {
     mockSak({ type: 'SUCCESS', status: 200, data: journalposter });
     vi.mocked(clientHentDokument).mockRejectedValue(new Error('HTTP 500'));
-    visning('22', ['22']);
+    visning('22');
 
     expect(await screen.findByText('Kunne ikke hente dokumentet.')).toBeVisible();
   });
 
   it('forklarer når journalposten mangler i saken', () => {
     mockSak({ type: 'SUCCESS', status: 200, data: [] });
-    visning('22', ['22']);
+    visning('22');
 
     expect(screen.getByText('Fant ingen dokumenter for journalpost 22.')).toBeVisible();
   });

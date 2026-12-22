@@ -27,7 +27,7 @@ import { SaksinfoBanner } from 'components/saksinfobanner/SaksinfoBanner';
 import { StegGruppeIndikatorAksel } from 'components/steggruppeindikator/StegGruppeIndikatorAksel';
 import { ToTrinnsvurderingMedDataFetching } from 'components/totrinnsvurdering/ToTrinnsvurderingMedDataFetching';
 import { unleashService } from 'lib/services/unleash/unleashService';
-import { skalBrukeNyBeslutter } from 'lib/utils/beslutter';
+import { harVedtakGruppe, skalBrukeNyBeslutter } from 'lib/utils/beslutter';
 
 interface Props {
   saksnummer: string;
@@ -80,10 +80,12 @@ export const BehandlingLayout = async ({ saksnummer, behandlingsreferanse, child
     flytResponse.data.visning.typeBehandling
   );
 
-  // Beslutter vises sammen med vedtak, selv om FATTE_VEDTAK fortsatt er aktivt steg i backend
+  // Beslutter vises sammen med vedtak, selv om FATTE_VEDTAK fortsatt er aktivt steg i backend.
+  // Flyter uten VEDTAK-gruppe (klage og aktivitetsplikt) beholder FATTE_VEDTAK som eget steg.
+  const skjulFatteVedtakISteg = nyBeslutterKomponentEnabled && harVedtakGruppe(flytResponse.data.flyt);
   const stegGrupperSomSkalVises: StegGruppe[] = flytResponse.data.flyt
     .filter((steg) => steg.skalVises)
-    .filter((steg) => !(nyBeslutterKomponentEnabled && steg.stegGruppe === 'FATTE_VEDTAK'))
+    .filter((steg) => !(skjulFatteVedtakISteg && steg.stegGruppe === 'FATTE_VEDTAK'))
     .map((stegSomSkalVises) => stegSomSkalVises.stegGruppe);
 
   // Med ny beslutterkomponent vises kun oppsummering av tidligere vurderinger i høyrekolonnen

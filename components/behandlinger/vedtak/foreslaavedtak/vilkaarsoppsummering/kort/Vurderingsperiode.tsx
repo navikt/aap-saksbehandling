@@ -27,7 +27,9 @@ export const Vurderingsperiode = ({ periode, children }: Props) => {
   if (!periode.fom) {
     return (
       <VStack gap="space-8">
-        <VurderingStatusTag status={mapStatus(periode.status)} />
+        <VStack align="end">
+          <VurderingStatusTag status={mapStatus(periode.status)} />
+        </VStack>
         {innhold}
         <VStack align="end">
           <VurdertAvAnsattDetail vurdertAv={periode.vurdertAv ?? undefined} variant="VURDERING" />
