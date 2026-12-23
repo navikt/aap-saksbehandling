@@ -71,9 +71,7 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const defaultValue: DraftFormFields = initialMellomlagretVurdering
-    ? JSON.parse(initialMellomlagretVurdering.data)
-    : mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold);
+  const defaultValue = hentSkjemaverdier(grunnlag, initialMellomlagretVurdering);
 
   const { form } = useConfigForm<HelseinstitusjonsFormFields>({
     helseinstitusjonsvurderinger: {
@@ -244,12 +242,10 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
       isLoading={løsAvklaringsbehovIsLoading}
       vilkårTilhørerNavKontor={false}
       mellomlagretVurdering={mellomlagretVurdering}
-      onDeleteMellomlagringClick={() =>
-        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold)))
-      }
+      onDeleteMellomlagringClick={() => slettMellomlagring(() => form.reset(hentSkjemaverdier(grunnlag)))}
       visningModus={visningModus}
       visningActions={visningActions}
-      formReset={() => form.reset(mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : undefined)}
+      formReset={() => form.reset(hentSkjemaverdier(grunnlag, mellomlagretVurdering))}
     >
       <VStack gap={'space-24'}>
         <InstitusjonsoppholdTabell
@@ -259,7 +255,7 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
         />
 
         {oppholdFields.map((oppholdField, oppholdIndex) => {
-          const faktiskOpphold = grunnlag.opphold.find((o) => o.oppholdId === oppholdField.oppholdId)!;
+          const faktiskOpphold = grunnlag.opphold[oppholdIndex];
           const skalJustere = skalJustereVedtatteVurderinger(grunnlag, oppholdField.oppholdId);
 
           const tidligereVurderinger = grunnlag.vedtatteVurderinger
@@ -313,14 +309,19 @@ function skalJustereVedtatteVurderinger(grunnlag: HelseinstitusjonGrunnlag, opph
   return erUendeligSlutt(sisteVedtatteTom) || sisteVedtatteTom > opphold.avsluttetDato;
 }
 
-function mapVurderingToDraftFormFields(
+function hentSkjemaverdier(
   grunnlag: HelseinstitusjonGrunnlag,
-  opphold: HelseinstitusjonGrunnlag['opphold']
-): DraftFormFields {
+  mellomlagretVurdering?: MellomlagretVurdering
+): HelseinstitusjonsFormFields {
+  const utkast: DraftFormFields = mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : {};
+  const vurderingerFraUtkast = new Map(
+    utkast.helseinstitusjonsvurderinger?.map(({ oppholdId, vurderinger }) => [oppholdId, vurderinger])
+  );
   const harTidligerevurderinger = grunnlag.vedtatteVurderinger.length > 0;
 
   return {
-    helseinstitusjonsvurderinger: opphold.map((opphold) => {
+    helseinstitusjonsvurderinger: grunnlag.opphold.map((opphold) => {
+      const utkastForOpphold = opphold.oppholdId ? vurderingerFraUtkast.get(opphold.oppholdId) : undefined;
       const vurderingerForOpphold = grunnlag.vurderinger
         .filter((v) => v.oppholdId === opphold.oppholdId)
         .flatMap((v) => v.vurderinger || []);
@@ -377,7 +378,7 @@ function mapVurderingToDraftFormFields(
           tom: oppholdAvsluttetDato,
         },
         tidligsteReduksjonsdato: opphold.tidligsteReduksjonsdato,
-        vurderinger: harTidligereVurderingerOgIngenNåværendeVurderinger ? [] : vurderinger,
+        vurderinger: utkastForOpphold ?? (harTidligereVurderingerOgIngenNåværendeVurderinger ? [] : vurderinger),
       };
     }),
   };
