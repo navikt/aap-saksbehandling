@@ -71,8 +71,8 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const defaultValue: DraftFormFields = initialMellomlagretVurdering
-    ? JSON.parse(initialMellomlagretVurdering.data)
+  const defaultValue = initialMellomlagretVurdering
+    ? hentUtkastForGjeldendeOpphold(grunnlag, initialMellomlagretVurdering.data)
     : mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold);
 
   const { form } = useConfigForm<HelseinstitusjonsFormFields>({
@@ -249,7 +249,11 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
       }
       visningModus={visningModus}
       visningActions={visningActions}
-      formReset={() => form.reset(mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : undefined)}
+      formReset={() =>
+        form.reset(
+          mellomlagretVurdering ? hentUtkastForGjeldendeOpphold(grunnlag, mellomlagretVurdering.data) : undefined
+        )
+      }
     >
       <VStack gap={'space-24'}>
         <InstitusjonsoppholdTabell
@@ -259,7 +263,7 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
         />
 
         {oppholdFields.map((oppholdField, oppholdIndex) => {
-          const faktiskOpphold = grunnlag.opphold.find((o) => o.oppholdId === oppholdField.oppholdId)!;
+          const faktiskOpphold = grunnlag.opphold.find((o) => (o.oppholdId ?? '') === oppholdField.oppholdId)!;
           const skalJustere = skalJustereVedtatteVurderinger(grunnlag, oppholdField.oppholdId);
 
           const tidligereVurderinger = grunnlag.vedtatteVurderinger
@@ -313,10 +317,27 @@ function skalJustereVedtatteVurderinger(grunnlag: HelseinstitusjonGrunnlag, opph
   return erUendeligSlutt(sisteVedtatteTom) || sisteVedtatteTom > opphold.avsluttetDato;
 }
 
+function hentUtkastForGjeldendeOpphold(grunnlag: HelseinstitusjonGrunnlag, data: string): DraftFormFields {
+  const utkast: DraftFormFields = JSON.parse(data);
+  const gjeldendeOppholdIder = new Set(grunnlag.opphold.map(({ oppholdId }) => oppholdId ?? ''));
+
+  if (!utkast.helseinstitusjonsvurderinger?.some(({ oppholdId }) => !gjeldendeOppholdIder.has(oppholdId))) {
+    return utkast;
+  }
+
+  const utkastPerOpphold = new Map(utkast.helseinstitusjonsvurderinger.map((opphold) => [opphold.oppholdId, opphold]));
+  const fraGrunnlag = mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold);
+  return {
+    helseinstitusjonsvurderinger: fraGrunnlag.helseinstitusjonsvurderinger.map(
+      (opphold) => utkastPerOpphold.get(opphold.oppholdId) ?? opphold
+    ),
+  };
+}
+
 function mapVurderingToDraftFormFields(
   grunnlag: HelseinstitusjonGrunnlag,
   opphold: HelseinstitusjonGrunnlag['opphold']
-): DraftFormFields {
+): HelseinstitusjonsFormFields {
   const harTidligerevurderinger = grunnlag.vedtatteVurderinger.length > 0;
 
   return {

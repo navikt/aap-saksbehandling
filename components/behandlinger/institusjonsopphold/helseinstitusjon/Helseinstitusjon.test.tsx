@@ -7,7 +7,10 @@ import { beforeEach, describe, expect, it, test, vi } from 'vitest';
 import createFetchMock from 'vitest-fetch-mock';
 import { defaultFlytResponse, setMockFlytResponse } from 'vitestSetup';
 
-import { Helseinstitusjon } from 'components/behandlinger/institusjonsopphold/helseinstitusjon/Helseinstitusjon';
+import {
+  Helseinstitusjon,
+  HelseinstitusjonsFormFields,
+} from 'components/behandlinger/institusjonsopphold/helseinstitusjon/Helseinstitusjon';
 
 const fetchMock = createFetchMock(vi);
 fetchMock.enableMocks();
@@ -889,7 +892,7 @@ async function svarIkkeReduksjon(index: number) {
 }
 
 describe('mellomlagring', () => {
-  const mellomlagring: MellomlagretVurderingResponse = {
+  const mellomlagring = {
     mellomlagretVurdering: {
       behandlingId: { id: 1 },
       avklaringsbehovkode: Behovstype.AVKLAR_HELSEINSTITUSJON,
@@ -897,7 +900,7 @@ describe('mellomlagring', () => {
       vurdertAv: 'Jan T. Loven',
       vurdertDato: '2025-08-21T12:00:00.000',
     },
-  };
+  } satisfies MellomlagretVurderingResponse;
 
   it('Skal vise en tekst om hvem som har gjort vurderingen dersom det finnes en mellomlagring', () => {
     render(
@@ -947,6 +950,53 @@ describe('mellomlagring', () => {
     });
 
     expect(begrunnelseFelt).toHaveValue('Dette er min vurdering som er mellomlagret');
+  });
+
+  it('beholder utkast for gjeldende opphold når et annet opphold er erstattet', () => {
+    const [opphold] = grunnlagUtenVurdering.opphold;
+    const { helseinstitusjonsvurderinger }: HelseinstitusjonsFormFields = JSON.parse(
+      mellomlagring.mellomlagretVurdering.data
+    );
+    const utkast = helseinstitusjonsvurderinger[0];
+
+    render(
+      <Helseinstitusjon
+        behandlingVersjon={1}
+        readOnly={false}
+        grunnlag={{
+          ...grunnlagUtenVurdering,
+          opphold: [
+            opphold,
+            {
+              ...opphold,
+              oppholdId: 'nytt-opphold',
+              oppholdFra: '2026-01-01',
+              avsluttetDato: '2026-08-01',
+              tidligsteReduksjonsdato: '2026-05-01',
+              delperioder: [{ institusjonsnavn: 'St. Mungos Hospital', fom: '2026-01-01', tom: '2026-08-01' }],
+            },
+          ],
+        }}
+        initialMellomlagretVurdering={{
+          ...mellomlagring.mellomlagretVurdering,
+          data: JSON.stringify({
+            helseinstitusjonsvurderinger: [
+              {
+                ...utkast,
+                oppholdId: 'utgått-opphold',
+                vurderinger: [{ ...utkast.vurderinger[0], begrunnelse: 'Utkast for utgått opphold' }],
+              },
+              utkast,
+            ],
+          }),
+        }}
+      />
+    );
+
+    const begrunnelser = screen.getAllByRole('textbox', { name: 'Vilkårsvurdering' });
+    expect(begrunnelser).toHaveLength(2);
+    expect(begrunnelser[0]).toHaveValue('Dette er min vurdering som er mellomlagret');
+    expect(begrunnelser[1]).toHaveValue('');
   });
 
   it('Skal bruke bekreftet vurdering fra grunnlag som defaultValue i skjema dersom mellomlagring ikke finnes', () => {
@@ -1087,6 +1137,45 @@ describe('handleSubmit - periode beregning', () => {
     expect(vurderinger[0].periode.fom).toBe('2025-01-01');
     expect(vurderinger[0].periode.tom).toBe('2025-08-01');
     expect(vurderinger[0].faarFriKostOgLosji).toBe(false);
+  });
+
+  it('beholder utkastets periode når oppholds-ID-en fortsatt finnes', async () => {
+    const data: HelseinstitusjonsFormFields = {
+      helseinstitusjonsvurderinger: [
+        {
+          oppholdId: '123',
+          periode: { fom: '01.01.2025', tom: '01.07.2025' },
+          vurderinger: [
+            {
+              oppholdId: '123',
+              periode: { fom: '', tom: '01.07.2025' },
+              begrunnelse: '',
+              erNyVurdering: true,
+              behøverVurdering: false,
+            },
+          ],
+        },
+      ],
+    };
+
+    render(
+      <Helseinstitusjon
+        grunnlag={grunnlagUtenVurdering}
+        behandlingVersjon={0}
+        readOnly={false}
+        initialMellomlagretVurdering={{
+          behandlingId: { id: 1 },
+          avklaringsbehovkode: Behovstype.AVKLAR_HELSEINSTITUSJON,
+          data: JSON.stringify(data),
+          vurdertAv: 'Jan T. Loven',
+          vurdertDato: '2025-08-21T12:00:00.000',
+        }}
+      />
+    );
+
+    await fyllUtOgBekreftIkkeReduksjon(0, 'Ingen reduksjon');
+
+    expect(hentVurderingerFraRequest(capturedRequest)[0].periode.tom).toBe('2025-07-01');
   });
 
   it('sender tom lik avsluttetDato for enkelt opphold med reduksjon', async () => {
