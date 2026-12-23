@@ -26,7 +26,6 @@ export const HelseinstitusjonMedDataFetching = async ({ behandlingsreferanse, st
 
   return (
     <Helseinstitusjon
-      key={JSON.stringify(grunnlag.opphold.map(({ oppholdId }) => oppholdId))}
       grunnlag={grunnlag}
       readOnly={totalReadOnly}
       behandlingVersjon={stegData.behandlingVersjon}

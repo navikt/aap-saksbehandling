@@ -71,7 +71,9 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const defaultValue = hentSkjemaverdier(grunnlag, initialMellomlagretVurdering);
+  const defaultValue = initialMellomlagretVurdering
+    ? hentUtkastForGjeldendeOpphold(grunnlag, initialMellomlagretVurdering.data)
+    : mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold);
 
   const { form } = useConfigForm<HelseinstitusjonsFormFields>({
     helseinstitusjonsvurderinger: {
@@ -242,10 +244,16 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
       isLoading={løsAvklaringsbehovIsLoading}
       vilkårTilhørerNavKontor={false}
       mellomlagretVurdering={mellomlagretVurdering}
-      onDeleteMellomlagringClick={() => slettMellomlagring(() => form.reset(hentSkjemaverdier(grunnlag)))}
+      onDeleteMellomlagringClick={() =>
+        slettMellomlagring(() => form.reset(mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold)))
+      }
       visningModus={visningModus}
       visningActions={visningActions}
-      formReset={() => form.reset(hentSkjemaverdier(grunnlag, mellomlagretVurdering))}
+      formReset={() =>
+        form.reset(
+          mellomlagretVurdering ? hentUtkastForGjeldendeOpphold(grunnlag, mellomlagretVurdering.data) : undefined
+        )
+      }
     >
       <VStack gap={'space-24'}>
         <InstitusjonsoppholdTabell
@@ -255,7 +263,7 @@ export const Helseinstitusjon = ({ grunnlag, readOnly, behandlingVersjon, initia
         />
 
         {oppholdFields.map((oppholdField, oppholdIndex) => {
-          const faktiskOpphold = grunnlag.opphold[oppholdIndex];
+          const faktiskOpphold = grunnlag.opphold.find((o) => (o.oppholdId ?? '') === oppholdField.oppholdId)!;
           const skalJustere = skalJustereVedtatteVurderinger(grunnlag, oppholdField.oppholdId);
 
           const tidligereVurderinger = grunnlag.vedtatteVurderinger
@@ -309,19 +317,31 @@ function skalJustereVedtatteVurderinger(grunnlag: HelseinstitusjonGrunnlag, opph
   return erUendeligSlutt(sisteVedtatteTom) || sisteVedtatteTom > opphold.avsluttetDato;
 }
 
-function hentSkjemaverdier(
+function hentUtkastForGjeldendeOpphold(grunnlag: HelseinstitusjonGrunnlag, data: string): DraftFormFields {
+  const utkast: DraftFormFields = JSON.parse(data);
+  const gjeldendeOppholdIder = new Set(grunnlag.opphold.map(({ oppholdId }) => oppholdId ?? ''));
+
+  if (!utkast.helseinstitusjonsvurderinger?.some(({ oppholdId }) => !gjeldendeOppholdIder.has(oppholdId))) {
+    return utkast;
+  }
+
+  const utkastPerOpphold = new Map(utkast.helseinstitusjonsvurderinger.map((opphold) => [opphold.oppholdId, opphold]));
+  const fraGrunnlag = mapVurderingToDraftFormFields(grunnlag, grunnlag.opphold);
+  return {
+    helseinstitusjonsvurderinger: fraGrunnlag.helseinstitusjonsvurderinger.map(
+      (opphold) => utkastPerOpphold.get(opphold.oppholdId) ?? opphold
+    ),
+  };
+}
+
+function mapVurderingToDraftFormFields(
   grunnlag: HelseinstitusjonGrunnlag,
-  mellomlagretVurdering?: MellomlagretVurdering
+  opphold: HelseinstitusjonGrunnlag['opphold']
 ): HelseinstitusjonsFormFields {
-  const utkast: DraftFormFields = mellomlagretVurdering ? JSON.parse(mellomlagretVurdering.data) : {};
-  const vurderingerFraUtkast = new Map(
-    utkast.helseinstitusjonsvurderinger?.map(({ oppholdId, vurderinger }) => [oppholdId, vurderinger])
-  );
   const harTidligerevurderinger = grunnlag.vedtatteVurderinger.length > 0;
 
   return {
-    helseinstitusjonsvurderinger: grunnlag.opphold.map((opphold) => {
-      const utkastForOpphold = opphold.oppholdId ? vurderingerFraUtkast.get(opphold.oppholdId) : undefined;
+    helseinstitusjonsvurderinger: opphold.map((opphold) => {
       const vurderingerForOpphold = grunnlag.vurderinger
         .filter((v) => v.oppholdId === opphold.oppholdId)
         .flatMap((v) => v.vurderinger || []);
@@ -378,7 +398,7 @@ function hentSkjemaverdier(
           tom: oppholdAvsluttetDato,
         },
         tidligsteReduksjonsdato: opphold.tidligsteReduksjonsdato,
-        vurderinger: utkastForOpphold ?? (harTidligereVurderingerOgIngenNåværendeVurderinger ? [] : vurderinger),
+        vurderinger: harTidligereVurderingerOgIngenNåværendeVurderinger ? [] : vurderinger,
       };
     }),
   };

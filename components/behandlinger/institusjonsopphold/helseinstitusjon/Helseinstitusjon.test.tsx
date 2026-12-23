@@ -1139,6 +1139,45 @@ describe('handleSubmit - periode beregning', () => {
     expect(vurderinger[0].faarFriKostOgLosji).toBe(false);
   });
 
+  it('beholder utkastets periode når oppholds-ID-en fortsatt finnes', async () => {
+    const data: HelseinstitusjonsFormFields = {
+      helseinstitusjonsvurderinger: [
+        {
+          oppholdId: '123',
+          periode: { fom: '01.01.2025', tom: '01.07.2025' },
+          vurderinger: [
+            {
+              oppholdId: '123',
+              periode: { fom: '', tom: '01.07.2025' },
+              begrunnelse: '',
+              erNyVurdering: true,
+              behøverVurdering: false,
+            },
+          ],
+        },
+      ],
+    };
+
+    render(
+      <Helseinstitusjon
+        grunnlag={grunnlagUtenVurdering}
+        behandlingVersjon={0}
+        readOnly={false}
+        initialMellomlagretVurdering={{
+          behandlingId: { id: 1 },
+          avklaringsbehovkode: Behovstype.AVKLAR_HELSEINSTITUSJON,
+          data: JSON.stringify(data),
+          vurdertAv: 'Jan T. Loven',
+          vurdertDato: '2025-08-21T12:00:00.000',
+        }}
+      />
+    );
+
+    await fyllUtOgBekreftIkkeReduksjon(0, 'Ingen reduksjon');
+
+    expect(hentVurderingerFraRequest(capturedRequest)[0].periode.tom).toBe('2025-07-01');
+  });
+
   it('sender tom lik avsluttetDato for enkelt opphold med reduksjon', async () => {
     render(<Helseinstitusjon grunnlag={grunnlagUtenVurdering} behandlingVersjon={0} readOnly={false} />);
 
