@@ -156,4 +156,3 @@ export const EtableringAvEgenVirksomhetFormInputNy = ({ index, form, readOnly }:
     </VStack>
   );
 };
-

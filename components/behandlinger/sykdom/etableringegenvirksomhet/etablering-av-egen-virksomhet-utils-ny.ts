@@ -35,6 +35,8 @@ export function getDefaultValuesFromGrunnlag(
       fraDato: new Dato(vurdering.fom).formaterForFrontend(),
       begrunnelse: vurdering.begrunnelse,
       versjon: vurdering.versjon,
+      utviklingsPerioder: vurdering.utviklingsPeriode,
+      oppstartsPerioder: vurdering.oppstartsPeriode,
       erVirksomhetenNy: getJaNeiEllerUndefined(vurdering.virksomhetErNy),
       foreliggerEnNæringsfagligVurdering: getJaNeiEllerUndefined(vurdering.foreliggerFagligVurdering),
       eierBrukerVirksomheten: vurdering.brukerEierVirksomheten,
@@ -70,6 +72,10 @@ export function mapEtableringEgenVirksomhetVurderingTilDto(
     ),
     jobberBrukerAktivMedVirksomheten: getTrueFalseEllerUndefined(vurdering.jobberBrukerAktivMedVirksomheten),
     virksomhetNavn,
+    ...(versjon === 'V0' && {
+      utviklingsPerioder: vurdering.utviklingsPerioder,
+      oppstartsPerioder: vurdering.oppstartsPerioder,
+    }),
   };
 }
 
