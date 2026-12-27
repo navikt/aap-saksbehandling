@@ -14,6 +14,8 @@ import { BegrunnelseTilBrev, VilkarGrunnlag, Vurdering1112 } from 'lib/types/unn
 import { unntaksvurderingLagreVilkarClient } from 'lib/unntaksvurderingClientApi';
 import { isError } from 'lib/utils/api';
 import { formaterDatoForFrontend, parseDatoFraDatePicker } from 'lib/utils/date';
+import { utledVilkarStatus } from 'components/unntaksvurdering/vilkarStatus';
+import { VurderingStatusTag } from 'components/periodisering/VurderingStatusTag';
 import { exhaustiveCheck } from 'lib/utils/typescript';
 import { validerDato } from 'lib/validation/dateValidation';
 
@@ -150,6 +152,12 @@ export const VurderVilkar = ({ vurdering1112, grunnlag, kanVurdere }: Props) => 
 
   const erIArbeid = form.watch('erIArbeid');
   const deltarPåOpplæringstiltak = form.watch('deltarPåOpplæringstiltak') === JaEllerNei.Ja;
+  const vurderingStatus = utledVilkarStatus({
+    erIArbeid,
+    erNærVedÅØkeArbeidsevnen: form.watch('erNærVedÅØkeArbeidsevnen'),
+    erNærVedÅKommeIArbeid: form.watch('erNærVedÅKommeIArbeid'),
+    deltarPåOpplæringstiltak: form.watch('deltarPåOpplæringstiltak'),
+  });
 
   return (
     <UnntaksvurderingKort
@@ -202,11 +210,12 @@ export const VurderVilkar = ({ vurdering1112, grunnlag, kanVurdere }: Props) => 
             <ExternalLinkIcon aria-hidden />
           </Link>
         </HStack>
-        <div>
+        <HStack gap="space-8" align="center" justify="space-between">
           <Tag size="small" variant="outline" data-color="neutral">
             Sak {arenasaksnummer}
           </Tag>
-        </div>
+          <VurderingStatusTag status={vurderingStatus} />
+        </HStack>
         <FormField form={form} formField={formFields.vilkårsvurdering} />
         <FormField form={form} formField={formFields.erIArbeid} horizontalRadio />
         {erIArbeid === JaEllerNei.Ja && (

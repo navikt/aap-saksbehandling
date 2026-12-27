@@ -25,7 +25,7 @@ interface Props {
 const relevansOptions: { label: string; value: Relevans1112 }[] = [
   { label: 'Ja', value: 'JA' },
   {
-    label: 'Nei, brukeren er tilbake i arbeid og skal avslutte AAP før det er behov for unntak',
+    label: 'Nei, AAP skal stanses før brukeren når maksdato',
     value: 'NEI_TILBAKE_I_ARBEID',
   },
   { label: 'Nei, brukeren vurderes for uføre og skal over på § 11-18', value: 'NEI_VURDERES_FOR_UFØRE' },
