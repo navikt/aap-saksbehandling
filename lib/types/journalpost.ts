@@ -60,7 +60,7 @@ interface RelevantDato {
   datotype: Datotype;
 }
 
-enum Datotype {
+export enum Datotype {
   DATO_SENDT_PRINT = 'DATO_SENDT_PRINT',
   DATO_EKSPEDERT = 'DATO_EKSPEDERT',
   DATO_JOURNALFOERT = 'DATO_JOURNALFOERT',
