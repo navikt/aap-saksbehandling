@@ -23,6 +23,7 @@ import {
   harUnderkjente,
   mapGrunnlagTilForm,
   medStandardverdier,
+  erValgt,
   OppholdFelt,
   Periode,
   SøknadUtenlandsoppholdForm,
@@ -88,18 +89,16 @@ export const VurderSøknadUtenlandsopphold = ({
   const nyeUnderkjente = visUnderkjente ? gyldigePerioder(form.watch('underkjente')) : [];
 
   const endringer = endre ? (form.watch('endringer') ?? []) : [];
-  const valgteFom = endringer.map((endring) => endring.opprinneligFom);
+  const valgte = endringer.map((endring) => endring.opprinnelig);
   const beholdteEndringer = endringer.filter((endring) => !endring.slett);
   const godkjenteEtterEndring = [
     ...vedtatte
-      .filter(({ opphold, godkjent }) => godkjent && !valgteFom.includes(opphold.fom))
+      .filter((rad) => rad.godkjent && !erValgt(rad, valgte))
       .map(({ opphold }) => tilPeriodeFraBackend(opphold)),
     ...gyldigePerioder(beholdteEndringer.filter((endring) => endring.resultat === 'GODKJENT')),
   ];
   const endredePerioder = [
-    ...vedtatte
-      .filter(({ opphold }) => valgteFom.includes(opphold.fom))
-      .map(({ opphold }) => tilPeriodeFraBackend(opphold)),
+    ...vedtatte.filter((rad) => erValgt(rad, valgte)).map(({ opphold }) => tilPeriodeFraBackend(opphold)),
     ...gyldigePerioder(beholdteEndringer),
   ];
 

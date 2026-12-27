@@ -5,8 +5,10 @@ import { getLandNavn } from 'lib/utils/countries';
 
 import {
   antallDager,
+  erValgt,
   tilPeriodeFraBackend,
   VedtattOpphold,
+  VedtattOppholdId,
   visPeriode,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
 import { TableStyled } from 'components/tablestyled/TableStyled';
@@ -15,9 +17,9 @@ export const landnavn = (land: string) => getLandNavn(land)?.label ?? land;
 
 type Props = {
   rader: VedtattOpphold[];
-  /** Med valg vises en avkrysningsboks per opphold. `valgte` er `fom` på de valgte oppholdene. */
+  /** Med valg vises en avkrysningsboks per opphold. `valgte` identifiserer de valgte oppholdene. */
   valg?: {
-    valgte: string[];
+    valgte: VedtattOppholdId[];
     onVelg: (rad: VedtattOpphold, valgt: boolean) => void;
     onVelgAlle: (valgt: boolean) => void;
     readOnly: boolean;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 export const VedtatteUtenlandsopphold = ({ rader, valg }: Props) => {
-  const antallValgte = valg ? rader.filter((rad) => valg.valgte.includes(rad.opphold.fom)).length : 0;
+  const antallValgte = valg ? rader.filter((rad) => erValgt(rad, valg.valgte)).length : 0;
 
   return (
     <TableStyled size="small">
@@ -56,9 +58,9 @@ export const VedtatteUtenlandsopphold = ({ rader, valg }: Props) => {
           const { opphold, godkjent } = rad;
           const periode = tilPeriodeFraBackend(opphold);
           const land = landnavn(opphold.land);
-          const valgt = valg?.valgte.includes(opphold.fom) ?? false;
+          const valgt = valg ? erValgt(rad, valg.valgte) : false;
           return (
-            <Table.Row key={`${opphold.fom}-${opphold.land}`} selected={valgt}>
+            <Table.Row key={`${godkjent}-${opphold.land}-${opphold.fom}-${opphold.tom}`} selected={valgt}>
               {valg && (
                 <Table.DataCell>
                   <Checkbox

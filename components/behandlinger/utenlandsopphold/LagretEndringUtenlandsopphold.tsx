@@ -5,6 +5,8 @@ import { SøknadOmUtenlandsoppholdGrunnlag } from 'lib/types/types';
 
 import { DagerGodkjentPerKalenderår } from 'components/behandlinger/utenlandsopphold/DagerGodkjentPerKalenderår';
 import {
+  erSammeOpphold,
+  tilOppholdId,
   tilPeriodeFraBackend,
   vedtatteOppholdSortert,
 } from 'components/behandlinger/utenlandsopphold/søknad-utenlandsopphold-utils';
@@ -23,7 +25,7 @@ export const LagretEndringUtenlandsopphold = ({ grunnlag }: Props) => {
   const nye = vedtatteOppholdSortert(grunnlag.nyeGodkjente, grunnlag.nyeUnderkjente);
 
   const erSlettet = (opphold: { land: string; fom: string; tom: string }) =>
-    slettede.some((slettet) => slettet.opphold.fom === opphold.fom && slettet.opphold.land === opphold.land);
+    slettede.some((slettet) => erSammeOpphold(tilOppholdId(slettet), { godkjent: true, ...opphold }));
   const godkjenteEtterEndring = [
     ...grunnlag.vedtatteGodkjente.filter((opphold) => !erSlettet(opphold)),
     ...grunnlag.nyeGodkjente,
