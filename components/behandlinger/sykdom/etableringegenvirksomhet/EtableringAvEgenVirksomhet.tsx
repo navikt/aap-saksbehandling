@@ -1,82 +1,90 @@
 'use client';
 
 import { VilkårskortPeriodisert } from 'components/vilkaarskort/vilkårskortperiodisert/VilkårskortPeriodisert';
-import { HStack, VStack } from '@navikt/ds-react';
+import { Box, HStack, VStack } from '@navikt/ds-react';
 import {
   NyVurderingExpandableCard,
   skalVæreInitiellEkspandert,
 } from 'components/periodisering/nyvurderingexpandablecard/NyVurderingExpandableCard';
 import { gyldigDatoEllerNull } from 'lib/validation/dateValidation';
 import { finnesFeilForVurdering, hentFeilmeldingerForForm } from 'lib/utils/formerrors';
-import { SubmitEventHandler, useState } from 'react';
+import { SubmitEventHandler } from 'react';
 import {
   EtableringEgenVirksomhetGrunnlagResponse,
-  EtableringEgenVirksomhetLøsningDto,
+  EtableringEgenVirksomhetVurderingResponse,
   EtableringEierBrukerVirksomheten,
   MellomlagretVurdering,
   Periode,
   VurderingFormMeta,
 } from 'lib/types/types';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { TextFieldWrapper } from 'components/form/textfieldwrapper/TextFieldWrapper';
 import { useAccordionsSignal } from 'hooks/AccordionSignalHook';
 import { useVilkårskortVisning } from 'hooks/saksbehandling/visning/VisningHook';
 import { useMellomlagring } from 'hooks/saksbehandling/MellomlagringHook';
 import { Behovstype, JaEllerNei } from 'lib/utils/form';
 import { loggUmamiVarighet, useUmamiStartTidspunkt } from 'lib/utils/umami/varighet';
-import { EtableringAvEgenVirksomhetFormInput } from 'components/behandlinger/sykdom/etableringegenvirksomhet/EtableringAvEgenVirksomhetForm';
 import {
   getDefaultValuesFromGrunnlag,
+  getDefaultValuesFromMellomlagring,
+  getRelevanteSvar,
   mapEtableringEgenVirksomhetVurderingTilDto,
   nyVurderingErOppfylt,
-  tidligereVurderingErOppfylt,
   tomEtableringAvEgenVirksomhetVurdering,
-} from 'components/behandlinger/sykdom/etableringegenvirksomhet/etablering-av-egen-virksomhet-utils';
+  validerEtableringsplanV0,
+  vurderingV0ErOppfylt,
+} from './etablering-av-egen-virksomhet-utils';
 import { useParamsMedType } from 'hooks/saksbehandling/BehandlingHook';
 import { getErOppfyltEllerIkkeStatus } from 'components/periodisering/VurderingStatusTag';
-import { EtableringEgenVirksomhetTidligereVurdering } from 'components/behandlinger/sykdom/etableringegenvirksomhet/EtableringAvEgenVirksomhetTidligereVurdering';
+import { EtableringEgenVirksomhetTidligereVurderingNy } from 'components/behandlinger/sykdom/etableringegenvirksomhet/EtableringAvEgenVirksomhetTidligereVurderingNy';
 import { TidligereVurderingExpandableCard } from 'components/periodisering/tidligerevurderingexpandablecard/TidligereVurderingExpandableCard';
-import { parseISO } from 'date-fns';
-import { parseDatoFraDatePicker, summerPerioderVarighetIArbeidsdager } from 'lib/utils/date';
+import { addDays, parseISO } from 'date-fns';
 import { IkkeVurderbarPeriode } from 'components/periodisering/IkkeVurderbarPeriode';
 import { validerPeriodiserteVurderingerMotIkkeRelevantePerioder } from 'lib/utils/validering';
 import { EksterneLenkerIVilkårskort } from 'components/vilkaarskort/eksternelenkerivilkårskort/EksterneLenkerIVilkårskort';
-import { Alert } from 'components/alert/Alert';
 import { useLøsAvklaringsbehov } from 'hooks/saksbehandling/løsavklaringsbehov/useLøsAvklaringsbehov';
+import { Buildings3Icon } from '@navikt/aksel-icons';
+import { Alert } from 'components/alert/Alert';
+import { EtableringAvEgenVirksomhetFormInput } from './EtableringAvEgenVirksomhetForm';
+import { EtableringAvEgenVirksomhetFormInputNy } from './EtableringAvEgenVirksomhetFormNy';
+import { EtableringEgenVirksomhetTidligereVurdering } from './EtableringAvEgenVirksomhetTidligereVurdering';
+import styles from './EtableringAvEgenVirksomhet.module.css';
+import { VirksomhetFaseTag } from './VirksomhetFaseTage';
+
+export type EtableringFase = EtableringEgenVirksomhetVurderingResponse['fase'];
 
 interface Props {
   behandlingVersjon: number;
   readOnly: boolean;
   grunnlag: EtableringEgenVirksomhetGrunnlagResponse;
   initialMellomlagretVurdering?: MellomlagretVurdering;
+  innsendingVersjon: EtableringEgenVirksomhetVurderingResponse['versjon'];
 }
 export interface EtableringAvEgenVirksomhetVurderingForm extends VurderingFormMeta {
+  opprinneligVersjon?: EtableringEgenVirksomhetVurderingResponse['versjon'];
   fraDato: string;
   begrunnelse: string;
   foreliggerEnNæringsfagligVurdering: JaEllerNei | undefined;
   erVirksomhetenNy: JaEllerNei | undefined;
   eierBrukerVirksomheten: EtableringEierBrukerVirksomheten;
   antasDetAtEtableringenFørerTilSelvforsørgelse: JaEllerNei | undefined;
-  utviklingsperioder: Periode[];
-  oppstartsperioder: Periode[];
-  versjon?: Versjon;
+  fase: EtableringFase | undefined;
+  erRegistrertINødvendigeOffentligeRegister: JaEllerNei | undefined;
+  jobberBrukerAktivMedVirksomheten: JaEllerNei | undefined;
+  utviklingsperioder?: Periode[];
+  oppstartsperioder?: Periode[];
 }
-
-type Versjon = EtableringEgenVirksomhetLøsningDto['versjon'];
-
-const versjonerFra = (form: Partial<EtableringAvEgenVirksomhetForm>): Versjon[] =>
-  form.vurderinger?.map((vurdering) => vurdering.versjon ?? 'V0') ?? [];
 
 export interface EtableringAvEgenVirksomhetForm {
   vurderinger: EtableringAvEgenVirksomhetVurderingForm[];
   virksomhetNavn: string | undefined;
 }
-
 export const EtableringAvEgenVirksomhet = ({
   readOnly,
   initialMellomlagretVurdering,
   grunnlag,
   behandlingVersjon,
+  innsendingVersjon,
 }: Props) => {
   const { behandlingsreferanse } = useParamsMedType();
 
@@ -85,9 +93,11 @@ export const EtableringAvEgenVirksomhet = ({
   const { løsAvklaringsbehov, løsAvklaringsbehovIsLoading, løsAvklaringsbehovStatus, løsAvklaringsbehovError } =
     useLøsAvklaringsbehov('ETABLERING_EGEN_VIRKSOMHET');
 
-  const defaultValues: EtableringAvEgenVirksomhetForm = initialMellomlagretVurdering
-    ? JSON.parse(initialMellomlagretVurdering.data)
-    : getDefaultValuesFromGrunnlag(grunnlag);
+  const brukerV1 = innsendingVersjon === 'V1';
+  const grunnlagsverdier = getDefaultValuesFromGrunnlag(grunnlag, innsendingVersjon);
+  const defaultValues = initialMellomlagretVurdering
+    ? getDefaultValuesFromMellomlagring(initialMellomlagretVurdering.data, grunnlagsverdier)
+    : grunnlagsverdier;
 
   const { visningActions, formReadOnly, visningModus, erAktivUtenAvbryt } = useVilkårskortVisning(
     readOnly,
@@ -96,59 +106,28 @@ export const EtableringAvEgenVirksomhet = ({
   );
   const umamiStartTidspunkt = useUmamiStartTidspunkt(visningModus);
 
-  const form = useForm<EtableringAvEgenVirksomhetForm>({ defaultValues, shouldUnregister: true });
+  const form = useForm<EtableringAvEgenVirksomhetForm>({ defaultValues, shouldUnregister: !brukerV1 });
   const { fields: nyeVurderinger, append, remove } = useFieldArray({ control: form.control, name: 'vurderinger' });
-  const [versjoner, setVersjoner] = useState<Versjon[]>(versjonerFra(defaultValues));
+  const skjemavurderinger = useWatch({ control: form.control, name: 'vurderinger' });
 
   const { slettMellomlagring, mellomlagretVurdering, nullstillMellomlagretVurdering } = useMellomlagring(
     Behovstype.ETABLERING_EGEN_VIRKSOMHET_KODE,
     initialMellomlagretVurdering,
     form
   );
+
   const erLagretVurdering = formReadOnly && !mellomlagretVurdering;
 
   const handleSubmit: SubmitEventHandler = (event) => {
     form.handleSubmit((data) => {
-      // Må finnes minst en oppstart eller utviklingsperiode hvis vilkår er oppfylt
-      let validerTidsplan = true;
-      data.vurderinger.forEach((vurdering) => {
-        const erOppfylt = nyVurderingErOppfylt(vurdering);
-        if (erOppfylt) {
-          if (vurdering.utviklingsperioder?.length === 0 && vurdering.oppstartsperioder?.length === 0) {
-            validerTidsplan = false;
-            form.setError('root', {
-              type: 'custom',
-              message: 'Det må være minst en periode lagt i oppstartperiode eller uviklingsperiode.',
-            });
-          }
-        }
-      });
-      // valider at summan av alle utviklingsperioder ikke er lengre enn 6 mnd
-      const alleUtviklingsperioder = data.vurderinger.map((vurdering) => vurdering.utviklingsperioder).flat();
-      const utviklingsperioderDuration = summerPerioderVarighetIArbeidsdager(alleUtviklingsperioder);
-      if (utviklingsperioderDuration > 131) {
-        validerTidsplan = false;
-        form.setError('root', {
-          type: 'custom',
-          message: `Utviklingsfase kan ikke være lengre enn 6 mnd. Du legger til ${utviklingsperioderDuration} arbeidsdager. Maks antall dager totalt er 131.`,
-        });
-      }
-
-      // valider at summen av alle oppstartsperioder ikke er lengre enn 3 mnd
-      const alleOppstartsperioder = data.vurderinger.map((vurdering) => vurdering.oppstartsperioder).flat();
-      const oppstartsperioderDuration = summerPerioderVarighetIArbeidsdager(alleOppstartsperioder);
-      if (oppstartsperioderDuration > 66) {
-        validerTidsplan = false;
-        form.setError('root', {
-          type: 'custom',
-          message: `Oppstartsfase kan ikke være lengre enn 3 mnd. Du legger til ${oppstartsperioderDuration} arbeidsdager. Maks antall dager totalt er 66.`,
-        });
-      }
-      if (!validerTidsplan) {
+      const vurderinger = data.vurderinger ?? [];
+      const feilIEtableringsplan = !brukerV1 && validerEtableringsplanV0(vurderinger);
+      if (feilIEtableringsplan) {
+        form.setError('root', { type: 'custom', message: feilIEtableringsplan });
         return;
       }
       const validering = validerPeriodiserteVurderingerMotIkkeRelevantePerioder({
-        nyeVurderinger: data.vurderinger ?? [],
+        nyeVurderinger: vurderinger,
         form,
         grunnlag,
       });
@@ -160,16 +139,14 @@ export const EtableringAvEgenVirksomhet = ({
           behandlingVersjon: behandlingVersjon,
           behov: {
             behovstype: Behovstype.ETABLERING_EGEN_VIRKSOMHET_KODE,
-            løsningerForPerioder: data.vurderinger.map((vurdering, index) => {
-              const isLast = index === data.vurderinger.length - 1;
-              const tilDato = isLast ? undefined : data.vurderinger[index + 1].fraDato;
-              return mapEtableringEgenVirksomhetVurderingTilDto(
+            løsningerForPerioder: vurderinger.map((vurdering, index) =>
+              mapEtableringEgenVirksomhetVurderingTilDto(
                 vurdering,
-                data.virksomhetNavn!,
-                tilDato,
-                versjoner[index] ?? 'V0'
-              );
-            }),
+                data.virksomhetNavn ?? '',
+                vurderinger[index + 1]?.fraDato,
+                innsendingVersjon
+              )
+            ),
           },
           referanse: behandlingsreferanse,
         },
@@ -184,23 +161,28 @@ export const EtableringAvEgenVirksomhet = ({
   };
 
   function nullstillSkjema() {
-    const verdier = getDefaultValuesFromGrunnlag(grunnlag);
-    form.reset(verdier);
-    setVersjoner(versjonerFra(verdier));
+    form.reset(grunnlagsverdier);
   }
 
-  function onAddPeriode() {
+  function leggTilVurdering() {
     append(tomEtableringAvEgenVirksomhetVurdering());
-    setVersjoner((nåværende) => [...nåværende, 'V0']);
   }
 
-  function onSlettVurdering(index: number) {
-    remove(index);
-    setVersjoner((nåværende) => nåværende.filter((_, i) => i !== index));
+  function sluttdato(index: number): Date | null {
+    const lagret = erLagretVurdering ? grunnlag.nyeVurderinger[index] : undefined;
+    if (lagret) return lagret.tom ? addDays(parseISO(lagret.tom), 1) : null;
+
+    const nesteFom = skjemavurderinger?.[index + 1]?.fraDato;
+    return gyldigDatoEllerNull(nesteFom);
   }
-  const vedtatteVurderinger = grunnlag?.sisteVedtatteVurderinger ?? [];
-  const foersteNyePeriode = nyeVurderinger.length > 0 ? form.watch('vurderinger.0.fraDato') : null;
+
+  const vedtatteVurderinger = grunnlag.sisteVedtatteVurderinger;
+  const førsteNyePeriodeFraDato =
+    erLagretVurdering && grunnlag.nyeVurderinger[0]
+      ? parseISO(grunnlag.nyeVurderinger[0].fom)
+      : gyldigDatoEllerNull(skjemavurderinger?.[0]?.fraDato);
   const errorList = hentFeilmeldingerForForm(form.formState.errors);
+  const harVedtattVirksomhetsnavn = vedtatteVurderinger.some((vurdering) => vurdering.virksomhetNavn.trim());
 
   return (
     <VilkårskortPeriodisert
@@ -212,11 +194,11 @@ export const EtableringAvEgenVirksomhet = ({
       isLoading={løsAvklaringsbehovIsLoading}
       løsBehovOgGåTilNesteStegError={løsAvklaringsbehovError}
       mellomlagretVurdering={mellomlagretVurdering}
-      onDeleteMellomlagringClick={() => slettMellomlagring(nullstillSkjema)}
+      onDeleteMellomlagringClick={() => slettMellomlagring(() => nullstillSkjema())}
       visningModus={visningModus}
       visningActions={visningActions}
       formReset={nullstillSkjema}
-      onLeggTilVurdering={onAddPeriode}
+      onLeggTilVurdering={leggTilVurdering}
       errorList={errorList}
     >
       <VStack gap={'space-16'}>
@@ -230,61 +212,108 @@ export const EtableringAvEgenVirksomhet = ({
             foersteNyePeriodeFraDato={undefined}
           ></IkkeVurderbarPeriode>
         ))}
-        {vedtatteVurderinger.map((vurdering) => (
-          <TidligereVurderingExpandableCard
-            key={crypto.randomUUID()}
-            fom={parseISO(vurdering.fom)}
-            tom={vurdering.tom != null ? parseISO(vurdering.tom) : null}
-            førsteNyePeriodeFraDato={foersteNyePeriode != null ? parseDatoFraDatePicker(foersteNyePeriode) : null}
-            vurderingStatus={getErOppfyltEllerIkkeStatus(tidligereVurderingErOppfylt(vurdering))}
-            vurderingerMeta={vurdering.vurderingerMeta}
+        {(vedtatteVurderinger.length > 0 || nyeVurderinger.length > 0) && (
+          <Box
+            background="default"
+            padding="space-0"
+            borderRadius="12"
+            borderWidth="1"
+            borderColor="neutral-subtle"
+            className={styles.oppholdGruppe}
           >
-            <EtableringEgenVirksomhetTidligereVurdering vurdering={vurdering} />
-          </TidligereVurderingExpandableCard>
-        ))}
-        {nyeVurderinger.length > 0 && (
-          <VStack paddingBlock={'space-16'} paddingInline={'space-20'} gap={'space-16'}>
-            <HStack>
-              <TextFieldWrapper
-                name={'virksomhetNavn'}
-                control={form.control}
-                type={'text'}
-                label={'Virksomheten det søkes for'}
-                readOnly={formReadOnly}
-              />
-            </HStack>
-          </VStack>
+            <Box background="neutral-soft" padding="space-12" className={styles.oppholdHeader}>
+              <HStack gap="space-16" align="center">
+                <Buildings3Icon title={'Etabler egen virksomhet'} fontSize="1.5rem" aria-hidden />
+                <TextFieldWrapper
+                  name={'virksomhetNavn'}
+                  control={form.control}
+                  type={'text'}
+                  label={'Virksomheten det søkes for'}
+                  size={'small'}
+                  readOnly={formReadOnly || (brukerV1 && harVedtattVirksomhetsnavn)}
+                  rules={{
+                    required: brukerV1 && nyeVurderinger.length > 0 && 'Du må skrive inn navnet på virksomheten',
+                  }}
+                />
+              </HStack>
+            </Box>
+            <Box padding="space-16">
+              <VStack gap="space-2">
+                {vedtatteVurderinger.map((vurdering) => (
+                  <TidligereVurderingExpandableCard
+                    key={vurdering.fom}
+                    customTag={vurdering.versjon === 'V1' && <VirksomhetFaseTag fase={vurdering.fase} />}
+                    fom={parseISO(vurdering.fom)}
+                    tom={vurdering.tom != null ? parseISO(vurdering.tom) : null}
+                    førsteNyePeriodeFraDato={førsteNyePeriodeFraDato}
+                    vurderingStatus={getErOppfyltEllerIkkeStatus(vurdering.oppfylt)}
+                    vurderingerMeta={vurdering.vurderingerMeta}
+                  >
+                    {vurdering.versjon === 'V0' ? (
+                      <EtableringEgenVirksomhetTidligereVurdering vurdering={vurdering} />
+                    ) : (
+                      <EtableringEgenVirksomhetTidligereVurderingNy vurdering={vurdering} />
+                    )}
+                  </TidligereVurderingExpandableCard>
+                ))}
+                {nyeVurderinger.map((vurdering, index) => {
+                  const lagret = erLagretVurdering ? grunnlag.nyeVurderinger[index] : undefined;
+                  const iSkjema = skjemavurderinger?.[index];
+                  const fase = lagret
+                    ? lagret.versjon === 'V1'
+                      ? lagret.fase
+                      : undefined
+                    : brukerV1
+                      ? getRelevanteSvar(iSkjema).fase
+                      : undefined;
+                  return (
+                    <NyVurderingExpandableCard
+                      key={vurdering.id}
+                      accordionsSignal={accordionsSignal}
+                      fraDato={lagret ? parseISO(lagret.fom) : gyldigDatoEllerNull(iSkjema?.fraDato)}
+                      vurderingStatus={getErOppfyltEllerIkkeStatus(
+                        lagret
+                          ? lagret.oppfylt
+                          : brukerV1
+                            ? nyVurderingErOppfylt(iSkjema)
+                            : vurderingV0ErOppfylt(iSkjema)
+                      )}
+                      customTag={fase && <VirksomhetFaseTag fase={fase} />}
+                      nestePeriodeFraDato={sluttdato(index)}
+                      isLast={index === nyeVurderinger.length - 1}
+                      vurdering={vurdering}
+                      finnesFeil={finnesFeilForVurdering(index, errorList)}
+                      readonly={formReadOnly}
+                      onSlettVurdering={() => remove(index)}
+                      // vilkåret er valgfritt, kan derfor slette vurderingen selv om det ikke finnes en tidligere vurdering
+                      harTidligereVurderinger={true}
+                      index={index}
+                      initiellEkspandert={skalVæreInitiellEkspandert(vurdering.erNyVurdering, erAktivUtenAvbryt)}
+                    >
+                      {lagret?.versjon === 'V0' ? (
+                        <EtableringEgenVirksomhetTidligereVurdering vurdering={lagret} />
+                      ) : lagret?.versjon === 'V1' ? (
+                        <EtableringEgenVirksomhetTidligereVurderingNy vurdering={lagret} />
+                      ) : brukerV1 ? (
+                        <EtableringAvEgenVirksomhetFormInputNy form={form} readOnly={formReadOnly} index={index} />
+                      ) : (
+                        <EtableringAvEgenVirksomhetFormInput
+                          form={form}
+                          readOnly={formReadOnly}
+                          index={index}
+                          grunnlag={grunnlag}
+                        />
+                      )}
+                      {form.formState.errors.root && (
+                        <Alert variant={'error'}>{form.formState.errors.root.message}</Alert>
+                      )}
+                    </NyVurderingExpandableCard>
+                  );
+                })}
+              </VStack>
+            </Box>
+          </Box>
         )}
-        {nyeVurderinger.map((vurdering, index) => (
-          <NyVurderingExpandableCard
-            key={vurdering.id}
-            accordionsSignal={accordionsSignal}
-            fraDato={gyldigDatoEllerNull(form.watch(`vurderinger.${index}.fraDato`))}
-            vurderingStatus={getErOppfyltEllerIkkeStatus(
-              erLagretVurdering
-                ? grunnlag.nyeVurderinger[index]?.oppfylt
-                : nyVurderingErOppfylt(form.watch(`vurderinger.${index}`))
-            )}
-            nestePeriodeFraDato={gyldigDatoEllerNull(form.watch(`vurderinger.${index + 1}.fraDato`))}
-            isLast={index === vedtatteVurderinger.length - 1}
-            vurdering={vurdering}
-            finnesFeil={finnesFeilForVurdering(index, errorList)}
-            readonly={formReadOnly}
-            onSlettVurdering={() => onSlettVurdering(index)}
-            // vilkåret er valgfritt, kan derfor slette vurderingen selv om det ikke finnes en tidligere vurdering
-            harTidligereVurderinger={true}
-            index={index}
-            initiellEkspandert={skalVæreInitiellEkspandert(vurdering.erNyVurdering, erAktivUtenAvbryt)}
-          >
-            <EtableringAvEgenVirksomhetFormInput
-              form={form}
-              readOnly={formReadOnly}
-              index={index}
-              grunnlag={grunnlag}
-            />
-          </NyVurderingExpandableCard>
-        ))}
-        {form.formState.errors.root && <Alert variant={'error'}>{form.formState.errors.root.message}</Alert>}
       </VStack>
     </VilkårskortPeriodisert>
   );
