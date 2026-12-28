@@ -36,7 +36,7 @@ export const Aktivitetsplikt11_7 = async ({ behandlingsreferanse, flyt }: Props)
       {flyt.visning.visBrevkort && flyt.aktivGruppe === 'AKTIVITETSPLIKT_11_7' && (
         <BrevKortMedDataFetching
           behandlingReferanse={behandlingsreferanse}
-          visAvbryt={false}
+          visAvbryt={true}
           behandlingVersjon={behandlingVersjon}
           aktivtSteg={flyt.aktivtSteg}
           behandlingstype={flyt.visning.typeBehandling}
