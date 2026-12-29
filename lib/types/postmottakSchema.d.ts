@@ -1390,38 +1390,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/api/drift/sak/{saksnummer}/journalposter': {
+  '/api/drift/behandling/{referanse}/kjor-fra-steg': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: {
+    get?: never;
+    put?: never;
+    post: {
       parameters: {
         query?: never;
         header?: never;
         path: {
-          /** @description saksnummer */
-          saksnummer: string;
+          /** @description referanse */
+          referanse: string;
         };
         cookie?: never;
       };
-      requestBody?: never;
+      requestBody?: {
+        content: {
+          'application/json': components['schemas']['no.nav.aap.postmottak.api.drift.KjorFraSteg'];
+        };
+      };
       responses: {
         /** @description OK */
         200: {
           headers: {
             [name: string]: unknown;
           };
-          content: {
-            'application/json': components['schemas']['no.nav.aap.postmottak.api.drift.SakJournalposterDto'];
-          };
+          content?: never;
         };
       };
     };
-    put?: never;
-    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1458,6 +1460,44 @@ export interface paths {
         };
       };
     };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/drift/sak/{saksnummer}/journalposter': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path: {
+          /** @description saksnummer */
+          saksnummer: string;
+        };
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description OK */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['no.nav.aap.postmottak.api.drift.SakJournalposterDto'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1982,6 +2022,26 @@ export interface components {
        */
       mottattDato?: string | null;
       tema?: string | null;
+    };
+    'no.nav.aap.postmottak.api.drift.KjorFraSteg': {
+      /** @enum {string} */
+      steg:
+        | 'AVKLAR_FORDELING'
+        | 'AVKLAR_FORDELING_VIDERESEND'
+        | 'AVKLAR_SAK'
+        | 'AVKLAR_TEMA'
+        | 'AVKLAR_UNDER18'
+        | 'AVKLAR_UNDER18_SAMTYKKE'
+        | 'DIGITALISER_DOKUMENT'
+        | 'ENDELIG_JOURNALFØRING'
+        | 'IVERKSETTES'
+        | 'OPPRETT_UNDER18_DOKUMENTBEHANDLINGER'
+        | 'OPPRETT_UNDER18_SAK'
+        | 'OVERLEVER_TIL_FAGSYSTEM'
+        | 'SETT_FAGSAK'
+        | 'START_BEHANDLING'
+        | 'UDEFINERT'
+        | 'VIDERESEND';
     };
     'no.nav.aap.postmottak.api.drift.OverleveringsvurderingDriftsinfo': {
       skalOverleveresTilKelvin: boolean;
