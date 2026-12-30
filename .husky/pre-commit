@@ -1,2 +1,10 @@
-pnpm exec lint-staged
-pnpm typecheck
+export PATH="$PATH:$HOME/.local/share/mise/shims:$HOME/.local/bin:/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin"
+
+if command -v mise >/dev/null 2>&1; then
+  run="mise exec --"
+else
+  run=""
+fi
+
+$run pnpm exec lint-staged
+$run pnpm typecheck
