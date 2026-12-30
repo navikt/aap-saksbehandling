@@ -14,6 +14,7 @@ export enum VurderingStatus {
   HistoriskUtenReduksjonsberegning = 'Ikke reduksjon (historikk)',
   VedtaksperiodeAutomatisk = 'Automatisk satt vedtaksperiode',
   VedtaksperiodeManuell = 'Manuell forlengelse',
+  VedtaksperiodeManueltSatt = 'Manuelt satt vedtaksperiode',
 }
 
 interface Props {
@@ -56,6 +57,8 @@ function getTagVariant(status: VurderingStatus): TagProps['variant'] {
       return 'strong';
     case VurderingStatus.VedtaksperiodeManuell:
       return 'strong';
+    case VurderingStatus.VedtaksperiodeManueltSatt:
+      return 'strong';
   }
 }
 
@@ -82,6 +85,8 @@ function getDataColor(status: VurderingStatus): TagProps['data-color'] {
     case VurderingStatus.VedtaksperiodeAutomatisk:
       return 'success';
     case VurderingStatus.VedtaksperiodeManuell:
+      return 'success';
+    case VurderingStatus.VedtaksperiodeManueltSatt:
       return 'success';
   }
 }
@@ -110,6 +115,8 @@ function mapVurderingStatusToVurderingTekst(status: VurderingStatus): string {
       return 'Automatisk satt vedtaksperiode';
     case VurderingStatus.VedtaksperiodeManuell:
       return 'Manuell forlengelse';
+    case VurderingStatus.VedtaksperiodeManueltSatt:
+      return 'Manuelt satt vedtaksperiode';
   }
 }
 
