@@ -6,6 +6,7 @@ import {
 import { isError } from 'lib/utils/api';
 import { ApiException } from 'components/saksbehandling/apiexception/ApiException';
 import { VedtakslengdeSteg } from 'components/behandlinger/vedtakslengde/VedtakslengdeSteg';
+import { VedtakslengdeBeslutningSteg } from 'components/behandlinger/vedtakslengde/VedtakslengdeBeslutningSteg';
 import { Behovstype } from 'lib/utils/form';
 
 interface Props {
@@ -46,8 +47,11 @@ export const VedtakslengdeMedDataFetching = async ({
         behovOgÅrsak.vurderingsbehov.some((x) => x.type === 'VEDTAKSLENGDE_MANUELT')
     );
 
+  // Backend returnerer bare beslutninger når toggelen VedtakslengdeBeslutninger er på
+  const Steg = grunnlag.data.beslutninger ? VedtakslengdeBeslutningSteg : VedtakslengdeSteg;
+
   return (
-    <VedtakslengdeSteg
+    <Steg
       grunnlag={grunnlag.data}
       behandlingVersjon={behandlingVersjon}
       readOnly={totalReadOnly}

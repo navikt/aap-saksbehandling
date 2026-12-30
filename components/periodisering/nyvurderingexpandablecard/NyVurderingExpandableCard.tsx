@@ -29,6 +29,8 @@ interface Props {
   accordionsSignal: AccordionsSignal;
   harTidligereVurderinger?: boolean;
   customTag?: ReactNode;
+  /** Erstatter datointervallet i overskriften. */
+  overskrift?: ReactNode;
 }
 
 export const NyVurderingExpandableCard = ({
@@ -46,6 +48,7 @@ export const NyVurderingExpandableCard = ({
   index,
   accordionsSignal,
   customTag,
+  overskrift,
 }: Props) => {
   const { flyt } = useFlyt();
   const erBeslutterSteg = flyt?.aktivtSteg === 'FATTE_VEDTAK';
@@ -69,11 +72,15 @@ export const NyVurderingExpandableCard = ({
       heading={
         <HStack justify={'space-between'} padding={'space-8'}>
           <BodyShort size={'small'}>
-            Ny vurdering: {fraDato ? `${formatDatoMedMånedsnavn(fraDato)} – ` : '[Ikke valgt]'}
-            {nestePeriodeFraDato ? (
-              <span>{formatDatoMedMånedsnavn(subDays(nestePeriodeFraDato, 1))}</span>
-            ) : (
-              <span>{isLast ? ' ' : '[Ikke valgt]'}</span>
+            {overskrift ?? (
+              <>
+                Ny vurdering: {fraDato ? `${formatDatoMedMånedsnavn(fraDato)} – ` : '[Ikke valgt]'}
+                {nestePeriodeFraDato ? (
+                  <span>{formatDatoMedMånedsnavn(subDays(nestePeriodeFraDato, 1))}</span>
+                ) : (
+                  <span>{isLast ? ' ' : '[Ikke valgt]'}</span>
+                )}
+              </>
             )}
           </BodyShort>
           <HStack gap={'space-8'}>

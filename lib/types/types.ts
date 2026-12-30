@@ -129,7 +129,8 @@ export type KanDistribuereBrevV2Request = components['schemas']['no.nav.aap.brev
 export type KanDistribuereBrevResponse = components['schemas']['no.nav.aap.brev.kontrakt.KanDistribuereBrevReponse'];
 export type Signatur = components['schemas']['no.nav.aap.brev.kontrakt.Signatur'];
 export type Mottaker = components['schemas']['no.nav.aap.behandlingsflyt.behandling.brev.BrevGrunnlag.Brev.Mottaker'];
-export type ForenkletBrevbestillingResponse = components['schemas']['no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse'];
+export type ForenkletBrevbestillingResponse =
+  components['schemas']['no.nav.aap.brev.kontrakt.ForenkletBrevbestillingResponse'];
 export type SamordningTjenestePensjonGrunnlag =
   ResponseOfGet<'/api/behandling/{referanse}/grunnlag/samordning/tjenestepensjon'>;
 export type SamordningGraderingGrunnlag = ResponseOfGet<'/api/behandling/{referanse}/grunnlag/samordning'>;
@@ -431,6 +432,9 @@ export type UnderveisGrunnlagMedDiff = Omit<
 
 export type VedtakslengdeGrunnlag =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeGrunnlagResponse'];
+
+export type VedtakslengdeBeslutning =
+  components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningResponse'];
 
 export type VedtakslengdeVurderingResponse =
   components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeVurderingResponse'];

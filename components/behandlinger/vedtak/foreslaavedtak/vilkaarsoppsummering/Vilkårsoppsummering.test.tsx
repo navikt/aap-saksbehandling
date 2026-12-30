@@ -952,6 +952,73 @@ describe('Vilkårsoppsummering', () => {
     expect(tidligere.querySelector('.streketUtTekst, [class*="streketUtTekst"]')).toBeNull();
   });
 
+  it.each([
+    [
+      'beholdt sluttdato',
+      '2027-09-06',
+      'BEHOLDT' as const,
+      ['Vedtak til og med 6. september 2027', 'Sluttdato beholdt: 6. september 2027'],
+    ],
+    [
+      'beholdt og så forlenget',
+      '2028-09-06',
+      'FORLENGET' as const,
+      [
+        'Vedtak til og med 6. september 2027',
+        'Sluttdato beholdt: 6. september 2027',
+        'Forlenget til og med 6. september 2028',
+      ],
+    ],
+  ])('viser vedtakslengde som beslutninger: %s', async (_, nySluttdato, nyEndring, forventet) => {
+    const user = userEvent.setup();
+    const vedtakslengde = (
+      endring: 'FØRSTE' | 'BEHOLDT' | 'FORLENGET',
+      sluttdato: string,
+      vurdertIDenneBehandlingen: boolean
+    ) => ({
+      status: null,
+      vurdertIDenneBehandlingen,
+      tidligereVurderinger: [],
+      innhold: {
+        type: 'VedtakslengdeInnhold' as const,
+        begrunnelse: endring,
+        sluttdato,
+        endring,
+        forrigeSluttdato: endring === 'FØRSTE' ? null : '2027-09-06',
+        vurdertManuelt: true,
+        årsaker: [],
+      },
+    });
+    const tidligere = [vedtakslengde('FØRSTE', '2027-09-06', false)];
+    if (nyEndring === 'FORLENGET') tidligere.push(vedtakslengde('BEHOLDT', '2027-09-06', false));
+
+    customRender(
+      <Vilkårsoppsummering
+        vilkårsoppsummering={{
+          avklaringsbehov: [
+            {
+              avklaringsbehovKode: '5059',
+              vurderinger: [vedtakslengde(nyEndring, nySluttdato, true), ...tidligere],
+            },
+          ],
+        }}
+      />
+    );
+
+    await user.click(screen.getAllByRole('button', { expanded: false })[0]);
+
+    const kort = screen.getAllByRole('button', { name: /til og med|Sluttdato beholdt/ });
+    expect(kort).toHaveLength(forventet.length);
+    kort.forEach((k, i) => expect(k).toHaveTextContent(forventet[i]));
+    expect(kort.at(-1)).toHaveTextContent('Ny');
+    expect(screen.queryByText('Periode')).not.toBeInTheDocument();
+
+    await user.click(kort.at(-1)!);
+
+    expect(screen.getByText('Tidligere sluttdato')).toBeVisible();
+    expect(screen.getByText(nyEndring === 'BEHOLDT' ? 'Behold sluttdato' : 'Forleng vedtak')).toBeVisible();
+  });
+
   it('viser tjenestepensjonstabell og valg for refusjonskrav', async () => {
     const user = userEvent.setup();
     customRender(

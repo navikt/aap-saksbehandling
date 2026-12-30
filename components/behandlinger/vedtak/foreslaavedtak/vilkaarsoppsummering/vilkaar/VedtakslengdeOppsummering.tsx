@@ -1,5 +1,6 @@
 'use client';
 
+import { VedtakslengdeBeslutningOppsummering } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/VedtakslengdeBeslutningOppsummering';
 import { Begrunnelse } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/vilkaar/Begrunnelse';
 import { PerioderMedTidligereVurderinger } from 'components/behandlinger/vedtak/foreslaavedtak/vilkaarsoppsummering/kort/PerioderMedTidligereVurderinger';
 import type { AvklaringsbehovVurdering, VedtakslengdeInnhold } from 'lib/types/vilkaarsoppsummering';
@@ -54,16 +55,27 @@ const medTidligereVedtaksperioder = (perioder: AvklaringsbehovVurdering['vurderi
   return nye.map((periode) => ({ ...periode, tidligereVurderinger: [...tidligere, ...periode.tidligereVurderinger] }));
 };
 
-export const VedtakslengdeOppsummering = ({ avklaringsbehovVurdering }: Props) => (
-  <PerioderMedTidligereVurderinger
-    avklaringsbehovVurdering={avklaringsbehovVurdering}
-    perioder={medTidligereVedtaksperioder(avklaringsbehovVurdering.vurderinger)}
-    visInnhold={(innhold, meta) =>
-      innhold.type === 'VedtakslengdeInnhold' ? (
-        <VedtakslengdeDetaljer innhold={innhold} fom={meta.fom} tom={meta.tom} />
-      ) : (
-        <Begrunnelse innhold={innhold} />
-      )
-    }
-  />
-);
+export const VedtakslengdeOppsummering = ({ avklaringsbehovVurdering }: Props) => {
+  // Backend fyller bare ut endring når toggelen VedtakslengdeBeslutninger er på
+  const harBeslutninger = avklaringsbehovVurdering.vurderinger.some(
+    ({ innhold }) => innhold.type === 'VedtakslengdeInnhold' && innhold.endring != null
+  );
+
+  if (harBeslutninger) {
+    return <VedtakslengdeBeslutningOppsummering avklaringsbehovVurdering={avklaringsbehovVurdering} />;
+  }
+
+  return (
+    <PerioderMedTidligereVurderinger
+      avklaringsbehovVurdering={avklaringsbehovVurdering}
+      perioder={medTidligereVedtaksperioder(avklaringsbehovVurdering.vurderinger)}
+      visInnhold={(innhold, meta) =>
+        innhold.type === 'VedtakslengdeInnhold' ? (
+          <VedtakslengdeDetaljer innhold={innhold} fom={meta.fom} tom={meta.tom} />
+        ) : (
+          <Begrunnelse innhold={innhold} />
+        )
+      }
+    />
+  );
+};
