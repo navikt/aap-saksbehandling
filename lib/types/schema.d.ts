@@ -8843,6 +8843,11 @@ export interface components {
         | 'KLAGE_TRUKKET'
         | 'OMGJØRING_VEDTAK_11_9'
         | 'STANS_AV_YTELSE'
+        | 'UTENLANDSOPPHOLD_AVSLAG'
+        | 'UTENLANDSOPPHOLD_DELVIS_INNVILGELSE'
+        | 'UTENLANDSOPPHOLD_ENDRET_AVSLAG'
+        | 'UTENLANDSOPPHOLD_ENDRET_INNVILGELSE'
+        | 'UTENLANDSOPPHOLD_INNVILGELSE'
         | 'VARSEL_OM_BESTILLING'
         | 'VEDTAK_11_17'
         | 'VEDTAK_11_18'
@@ -11193,8 +11198,45 @@ export interface components {
     };
     /** Format: int64 */
     'no.nav.aap.behandlingsflyt.behandling.vedtak.VedtakId': number;
+    'no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningResponse': {
+      begrunnelse: string;
+      /** @enum {string} */
+      endring: 'BEHOLDT' | 'FORKORTET' | 'FORLENGET' | 'FØRSTE';
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      forrigeSluttdato?: string | null;
+      manuellVurdering: boolean;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      sluttdato: string;
+      vurderingerMeta: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vurdering.VurderingerMetaResponse'];
+      årsaker: (
+        | 'ANNEN_FULL_YTELSE'
+        | 'AUTOMATISK'
+        | 'BRUDD_PÅ_OPPHOLDSKRAV_STANS'
+        | 'BRUKER_OVER_67'
+        | 'IKKE_MEDLEM'
+        | 'IKKE_RETT_UNDER_STRAFFEGJENNOMFØRING'
+        | 'MAKS_ETT_ÅR'
+        | 'ORDINÆRKVOTE_BRUKT_OPP'
+      )[];
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningerResponse': {
+      nye: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningResponse'][];
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      vedtattSluttdato?: string | null;
+      vedtatte: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningResponse'][];
+    };
     'no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeGrunnlagResponse': {
       behøverVurderinger: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
+      beslutninger?: components['schemas']['no.nav.aap.behandlingsflyt.behandling.vedtakslengde.VedtakslengdeBeslutningerResponse'];
       harTilgangTilÅSaksbehandle: boolean;
       ikkeRelevantePerioder: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
       kanVurderes: components['schemas']['no.nav.aap.komponenter.type.Periode'][];
@@ -11606,16 +11648,6 @@ export interface components {
        */
       type: 'FritakMeldepliktInnhold';
     };
-    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
-      begrunnelse: string;
-      /** @enum {string} */
-      status: 'RIMELIG_GRUNN' | 'IKKE_MELDT_SEG' | 'HAR_MELDT_SEG';
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: 'MeldepliktOverstyringInnhold';
-    };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.HelseinstitusjonDelperiodeInnhold': {
       /**
        * Format: date
@@ -11657,10 +11689,10 @@ export interface components {
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallGrunnlagInnhold': {
       /** Format: int32 */
       alder: number;
-      inntektSisteÅrGverdi: number;
-      inntektSisteÅrOver1G: boolean;
       inntektSiste3ÅrGverdi: number;
       inntektSiste3ÅrOver3G: boolean;
+      inntektSisteÅrGverdi: number;
+      inntektSisteÅrOver1G: boolean;
       under62ÅrVedSøknadstidspunkt: boolean;
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.InntektsbortfallInnhold': {
@@ -11928,6 +11960,16 @@ export interface components {
        * @enum {string}
        */
       type: 'ManuellInntektInnhold';
+    };
+    'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.MeldepliktOverstyringInnhold': {
+      begrunnelse: string;
+      /** @enum {string} */
+      status: 'HAR_MELDT_SEG' | 'IKKE_MELDT_SEG' | 'RIMELIG_GRUNN';
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      type: 'MeldepliktOverstyringInnhold';
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.OppholdskravInnhold': {
       begrunnelse: string;
@@ -12222,6 +12264,13 @@ export interface components {
     };
     'no.nav.aap.behandlingsflyt.behandling.vilkaarsoppsummering.VedtakslengdeInnhold': {
       begrunnelse: string;
+      /** @enum {string|null} */
+      endring?: 'BEHOLDT' | 'FORKORTET' | 'FORLENGET' | 'FØRSTE' | null;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      forrigeSluttdato?: string | null;
       /**
        * Format: date
        * @example 2025-04-01
@@ -16275,6 +16324,7 @@ export interface components {
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SykepengevedtakV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV1']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.FagsysteminfoBehovV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.TilbakekrevingHendelseV0']
       | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.UførevedtakV0']
@@ -16664,7 +16714,9 @@ export interface components {
       /** @enum {string|null} */
       kommeTilbake?: 'Ja' | 'Nei' | 'Vet ikke' | null;
     };
-    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsopphold': components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0'];
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsopphold':
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0']
+      | components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV1'];
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV0': {
       /**
        * Format: date
@@ -16676,6 +16728,32 @@ export interface components {
        * @enum {string}
        */
       meldingType: 'SøknadUtenlandsoppholdV0';
+    };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV1': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      mottattDato: string;
+      omsøkteOpphold: components['schemas']['no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV1.OmsøktOpphold'][];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      meldingType: 'SøknadUtenlandsoppholdV1';
+    };
+    'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadUtenlandsoppholdV1.OmsøktOpphold': {
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      fom: string;
+      land: string;
+      /**
+       * Format: date
+       * @example 2025-04-01
+       */
+      tom: string;
     };
     'no.nav.aap.behandlingsflyt.kontrakt.hendelse.dokumenter.SøknadV0': {
       andreBehandlere?:
@@ -17723,6 +17801,11 @@ export interface components {
         | 'KLAGE_TRUKKET'
         | 'OMGJØRING_VEDTAK_11_9'
         | 'STANS_AV_YTELSE'
+        | 'UTENLANDSOPPHOLD_AVSLAG'
+        | 'UTENLANDSOPPHOLD_DELVIS_INNVILGELSE'
+        | 'UTENLANDSOPPHOLD_ENDRET_AVSLAG'
+        | 'UTENLANDSOPPHOLD_ENDRET_INNVILGELSE'
+        | 'UTENLANDSOPPHOLD_INNVILGELSE'
         | 'VARSEL_OM_BESTILLING'
         | 'VEDTAK_11_17'
         | 'VEDTAK_11_18'
